@@ -10,6 +10,7 @@ import io.github.lightman314.lightmanscurrency.api.upgrades.UpgradeType;
 import io.github.lightman314.lightmanscurrency.api.upgrades.world.UpgradeStorage;
 import io.github.lightman314.lightmanscurrency.api.world.menu.slots.EasyResourceSlot;
 import io.github.lightman314.lightmanscurrency.api.world.menu.slots.IEasySlot;
+import io.github.lightman314.lightmanscurrency.api.world.menu.slots.ISlotBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -23,7 +24,6 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 
 public class ItemStorageTab extends TraderStorageTab {
 
@@ -44,17 +44,16 @@ public class ItemStorageTab extends TraderStorageTab {
     public List<Slot> getSlots() { return this.slots; }
 
     @Override
-    public void addMenuSlots(Consumer<Slot> builder) {
+    public void addMenuSlots(ISlotBuilder builder) {
         UpgradeNode node = this.getNode(UpgradeNode.TYPE);
         if(node != null)
         {
             UpgradeStorage upgrades = node.getStorage();
             for(int i = 0; i < upgrades.size(); ++i)
             {
-                EasyResourceSlot slot = new EasyResourceSlot(upgrades,i,176,18 + 18 * i);
+                EasyResourceSlot slot = builder.addSlot(new EasyResourceSlot(upgrades,i,176,18 + 18 * i));
                 slot.setActive(false);
                 slot.setBackground(UpgradeType.EMPTY_SLOT_SPRITE);
-                builder.accept(slot);
                 this.slots.add(slot);
 
             }

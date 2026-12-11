@@ -1,9 +1,8 @@
 package io.github.lightman314.lightmanscurrency.api.client.gui.widget.player;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import net.minecraft.network.chat.Component;
 
@@ -33,7 +32,7 @@ public final class PlayerAction {
     public static Builder builder() { return new Builder(); }
     public static Builder easyRemove(Consumer<PlayerReference> remove) {
         return builder()
-                .icon(SpriteIcon.of(LCApi.id("icon/sign_x")))
+                .icon(CommonIcons.X)
                 .tooltip(PlayerReference.TOOLTIP_REMOVE_PLAYER)
                 .action(remove);
     }

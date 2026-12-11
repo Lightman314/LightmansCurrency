@@ -1,5 +1,7 @@
 package io.github.lightman314.lightmanscurrency.features.trader.paygate.blocks;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.lightman314.lightmanscurrency.api.helpers.EnumHelper;
@@ -14,6 +16,9 @@ import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCTraderTy
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.OutputConflictHandling;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -83,6 +88,16 @@ public class PaygateBlockEntity extends TraderBlockEntity.SingleType implements 
                     this.simplifiedData.put(side,data.getInt(key));
             }
         }
+    }
+
+    public List<OutputVisibilityData> getVisibilityData() {
+        Multimap<OutputDataKey,Direction> temp = HashMultimap.create();
+        this.data.forEach((side,d) -> temp.put(new OutputDataKey(d.power,d.timer,d.name),side));
+        List<OutputVisibilityData> results = new ArrayList<>();
+        temp.asMap().forEach((d,sides) -> results.add(new OutputVisibilityData(List.copyOf(sides),d.name,d.power,d.timer)));
+        //Sort by hash
+        results.sort(Comparator.comparingInt(OutputVisibilityData::partialHash));
+        return results;
     }
 
     public boolean isActive() { return this.isClient() ? !this.simplifiedData.isEmpty() : !this.data.isEmpty(); }
@@ -181,8 +196,18 @@ public class PaygateBlockEntity extends TraderBlockEntity.SingleType implements 
         boolean tickTimer() { return --this.timer <= 0; }
     }
 
-    public record OutputVisibilityData(List<Direction> sides,Optional<String> name,int power,int timer) { }
+    public record OutputVisibilityData(List<Direction> sides,Optional<String> name,int power,int timer) {
+        public static final StreamCodec<RegistryFriendlyByteBuf,OutputVisibilityData> STREAM_CODEC = StreamCodec.composite(
+                Direction.STREAM_CODEC.apply(ByteBufCodecs.list()),OutputVisibilityData::sides,
+                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8),OutputVisibilityData::name,
+                ByteBufCodecs.VAR_INT,OutputVisibilityData::power,
+                ByteBufCodecs.VAR_INT,OutputVisibilityData::timer,
+                OutputVisibilityData::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf,List<OutputVisibilityData>> LIST_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs.list());
+        //Non-timer dependent hash code for sorting purposes
+        int partialHash() { return Objects.hash(this.sides,this.name,this.power); }
+    }
 
-    private record OutputDataKey(int power,int timer,String name) {}
+    private record OutputDataKey(int power,int timer,Optional<String> name) {}
 
 }

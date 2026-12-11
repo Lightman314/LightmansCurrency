@@ -13,6 +13,7 @@ public class MultiCouponResourceHandler implements CouponResourceHandler {
     private MultiCouponResourceHandler(List<CouponResourceHandler> handlers) { this.handlers = List.copyOf(handlers); }
 
     public static CouponResourceHandler combine(List<CouponResourceHandler> handlers) {
+        //LightmansCurrency.LogDebug("Combining " + handlers.size() + " coupon handlers:\n" + DebugHelper.debugList(handlers,"\n",DebugHelper::fullClassName),new Throwable());
         if(handlers.isEmpty())
             return EmptyTicketlikeResourceHandler.INSTANCE;
         if(handlers.size() == 1)

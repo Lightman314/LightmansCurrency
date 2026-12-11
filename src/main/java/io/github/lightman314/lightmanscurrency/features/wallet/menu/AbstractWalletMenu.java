@@ -275,5 +275,4 @@ public abstract class AbstractWalletMenu extends MessageMenu implements ItemAcce
 
     }
 
-
 }

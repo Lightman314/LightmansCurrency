@@ -62,10 +62,10 @@ public final class StatisticsDataHolder implements StatHolder.Clearable {
     }
 
     @Override
-    public Set<StatKey<?,?>> getKeys() { return this.data.values().stream().map(StatEntry::getKey).collect(Collectors.toSet()); }
+    public Set<StatKey<?,?>> getStatKeys() { return this.data.values().stream().map(StatEntry::getKey).collect(Collectors.toSet()); }
 
     @Override
-    public List<StatKey<?, ?>> getSortedKeys() {
+    public List<StatKey<?, ?>> getSortedStatKeys() {
         if(this.sortedKeyCache == null) {
             List<StatKey<?,?>> list = new ArrayList<>(this.data.values().stream().map(StatEntry::getKey).toList());
             list.sort(StatKey.SORTER);
@@ -75,7 +75,7 @@ public final class StatisticsDataHolder implements StatHolder.Clearable {
     }
 
     @Override
-    public <V,T> void addToStat(StatKey<V,T> key,T addValue) {
+    public <T> void addToStat(StatKey<?,T> key,T addValue) {
         StatEntry<?,?> e = this.data.get(key.key());
         if(e == null) {
             this.sortedKeyCache = null;
@@ -83,7 +83,7 @@ public final class StatisticsDataHolder implements StatHolder.Clearable {
             this.data.put(key.key(),e);
         }
         try {
-            StatEntry<V,T> entry = (StatEntry<V,T>)e;
+            StatEntry<?,T> entry = (StatEntry<?,T>)e;
             entry.add(addValue);
         } catch (ClassCastException ignored) {
             LightmansCurrency.LogError("Stat with key " + key + " is a different type than expected. Could not add to it!");

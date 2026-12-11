@@ -1,13 +1,12 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.info.builtin;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.NotificationDisplayWidget;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.notifications.NotificationStack;
 import io.github.lightman314.lightmanscurrency.api.notifications.holder.NotificationFilter;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.info.InfoClientSubTab;
@@ -21,7 +20,6 @@ import java.util.List;
 
 public class NotificationTab extends InfoClientSubTab {
 
-    private static final IconData SETTINGS_ICON = SpriteIcon.of(LCApi.id("icon/settings"));
     private static final IconData LOGGER_ICON = ItemIcon.of(Items.WRITABLE_BOOK);
 
     private final boolean settingsOnly;
@@ -35,12 +33,12 @@ public class NotificationTab extends InfoClientSubTab {
     private NotificationDisplayWidget displayWidget;
 
     @Override
-    public IconData getIcon() { return this.settingsOnly ? SETTINGS_ICON : LOGGER_ICON; }
+    public IconData getIcon() { return this.settingsOnly ? CommonIcons.SETTINGS : LOGGER_ICON; }
     @Override
     public Component getName() { return this.settingsOnly ? NotificationNode.TOOLTIP_TRADER_LOGS_SETTINGS.get() : NotificationNode.TOOLTIP_TRADER_LOGS.get(); }
 
     @Override
-    protected void initialize(ScreenArea area,FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
         this.displayWidget = this.addChild(NotificationDisplayWidget.builder()
                 .atPos(area.pos.offset(15,10))
                 .ofWidth(area.width - 30)

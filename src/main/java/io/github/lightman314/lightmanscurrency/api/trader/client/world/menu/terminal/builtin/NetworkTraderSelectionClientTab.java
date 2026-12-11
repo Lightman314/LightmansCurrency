@@ -49,7 +49,7 @@ public class NetworkTraderSelectionClientTab extends TradingTerminalClientTab<Ne
     private List<TraderData> allTraderCache = new ArrayList<>();
     private List<TraderData> filteredTraderCache = new ArrayList<>();
 
-    protected NetworkTraderSelectionClientTab(TradingTerminalMenu menu,NetworkTraderSelectionTab commonTab,TradingTerminalScreen screen) { super(menu, commonTab, screen); }
+    protected NetworkTraderSelectionClientTab(NetworkTraderSelectionTab commonTab,TradingTerminalScreen screen) { super(commonTab,screen); }
 
     public static Pair<Integer,Integer> calculateSize(Minecraft mc) {
         columns = 1;

@@ -9,6 +9,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.nodes.templates.Tradin
 import io.github.lightman314.lightmanscurrency.api.trader.persistent.PersistentDataException;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.ISyncingContext;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeData;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
@@ -49,6 +50,8 @@ public interface TradeRuleHolder extends ISidedContext {
         });
         return result;
     }
+    default boolean hasRule(TagKey<TradeRuleType<?>> tag) { return this.getRuleData().keySet().stream().anyMatch(type -> type.is(tag)); }
+    default boolean hasRule(TradeRuleType<?> type) { return this.getRuleOfType(type) != null; }
     @Nullable
     default TradeRule getRuleOfType(TradeRuleType<?> type) { return this.getRuleData().get(type); }
 

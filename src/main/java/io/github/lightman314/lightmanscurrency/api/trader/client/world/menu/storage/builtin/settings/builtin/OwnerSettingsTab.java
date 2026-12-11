@@ -7,9 +7,9 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.Icon
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.TextButton;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.TooltipSource;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.text.TextBoxWrapper;
-import io.github.lightman314.lightmanscurrency.api.helpers.ItemHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
 import io.github.lightman314.lightmanscurrency.api.ownership.Owner;
@@ -29,7 +29,7 @@ public class OwnerSettingsTab extends SettingsSubTab.ForNode<OwnerNode> {
     public OwnerSettingsTab(SettingsClientTab parent) { super(parent,OwnerNode.TYPE); }
 
     private static final IconData MANUAL_ICON = ItemIcon.of(Items.COMMAND_BLOCK);
-    private static final IconData PLAYER_ICON = ItemIcon.of(ItemHelper.ALEX_HEAD);
+    private static final IconData PLAYER_ICON = CommonIcons.ALEX_HEAD;
 
     @Override
     public IconData getIcon() { return ItemIcon.of(Items.PLAYER_HEAD); }
@@ -48,7 +48,7 @@ public class OwnerSettingsTab extends SettingsSubTab.ForNode<OwnerNode> {
     private OwnerSelectionWidget ownerSelectionWidget;
 
     @Override
-    protected void initialize(ScreenArea area, FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
 
         //Manual Player Selection
         this.playerOwnerInput = this.addChild(TextBoxWrapper.stringBuilder()
@@ -62,7 +62,7 @@ public class OwnerSettingsTab extends SettingsSubTab.ForNode<OwnerNode> {
         this.addChild(TextButton.builder()
                 .atPos(area.pos.offset(20,80))
                 .ofWidth(area.width - 40)
-                .withText(OwnerNode.BUTTON_OWNER_SET_PLAYER)
+                .withText(Owner.BUTTON_SET_PLAYER)
                 .onPress(this::setPlayerOwner)
                 .visible(this::isManualMode)
                 .active(this::canSetPlayerOwner)
@@ -72,7 +72,7 @@ public class OwnerSettingsTab extends SettingsSubTab.ForNode<OwnerNode> {
         this.addChild(TextButton.builder()
                 .atPos(area.pos.offset(20,110))
                 .ofWidth(area.width - 40)
-                .withText(OwnerNode.BUTTON_OWNER_SET_FAKEPLAYER)
+                .withText(Owner.BUTTON_SET_FAKEPLAYER)
                 .onPress(this::setFakePlayerOwner)
                 .visible(this::viewFakePlayerButton)
                 .active(this::canSetPlayerOwner)
@@ -103,7 +103,7 @@ public class OwnerSettingsTab extends SettingsSubTab.ForNode<OwnerNode> {
     public void extractBackground(FancyGuiExtractor gui, ScreenArea area) {
         OwnerHolder currentOwner = this.getCurrentOwner();
         if(currentOwner != null)
-            gui.text(OwnerNode.GUI_OWNER_CURRENT.get(currentOwner.getName()),20,10,0xFF404040,false);
+            gui.text(Owner.GUI_CURRENT_OWNER.get(currentOwner.getName()),20,10,0xFF404040,false);
     }
 
     @Nullable
@@ -136,7 +136,7 @@ public class OwnerSettingsTab extends SettingsSubTab.ForNode<OwnerNode> {
 
     private IconData getModeIcon() { return this.manualMode ? MANUAL_ICON : PLAYER_ICON; }
 
-    private Component getModeTooltip() { return this.manualMode ? OwnerNode.TOOLTIP_OWNER_NODE_SELECTION.get() : OwnerNode.TOOLTIP_OWNER_NODE_MANUAL.get(); }
+    private Component getModeTooltip() { return this.manualMode ? Owner.TOOLTIP_MODE_SELECTION.get() : Owner.TOOLTIP_MODE_MANUAL.get(); }
 
     @Override
     public boolean displayTitle() { return false; }

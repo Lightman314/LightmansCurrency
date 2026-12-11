@@ -8,7 +8,9 @@ import io.github.lightman314.lightmanscurrency.api.world.menu.validation.MenuVal
 import io.github.lightman314.lightmanscurrency.features.atm.ATMMenu;
 import io.github.lightman314.lightmanscurrency.features.coin_mint.CoinMintMenu;
 import io.github.lightman314.lightmanscurrency.features.player_data.PlayerDataMenu;
+import io.github.lightman314.lightmanscurrency.features.teams.menu.TeamManagerMenu;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketStationMenu;
+import io.github.lightman314.lightmanscurrency.features.wallet.menu.WalletBankMenu;
 import io.github.lightman314.lightmanscurrency.features.wallet.menu.WalletMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -27,6 +29,8 @@ public final class LCMenuTypes {
 
     public static final DeferredHolder<MenuType<?>,MenuType<WalletMenu>> WALLET = register("wallet",() ->
             (id,inv,data) -> new WalletMenu(id,inv.player,data.readInt()));
+    public static final DeferredHolder<MenuType<?>,MenuType<WalletBankMenu>> WALLET_BANK = register("wallet_bank",() ->
+            (id,inv,data) -> new WalletBankMenu(id,inv.player,data.readInt()));
 
     public static final DeferredHolder<MenuType<?>,MenuType<CoinMintMenu>> COIN_MINT = register("coin_mint",() ->
             (id,inv,data) -> new CoinMintMenu(id,inv.player,inv.player.level().getBlockEntity(data.readBlockPos(),LCBlockEntities.COIN_MINT.get()).orElse(null)));
@@ -51,6 +55,7 @@ public final class LCMenuTypes {
             (id,inv,data) -> new TraderStorageMenu(id,inv.player,data.readLong(),MenuValidator.STREAM_CODEC.decode(data)));
 
     public static final DeferredHolder<MenuType<?>,MenuType<PlayerDataMenu>> PLAYER_DATA = register("player_data",() -> (id,inv,data) -> new PlayerDataMenu(id,inv.player));
+    public static final DeferredHolder<MenuType<?>,MenuType<TeamManagerMenu>> TEAM_MANAGER = register("team_manager",() -> (id, inv, data) -> new TeamManagerMenu(id,inv.player));
 
     private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>,MenuType<T>> register(String name,Supplier<IContainerFactory<T>> factory)
     {

@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.trader.data;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -309,7 +308,7 @@ public final class TraderData extends IRegistryAccess.WithHolder implements ISid
         });
         return temp;
     }
-    public List<TraderNode> getAllNodes() { return ImmutableList.copyOf(this.nodes.values()); }
+    public List<TraderNode> getAllNodes() { return List.copyOf(this.nodes.values()); }
 
     @Override
     public boolean hasNode(TraderNodeType<?> type) { return this.nodes.containsKey(type); }

@@ -1,7 +1,6 @@
 package io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin;
 
 import com.mojang.serialization.MapCodec;
-import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.stats.StatKey;
@@ -60,6 +59,6 @@ public class TraderStatsNode extends SimpleSyncedNode implements IStatListeningN
     @Override
     public void handleSettingsChange(Player player, FancyPacketMap message) {
         if(message.contains("clearStats") && this.getPermission(player,LCPermissions.VIEW_LOGS).hasHigherPermission())
-            this.stats.clear(message.getBoolean("clearStats"));
+            this.stats.clearStats(message.getBoolean("clearStats"));
     }
 }

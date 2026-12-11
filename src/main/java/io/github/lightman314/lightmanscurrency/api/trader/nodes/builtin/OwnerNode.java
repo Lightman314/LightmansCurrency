@@ -21,7 +21,6 @@ import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.*;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.templates.SimpleSyncedNode;
 import io.github.lightman314.lightmanscurrency.api.trader.notifications.settings.ChangeSettingNotification;
 import io.github.lightman314.lightmanscurrency.api.trader.permissions.Permission;
-import io.github.lightman314.lightmanscurrency.api.trader.persistent.PersistentDataException;
 import io.github.lightman314.lightmanscurrency.api.trader.settings_storage.SettingsDisplayOutput;
 import io.github.lightman314.lightmanscurrency.api.trader.settings_storage.SettingsLoadContext;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.ISyncingContext;
@@ -42,12 +41,6 @@ public class OwnerNode extends SimpleSyncedNode implements IOwnerSource,IPermiss
     public static final TraderNodeType<OwnerNode> TYPE = TraderNodeType.simple(OwnerNode::new,CODEC);
 
     public static final TextEntry SETTINGS_TOOLTIP = TextEntry.tooltip(LCApi.MODID,"trader.settings.owner");
-
-    public static final TextEntry BUTTON_OWNER_SET_PLAYER = TextEntry.button(LCApi.MODID,"ownership.set_player");
-    public static final TextEntry BUTTON_OWNER_SET_FAKEPLAYER = TextEntry.button(LCApi.MODID,"ownership.set_fake_player");
-    public static final TextEntry GUI_OWNER_CURRENT = TextEntry.gui(LCApi.MODID,"owner.current");
-    public static final TextEntry TOOLTIP_OWNER_NODE_SELECTION = TextEntry.tooltip(LCApi.MODID,"owner_mode.selection");
-    public static final TextEntry TOOLTIP_OWNER_NODE_MANUAL = TextEntry.tooltip(LCApi.MODID,"owner_mode.manual");
 
     public static final TextEntry NAME = TextEntry.traderNode(TYPE);
     public static final TextEntry VALUE_OWNER = TextEntry.traderNodeValue(TYPE,"owner");

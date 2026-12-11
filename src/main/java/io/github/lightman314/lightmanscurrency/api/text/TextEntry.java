@@ -10,9 +10,12 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.Trade
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -25,7 +28,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public final class TextEntry {
+public final class TextEntry implements Component {
 
     private final Lazy<String> key;
     public String getKey() { return this.key.get(); }
@@ -61,7 +64,7 @@ public final class TextEntry {
     public static TextEntry blurb(String modid, String key) { return new TextEntry("blurb." + modid + "." + key); }
     public static TextEntry command(String modid,String key) { return new TextEntry("command." + modid + "." + key); }
     public static TextEntry command(String modid,Supplier<String> key) { return new TextEntry(() -> "command." + modid + "." + key.get()); }
-    public static TextEntry argument(String key) { return new TextEntry("command.argument." + key); }
+    public static TextEntry argument(String modid,String key) { return new TextEntry("command.argument." + key); }
 
     //Custom Inputs
     public static TextEntry description(TextEntry parent) { return extend(parent,"desc"); }
@@ -101,6 +104,8 @@ public final class TextEntry {
     public static TextEntry traderNodeValue(Supplier<Identifier> nodeID,String value) { return new TextEntry(() -> Util.makeDescriptionId("trader_node",nodeID.get()) + ".value." + value); }
 
     public static TextEntry priceOption(TradePriceType<?> type) { return delayed(type::getKey,key -> Util.makeDescriptionId("trade_price",key)); }
+    public static TextEntry priceReceipt(TradePriceType<?> type) { return delayed(type::getKey,key -> Util.makeDescriptionId("trade_price",key) + ".text"); }
+    public static TextEntry priceReceipt(TradePriceType<?> type,String extra) { return delayed(type::getKey,key -> Util.makeDescriptionId("trade_price",key) + ".text." + extra); }
 
     public static TextEntry chain(String chain) { return new TextEntry("lightmanscurrency.money.chain." + chain); }
     public static TextEntry chainDisplay(String chain) { return new TextEntry("lightmanscurrency.money.chain." + chain + ".display"); }
@@ -121,11 +126,19 @@ public final class TextEntry {
 
     public static TextEntry extend(TextEntry parent, String extra) { return new TextEntry(() -> parent.getKey() + "." + extra); }
 
-    public static TextEntry delayed(Supplier<Identifier> keyGetter, Function<Identifier,String> factory) {
+    public static TextEntry delayed(Supplier<Identifier> keyGetter,Function<Identifier,String> factory) {
         return new TextEntry(() -> factory.apply(keyGetter.get()));
     }
 
     @Override
     public String toString() { return this.get().getString(); }
 
+    @Override
+    public Style getStyle() { return this.get().getStyle(); }
+    @Override
+    public ComponentContents getContents() { return this.get().getContents(); }
+    @Override
+    public List<Component> getSiblings() { return this.get().getSiblings(); }
+    @Override
+    public FormattedCharSequence getVisualOrderText() { return this.get().getVisualOrderText(); }
 }

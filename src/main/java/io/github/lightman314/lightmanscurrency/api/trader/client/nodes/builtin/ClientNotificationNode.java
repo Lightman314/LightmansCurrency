@@ -58,9 +58,9 @@ public class ClientNotificationNode extends ClientTraderNode implements IInfoTab
                     .withText(trader,NotificationNode.TYPE,NotificationNode::getMemberLevelBlurb)
                     .canEdit(perms,LCPermissions.EDIT_SETTINGS)
                     .onPress(() -> {
-                        MemberLevel currentLevel = trader.getNodeValue(NotificationNode.TYPE,NotificationNode::getNotificationMemberLevel);
+                        MemberLevel currentLevel = trader.getNodeValue(NotificationNode.TYPE,NotificationNode::getNotificationMemberLevel,MemberLevel.MEMBERS);
                         if(currentLevel != null)
-                            sender.accept(NotificationNode.TYPE,FancyPacketMap.map().setEnum("memberLevel",currentLevel.next()));
+                            sender.accept(NotificationNode.TYPE,FancyPacketMap.map().setEnum("memberLevel",currentLevel.nextValid()));
                     }).build());
         }
 

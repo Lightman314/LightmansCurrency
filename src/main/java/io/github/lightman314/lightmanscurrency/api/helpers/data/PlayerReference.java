@@ -13,6 +13,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.ClientPlayerNameCache;
+import io.github.lightman314.lightmanscurrency.api.codecs.CodecHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.ItemHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
@@ -34,9 +35,14 @@ public class PlayerReference {
 
     public static final Codec<PlayerReference> CODEC = RecordCodecBuilder.create(builder -> builder.group(
                     UUIDUtil.LENIENT_CODEC.fieldOf("id").forGetter(pr -> pr.id),
-                    Codec.STRING.fieldOf("name").forGetter(pr -> pr.getName(ISidedContext.LOGICAL_SERVER)),
+                    Codec.STRING.optionalFieldOf("name","").forGetter(pr -> pr.getName(ISidedContext.LOGICAL_SERVER)),
                     Codec.BOOL.optionalFieldOf("forcedname",false).forGetter(pr -> pr.forceName)
             ).apply(builder,PlayerReference::new));
+    public static final Codec<PlayerReference> READABLE_CODEC = RecordCodecBuilder.create(builder -> builder.group(
+            CodecHelper.LENIENT_UUID_STRING.fieldOf("id").forGetter(pr -> pr.id),
+            Codec.STRING.optionalFieldOf("name","").forGetter(pr -> pr.getName(ISidedContext.LOGICAL_SERVER)),
+            Codec.BOOL.optionalFieldOf("forcedname",false).forGetter(pr -> pr.forceName)
+    ).apply(builder,PlayerReference::new));
 
     public static final Codec<List<PlayerReference>> LIST_CODEC = CODEC.listOf().validate(list -> {
         list = new ArrayList<>(list);
@@ -67,23 +73,19 @@ public class PlayerReference {
     public final UUID id;
     private final boolean forceName;
     private String name;
-    public String getName(boolean isClient) { return this.getName(ISidedContext.known(isClient)); }
     public String getName(ISidedContext context)
     {
         if(this.forceName)
             return this.name;
         if(context.isClient())
-        {
-            String n = ClientPlayerNameCache.lookupName(this.id);
-            return Objects.requireNonNullElse(n,this.name);
-        }
+            return this.updateName(ClientPlayerNameCache.lookupName(this.id));
         else
-        {
-            String n = UsernameCache.getLastKnownUsername(this.id);
-            if(n != null && !n.isBlank())
-                this.name = n;
-            return this.name;
-        }
+            return this.updateName(UsernameCache.getLastKnownUsername(this.id));
+    }
+    private String updateName(@Nullable String name) {
+        if(name != null && !name.isBlank())
+            this.name = name;
+        return this.name;
     }
     public Component getNameComponent(ISidedContext context) { return Component.literal(this.getName(context)); }
     public ItemStackTemplate getSkull() { return ItemHelper.skullForPlayer(this.id); }
@@ -127,6 +129,7 @@ public class PlayerReference {
     }
 
     public static PlayerReference of(UUID playerID,String name) { return new PlayerReference(playerID,name); }
+    public static PlayerReference ofForcedName(UUID playerID,String name) { return new PlayerReference(playerID,name,true); }
 
     public static PlayerReference of(GameProfile playerProfile) { return of(playerProfile.id(),playerProfile.name()); }
 
@@ -155,7 +158,7 @@ public class PlayerReference {
             for(Entry<UUID,String> entry : UsernameCache.getMap().entrySet())
             {
                 if(entry.getValue().equalsIgnoreCase(playerName))
-                    return of(playerID,playerName);
+                    return of(entry.getKey(),playerName);
             }
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if(server != null)
@@ -182,11 +185,15 @@ public class PlayerReference {
         return list.stream().anyMatch(p -> p.is(id));
     }
 
-    public static boolean addToList(List<PlayerReference> list, PlayerReference entry)
+    public static boolean addToList(List<PlayerReference> list,PlayerReference entry) { return addToList(list,entry,false); }
+    public static boolean addToList(List<PlayerReference> list,PlayerReference entry,boolean placeAtTop)
     {
         if(!isInList(list,entry))
         {
-            list.add(entry);
+            if(placeAtTop)
+                list.addFirst(entry);
+            else
+                list.add(entry);
             return true;
         }
         return false;

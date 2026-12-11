@@ -33,6 +33,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -48,7 +49,7 @@ import javax.annotation.OverridingMethodsMustInvokeSuper;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implements IOwnable, BlockEntityTrackingManager.ITraderTrackingBE {
+public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implements IOwnable, BlockEntityTrackingManager.ITraderTrackingBE, Nameable {
 
     private boolean legalBreak = false;
     public void flagAsLegalBreak() { this.legalBreak = true; }
@@ -93,6 +94,22 @@ public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implement
             //And now we delete the block
             this.level.setBlock(this.worldPosition,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
         }
+    }
+
+    public final boolean recordCurrentTraderState() {
+        TraderData trader = this.getTrader();
+        if(trader == null)
+            return false;
+        this.writtenTrader = (CompoundTag)TraderData.CODEC.encodeStart(NbtOps.INSTANCE,trader).getOrThrow();
+        return true;
+    }
+
+    @Override
+    public Component getName() {
+        TraderData trader = this.getTrader();
+        if(trader != null)
+            return IDisplayNode.getTraderName(trader);
+        return this.getBlockName();
     }
 
     private long traderID = -1;
@@ -177,6 +194,8 @@ public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implement
             if(customName != null)
                 components.set(DataComponents.CUSTOM_NAME,customName);
         }
+        else if(this.writtenTrader != null)
+            components.set(LCDataComponents.COPIED_TRADER,new CopiedTrader(this.writtenTrader));
     }
 
     @Override
@@ -205,6 +224,7 @@ public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implement
     public final WorldPosition getPosition() { return WorldPosition.ofBE(this); }
 
     private CompoundTag writtenTrader = null;
+
 
     public TraderBlockEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState) {
         super(type, worldPosition, blockState);

@@ -46,7 +46,7 @@ public class ItemStorageClientTab extends TraderStorageClientTab<ItemStorageTab>
 
     public static final TabBuilder<TraderStorageMenu,ItemStorageTab,TraderStorageTab,TraderStorageScreen> BUILDER = ItemStorageClientTab::new;
 
-    protected ItemStorageClientTab(TraderStorageMenu menu, ItemStorageTab commonTab, TraderStorageScreen screen) { super(menu, commonTab, screen); }
+    protected ItemStorageClientTab(ItemStorageTab commonTab, TraderStorageScreen screen) { super(commonTab,screen); }
 
     @Override
     public IconData getIcon() { return ItemIcon.of(Items.CHEST); }

@@ -7,8 +7,8 @@ import java.util.Optional;
 
 public interface EditBoxAccessor {
 
-    default void lightmanscurrencySetAlreadyRenderered(boolean alreadyRendered) {}
-    default Optional<ScreenArea> lightmanscurrencyGetScissorArea() { return Optional.empty(); }
-    default void lightmanscurrencySetScissorArea(@Nullable ScreenArea scissorArea) {}
+    default void lightmanscurrency$setAlreadyRenderered(boolean alreadyRendered) {}
+    default Optional<ScreenArea> lightmanscurrency$getScissorArea() { return Optional.empty(); }
+    default void lightmanscurrency$setScissorArea(@Nullable ScreenArea scissorArea) {}
 
 }

@@ -6,6 +6,7 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiEx
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.ScreenHelper;
 import io.github.lightman314.lightmanscurrency.api.client.gui.sprites.DeferredSizedSprite;
 import io.github.lightman314.lightmanscurrency.api.client.gui.sprites.SizedSprite;
+import io.github.lightman314.lightmanscurrency.api.client.gui.sprites.WidgetContextSprite;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.SpriteButton;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.ILateRenderer;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.IRenderTick;
@@ -22,13 +23,17 @@ import io.github.lightman314.lightmanscurrency.client.features.rendering.BlockSt
 import io.github.lightman314.lightmanscurrency.client.features.rendering.BlockStateRenderer;
 import io.github.lightman314.lightmanscurrency.client.features.resources.data.item_position.ItemPositionSetManager;
 import io.github.lightman314.lightmanscurrency.client.features.resources.data.item_position.ItemPositionManager;
+import io.github.lightman314.lightmanscurrency.client.features.teams.menu.TeamManagerScreen;
 import io.github.lightman314.lightmanscurrency.client.features.tickets.TicketStationScreen;
+import io.github.lightman314.lightmanscurrency.client.features.wallet.WalletBankScreen;
 import io.github.lightman314.lightmanscurrency.client.features.wallet.WalletScreen;
 import io.github.lightman314.lightmanscurrency.core.LCMenuTypes;
 import io.github.lightman314.lightmanscurrency.features.api_impl.MoneyAPIImpl;
 import io.github.lightman314.lightmanscurrency.client.features.colors.InvertedDyeColor;
 import io.github.lightman314.lightmanscurrency.features.player_data.PlayerDataMenu;
+import io.github.lightman314.lightmanscurrency.features.teams.menu.TeamManagerMenu;
 import io.github.lightman314.lightmanscurrency.mixin.client.CreativeModeInventoryScreenAccessor;
+import io.github.lightman314.lightmanscurrency.network.message.menus.CPacketOpenTeamManagement;
 import io.github.lightman314.lightmanscurrency.network.message.menus.CPacketViewPlayerData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Renderable;
@@ -55,6 +60,8 @@ import java.util.function.BooleanSupplier;
 public class ClientEventListeners {
 
     private static final SizedSprite.Template<BooleanSupplier> NOTIFICATION_SPRITE = DeferredSizedSprite.toggleAndHoverToggleSprite(LCApi.id("widget/notifications_unseen"),LCApi.id("widget/notifications"),9,9);
+    private static final SizedSprite.Builder TEAM_SPRITE = WidgetContextSprite.hoverToggleSprite(LCApi.id("widget/team_manager"),9,9);
+
 
     @SubscribeEvent
     private static void onPlayerLeave(ClientPlayerNetworkEvent.LoggingOut event)
@@ -68,6 +75,7 @@ public class ClientEventListeners {
     {
         //Machines
         event.register(LCMenuTypes.WALLET.get(),WalletScreen::new);
+        event.register(LCMenuTypes.WALLET_BANK.get(),WalletBankScreen::new);
         event.register(LCMenuTypes.COIN_MINT.get(),CoinMintScreen::new);
         event.register(LCMenuTypes.ATM.get(),simpleFactory(ATMScreen::new));
         event.register(LCMenuTypes.TRADING_TERMINAL.get(),simpleFactory(TradingTerminalScreen::new));
@@ -81,6 +89,7 @@ public class ClientEventListeners {
 
         //Misc
         event.register(LCMenuTypes.PLAYER_DATA.get(),simpleFactory(PlayerDataScreen::new));
+        event.register(LCMenuTypes.TEAM_MANAGER.get(),simpleFactory(TeamManagerScreen::new));
 
     }
 
@@ -133,7 +142,14 @@ public class ClientEventListeners {
                     .tooltip(TooltipSource.simple(PlayerDataMenu.TOOLTIP_OPEN))
                     .onPress(CPacketViewPlayerData::sendToServer)
                     .build());
-            //TODO Team/Ejection/Notification buttons
+            event.addListener(SpriteButton.builder()
+                    .atPos(corner.offset(0,0))
+                    .withSprite(TEAM_SPRITE)
+                    .visible(isButtonVisible(isCreative))
+                    .tooltip(TooltipSource.simple(TeamManagerMenu.TOOLTIP_OPEN))
+                    .onPress(CPacketOpenTeamManagement::sendToServer)
+                    .build());
+            //TODO Ejection button
 
         }
     }

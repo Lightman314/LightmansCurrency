@@ -1,7 +1,6 @@
 package io.github.lightman314.lightmanscurrency.api.client.gui.widget.positioner;
 
 import com.mojang.datafixers.util.Pair;
-import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.client.gui.screen.menu.IFancyScreen;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.scrolling.IScrollable;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
@@ -26,6 +25,12 @@ public final class WidgetPositioner implements IWidgetPositioner, IScrollable {
     @Override
     public void addWidgets(List<? extends IMoveableWidget> widgets) {
         this.widgets.addAll(widgets);
+    }
+
+    @Override
+    public void insertWidgetsFirst(List<? extends IMoveableWidget> widgets) {
+        for(int i = widgets.size() - 1; i >= 0; --i)
+            this.widgets.addFirst(widgets.get(i));
     }
 
     @Override

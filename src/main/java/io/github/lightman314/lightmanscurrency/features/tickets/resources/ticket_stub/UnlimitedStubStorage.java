@@ -6,6 +6,7 @@ import io.github.lightman314.lightmanscurrency.api.codecs.StreamHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketHelper;
 import net.minecraft.IdentifierException;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -62,8 +63,9 @@ public class UnlimitedStubStorage extends SnapshotJournal<Void> implements Ticke
     @Override
     public int collectTicketStub(ItemStack destroyedTicket,int count,TransactionContext transaction) {
         TransferPreconditions.checkNonEmptyNonNegative(ItemResource.of(destroyedTicket),count);
-        Item stub = TicketHelper.getTicketStub(destroyedTicket);
-        if(stub != null) {
+        Holder<Item> holder = TicketHelper.getTicketStub(destroyedTicket);
+        if(holder != null) {
+            Item stub = holder.value();
             this.snapshots.computeIfAbsent(stub,Snapshot::new).updateSnapshots(transaction);
             this.updateSnapshots(transaction);
             long stored = this.storage.getOrDefault(stub,0L);
@@ -134,7 +136,12 @@ public class UnlimitedStubStorage extends SnapshotJournal<Void> implements Ticke
         @Override
         protected Long createSnapshot() { return UnlimitedStubStorage.this.storage.getOrDefault(this.stub,0L); }
         @Override
-        protected void revertToSnapshot(Long snapshot) {}
+        protected void revertToSnapshot(Long snapshot) {
+            if(snapshot <= 0L)
+                UnlimitedStubStorage.this.storage.remove(this.stub);
+            else
+                UnlimitedStubStorage.this.storage.put(this.stub,snapshot);
+        }
         @Override
         protected void onRootCommit(Long originalState) {
             if(UnlimitedStubStorage.this.getStubCount(this.stub) != originalState)

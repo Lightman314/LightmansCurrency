@@ -24,7 +24,7 @@ public abstract class TraderStorageClientTab<C extends TraderStorageTab> extends
 
     private final List<IMoveableWidget> rightEdgeWidgets = new ArrayList<>();
 
-    protected TraderStorageClientTab(TraderStorageMenu menu,C commonTab,TraderStorageScreen screen) { super(menu,commonTab,screen); }
+    protected TraderStorageClientTab(C commonTab,TraderStorageScreen screen) { super(commonTab,screen); }
 
     @Nullable
     public final TraderData getTrader() { return this.getMenu().getTrader(); }
@@ -68,8 +68,8 @@ public abstract class TraderStorageClientTab<C extends TraderStorageTab> extends
 
     public abstract static class Invisible<C extends TraderStorageTab> extends TraderStorageClientTab<C> {
 
-        protected Invisible(TraderStorageMenu menu, C commonTab, TraderStorageScreen screen) {
-            super(menu, commonTab, screen);
+        protected Invisible(C commonTab,TraderStorageScreen screen) {
+            super(commonTab,screen);
         }
         @Override
         public final boolean isVisible() { return false; }

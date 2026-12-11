@@ -26,10 +26,9 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeContext;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeIndexes;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeData;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.ITradeInteractionHandler;
-import io.github.lightman314.lightmanscurrency.api.trader.world.menu.customer.TraderCustomerMenu;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.Nullable;
 
+import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.*;
 
@@ -321,11 +320,10 @@ public class TradeDisplayArea extends AbstractMultiWidget.LateChildren implement
             this.trader = trader;
             this.height = TITLE_HEIGHT;
             int yPos = startY + TITLE_HEIGHT;
-            Component name = IDisplayNode.getTraderName(trader);
             if(this.parent.showOwnerInTitle)
-                this.title = TraderCustomerMenu.GUI_TRADER_TITLE.get(name,trader.getOwner().getName());
+                this.title = IDisplayNode.getTraderTitle(trader);
             else
-                this.title = name;
+                this.title = IDisplayNode.getTraderName(trader);
             List<TradingNode<?>> nodes = this.trader.getTradingNodes();
             TradingNode<?> relevantNode = null;
             TradeContext.Builder contextBuilder = this.parent.contextBuilder.buildTradeContext(trader);

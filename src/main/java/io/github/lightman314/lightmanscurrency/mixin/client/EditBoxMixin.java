@@ -19,22 +19,22 @@ import java.util.Optional;
 public abstract class EditBoxMixin extends AbstractWidget implements EditBoxAccessor {
 
     @Unique
-    private boolean lightmanscurrencyAlreadyRendered = false;
+    private boolean lightmanscurrency$alreadyRendered = false;
     @Override
-    public void lightmanscurrencySetAlreadyRenderered(boolean alreadyRendered) { this.lightmanscurrencyAlreadyRendered = alreadyRendered; }
+    public void lightmanscurrency$setAlreadyRenderered(boolean alreadyRendered) { this.lightmanscurrency$alreadyRendered = alreadyRendered; }
 
     @Unique
-    private Optional<ScreenArea> lightmanscurrencyScissorArea = Optional.empty();
+    private Optional<ScreenArea> lightmanscurrency$scissorArea = Optional.empty();
     @Override
-    public Optional<ScreenArea> lightmanscurrencyGetScissorArea() { return this.lightmanscurrencyScissorArea; }
+    public Optional<ScreenArea> lightmanscurrency$getScissorArea() { return this.lightmanscurrency$scissorArea; }
     @Override
-    public void lightmanscurrencySetScissorArea(@Nullable ScreenArea scissorArea) { this.lightmanscurrencyScissorArea = Optional.ofNullable(scissorArea); }
+    public void lightmanscurrency$setScissorArea(@Nullable ScreenArea scissorArea) { this.lightmanscurrency$scissorArea = Optional.ofNullable(scissorArea); }
 
     public EditBoxMixin(int x, int y, int width, int height, Component message) { super(x, y, width, height, message); }
 
     @Inject(at = @At("HEAD"), method = "extractWidgetRenderState",cancellable = true)
     private void ignoreIfAlreadyRendered(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        if(this.lightmanscurrencyAlreadyRendered)
+        if(this.lightmanscurrency$alreadyRendered)
             ci.cancel();
     }
 

@@ -5,6 +5,7 @@ import io.github.lightman314.lightmanscurrency.features.tickets.data.TicketUses;
 import io.github.lightman314.lightmanscurrency.features.tickets.resources.ticket_stub.StubItemHandlerWrapper;
 import io.github.lightman314.lightmanscurrency.features.tickets.resources.ticket_stub.TicketStubCollector;
 import io.github.lightman314.lightmanscurrency.core.LCDataComponents;
+import net.minecraft.core.component.DataComponents;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;

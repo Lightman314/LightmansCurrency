@@ -11,8 +11,8 @@ public abstract class TraderCustomerClientTab<T extends TraderCustomerTab> exten
     @Override
     public final TraderSource getTraderSource() { return this.getMenu().getTraderSource(); }
 
-    protected TraderCustomerClientTab(AbstractTabbedCustomerMenu menu, T commonTab, TraderCustomerScreen screen) {
-        super(menu, commonTab, screen);
+    protected TraderCustomerClientTab(T commonTab,TraderCustomerScreen screen) {
+        super(commonTab,screen);
     }
 
     public boolean showMoneyInfo() { return true; }

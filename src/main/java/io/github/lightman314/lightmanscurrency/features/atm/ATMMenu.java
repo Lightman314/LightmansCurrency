@@ -50,10 +50,13 @@ public class ATMMenu extends TabbedMenu.Validated<ATMMenu,ATMTab> {
     public MoneyResourceHandler getPlayerAndMoneyResources() { return new UnsortedMoneyResourceHandler(List.of(this.getPlayerMoney(true),this.getMoneyResources())); }
     public MoneyResourceHandler getMoneyAndPlayerResources() { return new UnsortedMoneyResourceHandler(List.of(this.getMoneyResources(),this.getPlayerMoney(false))); }
 
+    private BankReference lastSelected;
+    private long trackingKey;
+
     public ATMMenu(int containerId,Player player) { this(LCMenuTypes.ATM.get(),containerId,player,SimpleValidator.ALWAYS_TRUE); }
     protected ATMMenu(int containerId, Player player,MenuValidator validator) { this(LCMenuTypes.ATM.get(),containerId,player,validator); }
-    protected ATMMenu(@Nullable MenuType<?> menuType, int containerId, Player player,MenuValidator validator) {
-        super(menuType, containerId, player,validator);
+    protected ATMMenu(@Nullable MenuType<?> menuType,int containerId,Player player,MenuValidator validator) {
+        super(menuType,containerId,player,validator);
         //Money Slots
         List<Slot> temp = new ArrayList<>();
         for(int x = 0; x < this.moneyStorage.size(); ++x) {
@@ -62,6 +65,8 @@ public class ATMMenu extends TabbedMenu.Validated<ATMMenu,ATMTab> {
             temp.add(slot);
         }
         this.moneySlots = List.copyOf(temp);
+        this.lastSelected = this.getSelectedAccount();
+        this.trackingKey = this.lastSelected.requestAdvancedData(player);
     }
 
     public BankReference getSelectedAccount() { return LCApi.getBankAPI().getPlayersSelectedAccount(this.getPlayer()); }
@@ -98,7 +103,13 @@ public class ATMMenu extends TabbedMenu.Validated<ATMMenu,ATMTab> {
     @Override
     public void serverTick() {
         super.serverTick();
-        this.getSelectedAccount();
+        BankReference currentlySelected = this.getSelectedAccount();
+        //Update advanced data tracking if the selected account has changed
+        if(!currentlySelected.equals(this.lastSelected)) {
+            this.lastSelected.endAdvancedDataRequest(this.trackingKey);
+            this.lastSelected = currentlySelected;
+            this.trackingKey = this.lastSelected.requestAdvancedData(this.getPlayer());
+        }
     }
 
     @Override
@@ -106,6 +117,7 @@ public class ATMMenu extends TabbedMenu.Validated<ATMMenu,ATMTab> {
         super.removed(player);
         this.clearContainer(this.moneyStorage);
         if(this.isServer()) {
+            this.lastSelected.endAdvancedDataRequest(this.trackingKey);
             BankReference account = this.getSelectedAccount();
             if(!account.canPersist(this.getPlayer())) {
                 PlayerBankDataCache.TYPE.get(this)

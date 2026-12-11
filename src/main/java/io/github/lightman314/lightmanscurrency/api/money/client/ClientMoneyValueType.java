@@ -1,7 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.money.client;
 
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.client.ClientPairedRegistry;
+import io.github.lightman314.lightmanscurrency.api.client.PairedRegistry;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.money.MoneyInputHandler;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.TradeDisplayEntry;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.trade_displays.OverlappingItemDisplay;
@@ -22,7 +22,7 @@ public abstract class ClientMoneyValueType {
 
     private static final ClientMoneyValueType DEFAULT = new Default();
 
-    public static final ClientPairedRegistry<MoneyValueType<?>,ClientMoneyValueType> REGISTRY = ClientPairedRegistry.builder(LCRegistries.Money.VALUE_TYPE,ClientMoneyValueType.class)
+    public static final PairedRegistry<MoneyValueType<?>,ClientMoneyValueType> REGISTRY = PairedRegistry.builder(LCRegistries.Money.VALUE_TYPE,ClientMoneyValueType.class)
             .defaultValue(DEFAULT).build();
 
     public List<TradeDisplayEntry> priceDisplay(TradePrice price, TradeContext context, int width, ITradeInteractionHandler handler) {

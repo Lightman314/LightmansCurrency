@@ -4,7 +4,6 @@ import io.github.lightman314.lightmanscurrency.LCConfig;
 import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.LCCapabilities;
-import io.github.lightman314.lightmanscurrency.api.LCDataMapTypes;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
 import io.github.lightman314.lightmanscurrency.api.bank_account.BankAccount;
 import io.github.lightman314.lightmanscurrency.api.coins.data.ChainData;
@@ -48,7 +47,6 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
-import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 import java.util.List;
 import java.util.Map;
@@ -95,12 +93,6 @@ public final class CommonEventListeners {
     }
 
     /*@SubscribeEvent private static void addDatapackRegistries(DataPackRegistryEvent.NewRegistry event) {}*/
-
-    @SubscribeEvent
-    private static void registerDataMaps(RegisterDataMapTypesEvent event) {
-        event.register(LCDataMapTypes.MASTER_TICKET_SET);
-        event.register(LCDataMapTypes.TICKET_STUB);
-    }
 
     @SubscribeEvent
     private static void serverTick(ServerTickEvent.Post event) {
@@ -181,6 +173,8 @@ public final class CommonEventListeners {
         beforeAll(event,LCDataComponents.TRADER_POSITIONS);
         beforeAll(event,LCDataComponents.TICKET_ID);
         beforeAll(event,LCDataComponents.TICKET_USES);
+        //Coupon Code at the bottom since it debug info
+        afterAll(event,LCDataComponents.COUPON_CODE);
         //Bonus Tooltip Last so that it is always truly "before all"
         beforeAll(event,LCDataComponents.BONUS_TOOLTIP);
 
@@ -197,11 +191,13 @@ public final class CommonEventListeners {
     @SubscribeEvent
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerEntity(LCCapabilities.Money.ENTITY,EntityType.PLAYER,(p,d) -> LCApi.getMoneyAPI().getPlayersMoneyHandler(p));
-        event.registerBlockEntity(Capabilities.Item.BLOCK, LCBlockEntities.COIN_MINT.get(),(be,side) -> be.getItemCapability());
+        event.registerBlockEntity(Capabilities.Item.BLOCK,LCBlockEntities.COIN_MINT.get(),(be,side) -> be.getItemCapability());
+        event.registerBlockEntity(Capabilities.Item.BLOCK,LCBlockEntities.TICKET_STATION.get(),(be,side) -> be.getStorage());
 
         //Item Storage Capabilities
         TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.ITEM_TRADER,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
-        //TODO same for gacha machine
+        TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.ARMOR_TRADER,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
+        //TODO same for gacha machine/slot machine
 
     }
 

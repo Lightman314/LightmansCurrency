@@ -6,8 +6,8 @@ import io.github.lightman314.lightmanscurrency.features.player_data.PlayerDataTa
 
 public abstract class PlayerDataClientTab<T extends PlayerDataTab> extends ClientMenuTab<PlayerDataMenu,T,PlayerDataTab,PlayerDataScreen> {
 
-    protected PlayerDataClientTab(PlayerDataMenu menu, T commonTab, PlayerDataScreen screen) {
-        super(menu, commonTab, screen);
+    protected PlayerDataClientTab(T commonTab, PlayerDataScreen screen) {
+        super(commonTab, screen);
     }
 
 }

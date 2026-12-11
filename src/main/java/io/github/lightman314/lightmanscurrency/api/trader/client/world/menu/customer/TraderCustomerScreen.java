@@ -11,8 +11,8 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.positioner.
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.positioner.WidgetPositioner;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.money.MoneyDisplayHelper;
 import io.github.lightman314.lightmanscurrency.api.money.resource.MoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.money.resource.builtin.EmptyMoneyResource;
@@ -75,14 +75,14 @@ public class TraderCustomerScreen extends TabbedMenuScreen<AbstractTabbedCustome
                 .build());
         IconButton collectMoneyButton = this.addChild(IconButton.builder()
                 .onPress(this.getMenu()::quickCollectMoney)
-                .withIcon(SpriteIcon.of(LCApi.id("icon/collect_coins")))
+                .withIcon(CommonIcons.COLLECT_MONEY)
                 .visible(this.getMenu()::canQuickCollectMoney)
                 .active(hasMoneyToCollect(this.getTraderSource()))
                 .tooltip(TooltipSource.deferredList(collectMoneyTooltip(this.getTraderSource())))
                 .build());
         IconButton openTerminalButton = this.addChild(IconButton.builder()
                 .onPress(this.getMenu()::openTerminal)
-                .withIcon(SpriteIcon.of(LCApi.id("icon/arrow_back")))
+                .withIcon(CommonIcons.ARROW_BACK)
                 .visible(this.getMenu()::canOpenTerminal)
                 .tooltip(TooltipSource.simple(TraderCustomerMenu.TOOLTIP_TRADER_NETWORK_BACK))
                 .build());

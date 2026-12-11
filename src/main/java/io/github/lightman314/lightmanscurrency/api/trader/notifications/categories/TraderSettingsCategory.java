@@ -1,8 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.trader.notifications.categories;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.notifications.category.NotificationCategoryType;
 import io.github.lightman314.lightmanscurrency.api.notifications.category.SingletonNotificationCategory;
 
@@ -14,7 +13,7 @@ public final class TraderSettingsCategory extends SingletonNotificationCategory 
     private TraderSettingsCategory() {}
 
     @Override
-    public IconData getIcon() { return SpriteIcon.of(LCApi.id("icon/settings")); }
+    public IconData getIcon() { return CommonIcons.SETTINGS; }
     @Override
     public NotificationCategoryType<?> getType() { return TYPE; }
 

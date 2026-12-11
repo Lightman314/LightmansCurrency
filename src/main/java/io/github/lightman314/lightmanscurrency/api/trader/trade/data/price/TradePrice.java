@@ -37,7 +37,7 @@ public abstract class TradePrice {
 
     public static final TextEntry TOOLTIP_TRADE_EDIT_PRICE = TextEntry.tooltip(LCApi.MODID,"trade.edit_price");
 
-    protected static final ImmutableSet<TradeDirection> SALE_ONLY_SET = ImmutableSet.of(TradeDirection.SALE);
+    protected static final Set<TradeDirection> SALE_ONLY_SET = Set.of(TradeDirection.SALE);
 
     public static TradePrice empty() { return new MoneyPrice(MoneyValue.empty()); }
 

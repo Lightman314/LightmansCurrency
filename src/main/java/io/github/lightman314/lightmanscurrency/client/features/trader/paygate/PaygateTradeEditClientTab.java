@@ -27,8 +27,8 @@ public class PaygateTradeEditClientTab extends AdvancedTradeEditClientTab<Paygat
 
     public static final TabBuilder<TraderStorageMenu,PaygateTradeEditTab, TraderStorageTab,TraderStorageScreen> BUILDER = PaygateTradeEditClientTab::new;
 
-    protected PaygateTradeEditClientTab(TraderStorageMenu menu, PaygateTradeEditTab commonTab, TraderStorageScreen screen) {
-        super(menu, commonTab, screen);
+    protected PaygateTradeEditClientTab(PaygateTradeEditTab commonTab, TraderStorageScreen screen) {
+        super(commonTab, screen);
     }
 
     private boolean tooltipEdit = false;

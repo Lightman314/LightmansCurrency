@@ -32,7 +32,7 @@ public class PersistentTraderCopyTab extends SettingsSubTab {
     private TextBoxWrapper<String> nameOverrideInput;
 
     @Override
-    protected void initialize(ScreenArea area, FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
 
         //ID input
         this.idInput = this.addChild(TextBoxWrapper.stringBuilder()

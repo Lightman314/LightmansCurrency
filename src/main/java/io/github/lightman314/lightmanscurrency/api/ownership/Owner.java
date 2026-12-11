@@ -34,6 +34,12 @@ public abstract class Owner implements ISidedContext.Mutable<Owner>, Notificatio
     public static final TextEntry GUI_OWNER_NULL = TextEntry.gui(LCApi.MODID,"owner.null");
     public static final TextEntry COMMAND_OWNER_LABEL_CUSTOM = TextEntry.command(LCApi.MODID,"owner.label.custom");
 
+    public static final TextEntry BUTTON_SET_PLAYER = TextEntry.button(LCApi.MODID,"ownership.set_player");
+    public static final TextEntry BUTTON_SET_FAKEPLAYER = TextEntry.button(LCApi.MODID,"ownership.set_fake_player");
+    public static final TextEntry GUI_CURRENT_OWNER = TextEntry.gui(LCApi.MODID,"owner.current");
+    public static final TextEntry TOOLTIP_MODE_SELECTION = TextEntry.tooltip(LCApi.MODID,"owner_mode.selection");
+    public static final TextEntry TOOLTIP_MODE_MANUAL = TextEntry.tooltip(LCApi.MODID,"owner_mode.manual");
+
     public static Owner getNull() { return new NullOwner(); }
     public static Owner getNull(ISidedContext parent) { return getNull().setSidedContext(parent); }
     public static final OwnerType<Owner> NULL_TYPE = new OwnerType<>(MapCodec.unit(Owner::getNull),StreamHelper.uncheckedUnit(Owner::getNull));

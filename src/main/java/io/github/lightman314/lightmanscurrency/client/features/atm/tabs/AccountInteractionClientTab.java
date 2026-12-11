@@ -20,7 +20,7 @@ public class AccountInteractionClientTab extends ATMClientTab<AccountInteraction
 
     public static final TabBuilder<ATMMenu,AccountInteractionTab,ATMTab,ATMScreen> BUILDER = AccountInteractionClientTab::new;
 
-    protected AccountInteractionClientTab(ATMMenu menu,AccountInteractionTab commonTab,ATMScreen screen) { super(menu, commonTab, screen); }
+    protected AccountInteractionClientTab(AccountInteractionTab commonTab,ATMScreen screen) { super(commonTab,screen); }
 
     private BankInteractionWidget interactionWidget;
 

@@ -12,6 +12,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.Tra
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageTab;
 import io.github.lightman314.lightmanscurrency.api.world.menu.slots.EasyResourceSlot;
 import io.github.lightman314.lightmanscurrency.api.world.menu.slots.IEasySlot;
+import io.github.lightman314.lightmanscurrency.api.world.menu.slots.ISlotBuilder;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCFancyPacketTypes;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import net.minecraft.resources.Identifier;
@@ -20,7 +21,6 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 public class MoneyStorageTab extends TraderStorageTab {
 
@@ -46,13 +46,12 @@ public class MoneyStorageTab extends TraderStorageTab {
     public int getTabSortPriority() { return -50; }
 
     @Override
-    public void addMenuSlots(Consumer<Slot> builder) {
+    public void addMenuSlots(ISlotBuilder builder) {
         //Add Money Slots
         for(int x = 0; x < this.moneyStorage.size(); ++x) {
-            EasyResourceSlot slot = new EasyResourceSlot(this.moneyStorage,x,TraderStorageMenu.SLOT_OFFSET + 8 + x * 18,122);
+            EasyResourceSlot slot = builder.addSlot(new EasyResourceSlot(this.moneyStorage,x,TraderStorageMenu.SLOT_OFFSET + 8 + x * 18,122));
             slot.setBackground(LCApi.id("container/slot/money"));
             this.slots.add(slot);
-            builder.accept(slot);
             slot.setActive(false);
         }
     }

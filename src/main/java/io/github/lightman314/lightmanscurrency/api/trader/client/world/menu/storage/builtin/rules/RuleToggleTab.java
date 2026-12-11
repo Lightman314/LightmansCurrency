@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.rules;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.sprites.LCSprites;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.IconButton;
@@ -10,9 +9,9 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.scrolling.S
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.scrolling.VerticalScrollBar;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.icon.client.IconRenderer;
 import io.github.lightman314.lightmanscurrency.api.trader.rules.TradeRule;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.builtin.rules.AbstractTradeRuleTab;
@@ -63,7 +62,7 @@ public class RuleToggleTab extends TradeRuleClientSubTab implements IScrollable 
         this.addChild(IconButton.builder()
                 .atPos(area.pos.offset(area.width - 25,5))
                 .onPress(this.getCommonTab()::goBack)
-                .withIcon(SpriteIcon.of(LCApi.id("icon/arrow_back")))
+                .withIcon(CommonIcons.ARROW_BACK)
                 .visible(() -> this.getCommonTab().getPreviousTab() != null)
                 .build());
 

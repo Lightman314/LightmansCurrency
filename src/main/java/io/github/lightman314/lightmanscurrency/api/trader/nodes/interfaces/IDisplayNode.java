@@ -5,6 +5,7 @@ import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.INodeAccess;
+import io.github.lightman314.lightmanscurrency.api.trader.world.menu.customer.TraderCustomerMenu;
 import io.github.lightman314.lightmanscurrency.core.LCItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -37,6 +38,10 @@ public interface IDisplayNode {
                 return name;
         }
         return null;
+    }
+
+    static Component getTraderTitle(TraderData trader) {
+        return TraderCustomerMenu.GUI_TRADER_TITLE.get(getTraderName(trader),trader.getOwner().getName());
     }
 
     static Component getTraderName(INodeAccess trader) {

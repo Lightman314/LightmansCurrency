@@ -104,6 +104,12 @@ public final class FancyGuiExtractor {
         return this.gui.containsPointInScissor(p.x,p.y);
     }
 
+    public void fill(ScreenArea area,int color) { this.fill(RenderPipelines.GUI,area,color); }
+    public void fill(RenderPipeline pipeline,ScreenArea area,int color) {
+        this.push(area.pos);
+        this.fill(RenderPipelines.GUI,0,0,area.width,area.height,color);
+        this.pop();
+    }
     public void fill(int x,int y,int width,int height,int color) { this.fill(RenderPipelines.GUI,x,y,width,height,color);}
     public void fill(RenderPipeline pipeline,int x,int y,int width,int height,int color) {
         ScreenPosition p = this.getPosition(x,y);
@@ -154,9 +160,10 @@ public final class FancyGuiExtractor {
             yOff += this.font.lineHeight;
         }
     }
+    public void textWithScrollingOverflow(String text,int x,int y,int width,int color,boolean shadow) { this.textWithScrollingOverflow(Component.literal(text),x,y,width,color,shadow); }
     public void textWithScrollingOverflow(Component text,int x,int y,int width,int color,boolean shadow) {
         if(this.font.width(text) > width) //Give a little extra space in the y-direction in case of sprites
-            this.scrollingText(text,x,y - 4,width,this.font.lineHeight + 8,color,shadow);
+            this.scrollingText(text,x,y - 4,width,this.font.lineHeight + 7,color,shadow);
         else
             this.text(text,x,y,color,shadow);
     }
@@ -310,7 +317,7 @@ public final class FancyGuiExtractor {
         this.blitSprite(pipeline,sprite.sprite(),x,y,sprite.width(),height,color);
     }
 
-    public void blitBackground(Identifier texture, ScreenArea area) {
+    public void blitBackground(Identifier texture,ScreenArea area) {
         this.push(area.pos);
         this.blit(texture,0,0,0,0,area.width,area.height);
         this.pop();

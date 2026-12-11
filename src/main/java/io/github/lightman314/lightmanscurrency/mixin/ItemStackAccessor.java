@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface ItemStackAccessor {
 
     @Invoker("validateComponents")
-    static DataResult<ItemStack> validateComponents(DataComponentMap components) { throw new NotImplementedException(); }
+    static DataResult<?> validateComponents(DataComponentMap components) { throw new NotImplementedException(); }
 
 }

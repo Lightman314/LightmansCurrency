@@ -12,7 +12,7 @@ public final class MultiIconRenderer extends IconRenderer {
     private MultiIconRenderer() {}
 
     @Override
-    protected void extractRenderState(FancyGuiExtractor gui, IconData icon, int x, int y) {
+    protected void extractRenderState(FancyGuiExtractor gui,IconData icon,int x,int y) {
         if(icon instanceof MultiIcon i)
         {
             for(IconData child : i.icons)

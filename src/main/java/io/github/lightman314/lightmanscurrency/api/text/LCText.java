@@ -16,10 +16,14 @@ public final class LCText {
     public static final TextEntryBundle<Boolean> GUI_SETTINGS_VALUE_TRUE_FALSE = TextEntryBundle.of(List.of(true,false),"gui.lightmanscurrency.settings.value",String::valueOf);
 
     public static final TextEntry GENERIC_PLURAL = new TextEntry("item.lightmanscurrency.generic.plural");
+    public static final TextEntry GUI_SEPERATOR = TextEntry.gui(LCApi.MODID,"seperator");
     public static final TextEntry GENERIC_AND = TextEntry.gui(MODID,"and");
     public static final TextEntry GENERIC_CUSTOM_NAME = TextEntry.gui(MODID,"custom_name");
     public static final TextEntry TOOLTIP_ITEM_COUNT = TextEntry.tooltip(MODID,"item.count");
     public static final ColorBundle VANILLA_COLORS = ColorBundle.of(s -> new TextEntry("color.minecraft." + s));
+
+    public static final TextEntry GUI_YES = new TextEntry("gui.yes");
+    public static final TextEntry GUI_NO = new TextEntry("gui.no");
 
     public static final class Upgrades {
         private Upgrades() {}
@@ -77,10 +81,8 @@ public final class LCText {
     public static final class Ownership {
         private Ownership() {}
 
-        public static final TextEntry TOOLTIP_OWNER_TEAM = TextEntry.tooltip(MODID,"ownership.team");
         public static final TextEntry TOOLTIP_OWNER_TEAM_FTB = TextEntry.tooltip(MODID,"ownership.team.ftb");
 
-        public static final TextEntry COMMAND_OWNER_LABEL_TEAM = TextEntry.command(MODID,"owner.label.team");
     }
 
     public static final class Jei {

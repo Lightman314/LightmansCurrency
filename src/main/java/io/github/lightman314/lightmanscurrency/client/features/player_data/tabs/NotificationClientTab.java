@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.client.features.player_data.tabs;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.NotificationDisplayWidget;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.IconButton;
@@ -10,10 +9,9 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.positioner.WidgetPositioner;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.TextIcon;
 import io.github.lightman314.lightmanscurrency.api.notifications.NotificationStack;
 import io.github.lightman314.lightmanscurrency.api.notifications.category.NotificationCategory;
 import io.github.lightman314.lightmanscurrency.api.notifications.category.builtin.UnfilteredCategory;
@@ -32,7 +30,7 @@ public class NotificationClientTab extends PlayerDataClientTab<NotificationTab> 
 
     public static final TabBuilder<PlayerDataMenu,NotificationTab,PlayerDataTab,PlayerDataScreen> BUILDER = NotificationClientTab::new;
 
-    protected NotificationClientTab(PlayerDataMenu menu, NotificationTab commonTab, PlayerDataScreen screen) { super(menu, commonTab, screen); }
+    protected NotificationClientTab(NotificationTab commonTab, PlayerDataScreen screen) { super(commonTab,screen); }
 
     @Override
     public IconData getIcon() { return ItemIcon.of(Items.WRITABLE_BOOK); }
@@ -50,13 +48,13 @@ public class NotificationClientTab extends PlayerDataClientTab<NotificationTab> 
         WidgetPositioner positioner = this.addChild(WidgetPositioner.leftEdge(this.getScreen(),20));
         this.addChild(IconButton.builder()
                 .atPos(area.pos.offset(-20,-20))
-                .withIcon(SpriteIcon.of(LCApi.id("icon/arrow_up")))
+                .withIcon(CommonIcons.ARROW_UP)
                 .visible(() -> positioner.getMaxScroll() > 0)
                 .onPress(positioner::decrementScroll)
                 .build());
         this.addChild(IconButton.builder()
                 .atPos(area.pos.offset(-20,-20))
-                .withIcon(SpriteIcon.of(LCApi.id("icon/arrow_down")))
+                .withIcon(CommonIcons.ARROW_DOWN)
                 .visible(() -> positioner.getMaxScroll() > 0)
                 .onPress(positioner::incrementScroll)
                 .build());

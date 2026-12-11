@@ -17,8 +17,8 @@ import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedCont
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ITickerClient;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -81,7 +81,7 @@ public class PlayerListWidget extends AbstractMultiWidget.LateChildren implement
             //Add Player Button
             this.addChild(IconButton.builder()
                     .atPos(area.pos.offset(area.width - 20,20))
-                    .withIcon(SpriteIcon.of(LCApi.id("icon/sign_plus")))
+                    .withIcon(CommonIcons.PLUS)
                     .onPress(this::addPlayer)
                     .visible(() -> this.playerInTextBox() != null)
                     .active(this::canAddPlayer)

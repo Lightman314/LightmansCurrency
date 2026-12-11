@@ -1,5 +1,6 @@
 package io.github.lightman314.lightmanscurrency.features.wallet.menu;
 
+import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.core.LCDataComponents;
@@ -91,14 +92,14 @@ public class WalletMenu extends AbstractWalletMenu {
         }
         ItemStack wallet = this.getWallet();
         if(newState)
-            wallet.remove(LCDataComponents.WALLET_FORCE_DEFAULT_SOUND);
-        else
             wallet.set(LCDataComponents.WALLET_FORCE_DEFAULT_SOUND,Unit.INSTANCE);
+        else
+            wallet.remove(LCDataComponents.WALLET_FORCE_DEFAULT_SOUND);
     }
 
     public boolean hasExchangeAbility() { return WalletItem.hasExchangeAbility(this.getWallet()); }
     public boolean hasAutoExchangeAbility() { return WalletItem.hasAutoExchangeAbility(this.getWallet()); }
-    public boolean hasBankAbility() { return WalletItem.hasBankAbility(this.getWallet()); }
+    public boolean hasBankAbility() { return WalletItem.hasBankAbility(this.getWallet()) && !LCApi.getQuarantineAPI().isQuarantined(this.getLevel()); }
 
     public boolean getAutoExchange() { return WalletItem.shouldAutoExchange(this.getWallet()); }
 
@@ -147,12 +148,11 @@ public class WalletMenu extends AbstractWalletMenu {
     public void openBankMenu() {
         if(this.isClient())
         {
-            this.sendToServer(FancyPacketMap.map()
-                    .setFlag("openBank"));
+            this.sendToServer(FancyPacketMap.flag("openBank"));
             return;
         }
-        Player player = this.getPlayer();
-        //TODO open bank menu
+        if(this.hasBankAbility())
+            this.getPlayer().openMenu(AbstractTabbedWalletMenu.buildProvider(WalletBankMenu::new,this.walletSlot,false));
     }
 
     @Override

@@ -103,6 +103,9 @@ public final class LCCreativeGroups {
                         p.accept(TicketHelper.createTicket(LCItems.MASTER_TICKET,TicketID.CREATIVE_PAPER,0xFFFF00));
                         p.accept(TicketHelper.createTicket(LCItems.TICKET,TicketID.CREATIVE_PAPER,0xFFFF00));
                         p.accept(LCItems.TICKET_STUB);
+                        p.accept(TicketHelper.createTicket(LCItems.GOLDEN_MASTER_TICKET,TicketID.CREATIVE_GOLD,0x0000FF));
+                        p.accept(TicketHelper.createTicket(LCItems.GOLDEN_TICKET,TicketID.CREATIVE_GOLD,0x0000FF));
+                        p.accept(LCItems.GOLDEN_TICKET_STUB);
                         ItemStack coupon = new ItemStack(LCItems.COUPON.asItem());
                         coupon.set(LCDataComponents.COUPON_CODE,new EncryptedCodeEntry(BigInteger.ZERO));
                         p.accept(coupon);
@@ -149,12 +152,15 @@ public final class LCCreativeGroups {
 
     @SubscribeEvent
     private static void addToVanillaTabs(BuildCreativeModeTabContentsEvent event) {
-        if(event.getTabKey() == CreativeModeTabs.COLORED_BLOCKS)
-        {
+        if(event.getTabKey() == CreativeModeTabs.COLORED_BLOCKS) {
             //Add colored blocks
             ezPop(event,LCBlocks.DISPLAY_CASE);
             ezPop(event,LCBlocks.VENDING_MACHINE);
             ezPop(event,LCBlocks.LARGE_VENDING_MACHINE);
+        }
+        if(event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
+            //Add the paygate as a redstone block
+            event.accept(LCBlocks.PAYGATE);
         }
     }
 

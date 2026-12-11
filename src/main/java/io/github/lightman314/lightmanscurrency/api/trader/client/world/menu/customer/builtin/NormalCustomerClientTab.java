@@ -23,8 +23,8 @@ public class NormalCustomerClientTab extends TraderCustomerClientTab<NormalCusto
 
     public static final TabBuilder<AbstractTabbedCustomerMenu,NormalCustomerTab,TraderCustomerTab,TraderCustomerScreen> BUILDER = NormalCustomerClientTab::new;
 
-    protected NormalCustomerClientTab(AbstractTabbedCustomerMenu menu,NormalCustomerTab commonTab,TraderCustomerScreen screen) {
-        super(menu,commonTab,screen);
+    protected NormalCustomerClientTab(NormalCustomerTab commonTab,TraderCustomerScreen screen) {
+        super(commonTab,screen);
     }
 
     private TradeDisplayArea tradeDisplay = null;

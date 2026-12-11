@@ -143,6 +143,19 @@ public class LCRecipeProvider extends RecipeProvider {
                 .withMasterTicket(LCItems.MASTER_TICKET)
                 .withIngredient(LCTags.Items.TICKET_MATERIAL_PAPER)
                 .save(this.output);
+        //Golden Tickets
+        MasterTicketRecipeBuilder.of(this.itemHolderGetter(),LCItems.GOLDEN_MASTER_TICKET)
+                .unlockedBy("ticket_station",this.simpleRequirement(LCBlocks.TICKET_STATION))
+                .unlockedBy("ticket_material",this.simpleRequirement(LCTags.Items.TICKET_MATERIAL_GOLD))
+                .requires(LCTags.Items.TICKET_MATERIAL_GOLD)
+                .save(this.output);
+        TicketRecipeBuilder.of(this.itemHolderGetter(),LCItems.GOLDEN_TICKET)
+                .unlockedBy("ticket_station",this.simpleRequirement(LCBlocks.TICKET_STATION))
+                .unlockedBy("ticket_material",this.simpleRequirement(LCTags.Items.TICKET_MATERIAL_GOLD))
+                .unlockedBy("master_ticket",this.simpleRequirement(LCItems.GOLDEN_MASTER_TICKET))
+                .withMasterTicket(LCItems.GOLDEN_MASTER_TICKET)
+                .withIngredient(LCTags.Items.TICKET_MATERIAL_GOLD)
+                .save(this.output);
         //Coupon
         CouponRecipeBuilder.of(this.itemHolderGetter(),LCItems.COUPON)
                 .unlockedBy("ticket_station",this.simpleRequirement(LCBlocks.TICKET_STATION))

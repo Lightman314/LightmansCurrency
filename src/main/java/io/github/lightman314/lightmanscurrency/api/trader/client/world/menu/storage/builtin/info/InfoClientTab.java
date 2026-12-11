@@ -18,8 +18,8 @@ public class InfoClientTab extends TraderStorageClientTabWithSubTabs<InfoTab,Inf
 
     public static final ClientMenuTab.TabBuilder<TraderStorageMenu, InfoTab, TraderStorageTab, TraderStorageScreen> BUILDER = InfoClientTab::new;
 
-    private InfoClientTab(TraderStorageMenu menu, InfoTab commonTab, TraderStorageScreen screen) {
-        super(menu, commonTab, screen);
+    private InfoClientTab(InfoTab commonTab, TraderStorageScreen screen) {
+        super(commonTab, screen);
     }
 
     @Override

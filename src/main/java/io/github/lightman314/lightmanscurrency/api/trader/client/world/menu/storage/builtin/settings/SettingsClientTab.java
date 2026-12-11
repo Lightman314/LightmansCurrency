@@ -1,12 +1,11 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.settings;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.screen.menu.tabbed.ClientMenuTab;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ITickerClient;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.trader.client.nodes.interfaces.ISettingTabProvider;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.TraderStorageClientTabWithSubTabs;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.TraderStorageScreen;
@@ -21,8 +20,8 @@ public class SettingsClientTab extends TraderStorageClientTabWithSubTabs<Setting
 
     public static final ClientMenuTab.TabBuilder<TraderStorageMenu,SettingsTab,TraderStorageTab,TraderStorageScreen> BUILDER = SettingsClientTab::new;
 
-    protected SettingsClientTab(TraderStorageMenu menu, SettingsTab commonTab, TraderStorageScreen screen) {
-        super(menu, commonTab, screen);
+    protected SettingsClientTab(SettingsTab commonTab, TraderStorageScreen screen) {
+        super(commonTab,screen);
     }
 
     @Override
@@ -35,7 +34,7 @@ public class SettingsClientTab extends TraderStorageClientTabWithSubTabs<Setting
     }
 
     @Override
-    public IconData getIcon() { return SpriteIcon.of(LCApi.id("icon/settings")); }
+    public IconData getIcon() { return CommonIcons.SETTINGS; }
 
     @Override
     public boolean isVisible() {

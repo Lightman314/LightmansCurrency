@@ -49,7 +49,7 @@ public class ExternalInteractionSettingsTab extends SettingsSubTab.ForNode<Exter
     public boolean isVisible() { return this.getPermission(LCPermissions.EXTERNAL_ACCESS_SETTINGS); }
 
     @Override
-    protected void initialize(ScreenArea area,FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
         DirectionalSettingsWidget dsw = this.addChild(DirectionalSettingsWidget.builder()
                 .atPos(area.pos.offset(area.halfWidth(),25))
                 .forSettings(this::getNode)

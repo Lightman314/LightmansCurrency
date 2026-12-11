@@ -1,5 +1,6 @@
 package io.github.lightman314.lightmanscurrency.integration.jei;
 
+import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.IngredientResult;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.ScreenHelper;
 import io.github.lightman314.lightmanscurrency.api.client.gui.screen.menu.FancyMenuScreen;

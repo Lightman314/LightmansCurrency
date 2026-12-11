@@ -34,8 +34,8 @@ public class ItemTradeEditClientTab extends AdvancedTradeEditClientTab<ItemTrade
     private ItemSelectionWidget itemSelection = null;
     private TextBoxWrapper<String> customNameInput;
 
-    protected ItemTradeEditClientTab(TraderStorageMenu menu, ItemTradeEditTab commonTab, TraderStorageScreen screen) {
-        super(menu, commonTab, screen);
+    protected ItemTradeEditClientTab(ItemTradeEditTab commonTab,TraderStorageScreen screen) {
+        super(commonTab,screen);
     }
 
     @Override

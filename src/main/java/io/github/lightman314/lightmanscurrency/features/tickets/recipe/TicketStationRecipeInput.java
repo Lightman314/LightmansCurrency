@@ -7,23 +7,6 @@ import net.minecraft.world.item.crafting.RecipeInput;
 
 public final class TicketStationRecipeInput implements RecipeInput, ISidedContext {
 
-    public static final int MAX_CODE_LENGTH = 16;
-    public static final String VALID_CODE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ ";
-
-    public static boolean isValidCode(String code) {
-        if(code.isEmpty())
-            return false;
-        if(code.length() > MAX_CODE_LENGTH)
-            return false;
-        for(int i = 0; i < code.length(); ++i) {
-            if(!validCodeChar(code.charAt(i)))
-                return false;
-        }
-        return true;
-    }
-
-    public static boolean validCodeChar(char codeChar) { return VALID_CODE_CHARS.indexOf(codeChar) != -1; }
-
     private final ISidedContext context;
     private final NormalItemStorage storage;
     private final TicketRecipeData data;

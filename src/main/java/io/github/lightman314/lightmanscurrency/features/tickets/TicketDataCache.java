@@ -7,7 +7,6 @@ import io.github.lightman314.lightmanscurrency.api.data.FancyData;
 import io.github.lightman314.lightmanscurrency.api.data.FancyDataType;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.features.tickets.data.TicketID;
-import io.github.lightman314.lightmanscurrency.features.tickets.recipe.TicketStationRecipeInput;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 
@@ -43,7 +42,7 @@ public class TicketDataCache extends FancyData {
     public String getCodeKey() {
         if(this.codeKey.isEmpty() && this.isServer()) {
             RandomSource random = RandomSource.create();
-            String remaining = TicketStationRecipeInput.VALID_CODE_CHARS;
+            String remaining = TicketHelper.VALID_CODE_CHARS;
             StringBuilder result = new StringBuilder();
             while(!remaining.isEmpty()) {
                 int next = random.nextInt(remaining.length());

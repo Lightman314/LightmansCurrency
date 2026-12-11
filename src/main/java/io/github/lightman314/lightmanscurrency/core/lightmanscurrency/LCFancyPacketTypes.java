@@ -2,7 +2,6 @@ package io.github.lightman314.lightmanscurrency.core.lightmanscurrency;
 
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.bank_account.BankAccount;
 import io.github.lightman314.lightmanscurrency.api.bank_account.reference.BankReference;
 import io.github.lightman314.lightmanscurrency.api.bank_account.salary.SalaryData;
 import io.github.lightman314.lightmanscurrency.api.coins.atm.commands.ATMCommand;
@@ -79,7 +78,6 @@ public final class LCFancyPacketTypes {
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<Notification>> NOTIFICATION = register("notification",Notification.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<NotificationStack>> NOTIFICATION_STACK = register("notification_stack",NotificationStack.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<NotificationCategory>> NOTIFICATION_CATEGORY = register("notification_category",NotificationCategory.STREAM_CODEC);
-    public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<BankAccount>> BANK_ACCOUNT = register("bank_account",BankAccount.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<BankReference>> BANK_REFERENCE = register("bank_reference",BankReference.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<SalaryData>> BANK_SALARY = register("bank_salary",SalaryData.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<ATMCommand>> ATM_COMMAND = register("atm_command",ATMCommand.STREAM_CODEC);

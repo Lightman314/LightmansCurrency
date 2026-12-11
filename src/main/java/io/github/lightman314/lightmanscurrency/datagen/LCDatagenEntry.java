@@ -54,13 +54,12 @@ public final class LCDatagenEntry {
         //Loot
         event.addProvider(LCLootTableProvider.create(output,registryFuture));
         event.addProvider(new LCGlobalLootModifierProvider(output,registryFuture));
-        //Data Maps
-        event.addProvider(new LCDataMapProvider(output,registryFuture));
         //Tags
         event.addProvider(new LCItemTagProvider(output,registryFuture));
         event.addProvider(new LCBlockTagProvider(output,registryFuture));
         event.addProvider(new LCTraderTypeTagProvider(output,registryFuture));
         event.addProvider(new LCTraderNodeTypeTagProvider(output,registryFuture));
+        event.addProvider(new LCTradeRuleTagsProvider(output,registryFuture));
         event.addProvider(new LCEnchantmentTagProvider(output,registryFuture));
         event.addProvider(new LCVillagerTradeTagProvider(output,registryFuture));
         event.addProvider(new LCPoiTagProvider(output,registryFuture));

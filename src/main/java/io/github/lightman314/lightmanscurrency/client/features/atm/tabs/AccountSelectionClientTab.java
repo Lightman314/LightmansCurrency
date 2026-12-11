@@ -23,8 +23,8 @@ public class AccountSelectionClientTab extends ATMClientTab<AccountSelectionTab>
 
     public static final TabBuilder<ATMMenu,AccountSelectionTab,ATMTab,ATMScreen> BUILDER = AccountSelectionClientTab::new;
 
-    protected AccountSelectionClientTab(ATMMenu menu, AccountSelectionTab commonTab, ATMScreen screen) {
-        super(menu,commonTab,screen);
+    protected AccountSelectionClientTab(AccountSelectionTab commonTab,ATMScreen screen) {
+        super(commonTab,screen);
     }
 
     private boolean adminMode = false;

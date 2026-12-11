@@ -1,7 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.trade.price;
 
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.client.ClientPairedRegistry;
+import io.github.lightman314.lightmanscurrency.api.client.PairedRegistry;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.price.PriceInputHandler;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.TradeDisplayEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeContext;
@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 
 public interface ClientTradePrice {
 
-    ClientPairedRegistry<TradePriceType<?>,ClientTradePrice> REGISTRY = ClientPairedRegistry.builder(LCRegistries.Trader.TRADE_PRICE_TYPE,ClientTradePrice.class)
+    PairedRegistry<TradePriceType<?>,ClientTradePrice> REGISTRY = PairedRegistry.builder(LCRegistries.Trader.TRADE_PRICE_TYPE,ClientTradePrice.class)
             .throwIfUndefined().build();
 
     int EXPECTED_WIDTH = 33;

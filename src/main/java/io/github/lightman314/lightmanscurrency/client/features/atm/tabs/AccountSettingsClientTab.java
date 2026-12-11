@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.client.features.atm.tabs;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.bank_account.BankAccount;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.TextButton;
@@ -10,8 +9,8 @@ import io.github.lightman314.lightmanscurrency.api.helpers.ListHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.keys.DualKey;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.money.MoneyDisplayHelper;
 import io.github.lightman314.lightmanscurrency.api.money.MoneyView;
 import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValue;
@@ -31,12 +30,12 @@ public class AccountSettingsClientTab extends ATMClientTab<AccountSettingsTab> {
 
     private MoneyValueWidget notificationSelection;
 
-    protected AccountSettingsClientTab(ATMMenu menu, AccountSettingsTab commonTab, ATMScreen screen) {
-        super(menu, commonTab, screen);
+    protected AccountSettingsClientTab(AccountSettingsTab commonTab,ATMScreen screen) {
+        super(commonTab,screen);
     }
 
     @Override
-    public IconData getIcon() { return SpriteIcon.of(LCApi.id("icon/settings")); }
+    public IconData getIcon() { return CommonIcons.SETTINGS; }
     @Override
     public Component getName() { return AccountSettingsTab.TOOLTIP.get(); }
 

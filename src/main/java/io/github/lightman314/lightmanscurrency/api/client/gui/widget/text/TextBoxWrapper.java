@@ -37,7 +37,7 @@ public final class TextBoxWrapper<T> implements FancyRenderable, IRenderTick, IW
     @Override
     public void alreadyRendered() {
         if(this.editBox instanceof EditBoxAccessor m)
-            m.lightmanscurrencySetAlreadyRenderered(true);
+            m.lightmanscurrency$setAlreadyRenderered(true);
     }
 
     //Only block the inventory button from closing the screen if the text box is currently visible
@@ -87,7 +87,7 @@ public final class TextBoxWrapper<T> implements FancyRenderable, IRenderTick, IW
     @Override
     public void setScissorArea(@Nullable ScreenArea area) {
         if(this.editBox instanceof EditBoxAccessor a)
-            a.lightmanscurrencySetScissorArea(area);
+            a.lightmanscurrency$setScissorArea(area);
     }
 
     public int getX() { return this.editBox.getX(); }
@@ -116,8 +116,8 @@ public final class TextBoxWrapper<T> implements FancyRenderable, IRenderTick, IW
         this.editBox.visible = this.visible.apply(this.editBox);
         this.editBox.active = this.active.apply(this.editBox);
         if(this.editBox instanceof EditBoxAccessor a) {
-            a.lightmanscurrencySetAlreadyRenderered(false);
-            a.lightmanscurrencySetScissorArea(null);
+            a.lightmanscurrency$setAlreadyRenderered(false);
+            a.lightmanscurrency$setScissorArea(null);
         }
     }
 

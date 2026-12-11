@@ -9,6 +9,7 @@ import io.github.lightman314.lightmanscurrency.core.RegistrySetup;
 import io.github.lightman314.lightmanscurrency.features.api_impl.CoinAPIImpl;
 import io.github.lightman314.lightmanscurrency.features.api_impl.data.TraderDataCache;
 import io.github.lightman314.lightmanscurrency.features.loot.LootManager;
+import io.github.lightman314.lightmanscurrency.features.teams.bank.TeamBankSource;
 import net.minecraft.util.ProblemReporter;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -62,8 +63,9 @@ public class LightmansCurrency {
             LCApi.getConfigAPI().registerCustomReloadable(ConfigReloadable.simpleReloader(LCApi.id("coin_data"),-1000000,c -> CoinAPIImpl.INSTANCE.reloadCoinData(c.registryAccess(),true)));
             LCApi.getConfigAPI().registerCustomReloadable(ConfigReloadable.simpleReloader(LCApi.id("persistent_traders"),c -> TraderDataCache.TYPE.get(ISidedContext.LOGICAL_SERVER).reloadPersistentTraders()));
 
-            //TODO Team Bank Source
+            //Bank Sources
             LCApi.getBankAPI().registerBankAccountSource(PlayerBankSource.INSTANCE);
+            LCApi.getBankAPI().registerBankAccountSource(TeamBankSource.INSTANCE);
         });
     }
 

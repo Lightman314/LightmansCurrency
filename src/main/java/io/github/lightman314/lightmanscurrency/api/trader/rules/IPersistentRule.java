@@ -4,7 +4,6 @@ import io.github.lightman314.lightmanscurrency.api.trader.persistent.PersistentD
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-//TODO fill out when persistent traders get implemented
 public interface IPersistentRule {
 
     void writePersistentData(ValueOutput output) throws PersistentDataException;

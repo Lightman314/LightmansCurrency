@@ -7,7 +7,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
+import javax.annotation.Nullable;
 import java.util.Objects;
+import java.util.Optional;
 
 public abstract class IconData {
 
@@ -33,5 +35,8 @@ public abstract class IconData {
     protected abstract int hash();
 
     public final boolean isEmpty() { return this == EmptyIcon.INSTANCE; }
+
+    public final Optional<IconData> asOptional() { return this.isEmpty() ? Optional.empty() : Optional.of(this); }
+    public static Optional<IconData> asOptional(@Nullable IconData icon) { return icon == null ? Optional.empty() : icon.asOptional(); }
 
 }

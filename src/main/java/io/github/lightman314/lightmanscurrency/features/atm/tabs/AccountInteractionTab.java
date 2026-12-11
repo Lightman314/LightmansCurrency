@@ -8,12 +8,12 @@ import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMa
 import io.github.lightman314.lightmanscurrency.api.money.resource.MoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValue;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
-import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCFancyPacketTypes;
 import io.github.lightman314.lightmanscurrency.features.atm.ATMMenu;
 import io.github.lightman314.lightmanscurrency.features.atm.ATMTab;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 public class AccountInteractionTab extends ATMTab {
@@ -37,58 +37,63 @@ public class AccountInteractionTab extends ATMTab {
 
     public void depositMoney(MoneyValue amount) {
         if(this.isClient()) {
-            this.send(FancyPacketMap.map().set("depositMoney",LCFancyPacketTypes.MONEY,amount));
+            this.send(FancyPacketMap.map().setMoney("depositMoney",amount));
             return;
         }
-        BankAccount account = this.getAccount();
+        MoneyResourceHandler depositResources;
+        if(amount.isEmpty())
+            depositResources = this.getMoneyResource();
+        else
+            depositResources = this.getMoneyAndPlayerResources();
+        depositMoney(this.getAccount(),amount,depositResources,this.getPlayerReference());
+    }
+
+    public static void depositMoney(@Nullable BankAccount account, MoneyValue amount, MoneyResourceHandler resources, PlayerReference player) {
         if(account == null)
             return;
         //Collect the data on what we should attempt to deposit, and what money we have available
-        MoneyResourceHandler depositResources;
         List<MoneyValue> toDeposit;
         //If no deposit amount defined, deposit all money currently contained within
-        if(amount.isEmpty()) {
-            depositResources = this.getMoneyResource();
-            toDeposit = depositResources.getAllResources();
-        }
-        else {
-            depositResources = this.getMoneyAndPlayerResources();
+        if(amount.isEmpty())
+            toDeposit = resources.getAllResources();
+        else
             toDeposit = List.of(amount);
-        }
         for(MoneyValue deposit : toDeposit) {
             try(Transaction transaction = Transaction.openRoot()) {
-                MoneyValue taken = depositResources.extract(deposit,transaction);
+                MoneyValue taken = resources.extract(deposit,transaction);
                 if(!taken.isEmpty()) {
                     MoneyValue given = account.insert(taken,transaction);
                     if(given.equals(taken)) {
                         //Commit the transaction
                         transaction.commit();
                         //Log the interaction
-                        account.pushLocalNotification(BankInteractionNotification.forPlayer(account.getName(),true,taken,PlayerReference.of(this.getPlayer())));
+                        account.pushLocalNotification(BankInteractionNotification.forPlayer(account.getName(),true,taken,player));
                     }
                 }
             }
         }
-
     }
 
     public void withdrawMoney(MoneyValue amount) {
         if(this.isClient()) {
-            this.send(FancyPacketMap.map().set("withdrawMoney",LCFancyPacketTypes.MONEY,amount));
+            this.send(FancyPacketMap.map().setMoney("withdrawMoney",amount));
             return;
         }
-        BankAccount account = this.getAccount();
+        withdrawMoney(this.getAccount(),amount,this.getMoneyAndPlayerResources(),this.getPlayerReference());
+    }
+
+    public static void withdrawMoney(@Nullable BankAccount account,MoneyValue amount,MoneyResourceHandler resources,PlayerReference player) {
         if(account == null || amount.isEmpty())
             return;
         try(Transaction transaction = Transaction.openRoot()) {
             MoneyValue taken = account.withdrawMoney(amount,transaction);
             if(!taken.isEmpty()) {
-                MoneyValue given = this.getPlayerAndMoneyResources().insert(taken,transaction);
+                MoneyValue given = resources.insert(taken,transaction);
                 if(given.equals(taken)) {
                     //Commit the transaction
                     transaction.commit();
                     //Log the interaction
-                    account.pushLocalNotification(BankInteractionNotification.forPlayer(account.getName(),false,taken,PlayerReference.of(this.getPlayer())));
+                    account.pushLocalNotification(BankInteractionNotification.forPlayer(account.getName(),false,taken,player));
                 }
             }
         }
@@ -97,9 +102,9 @@ public class AccountInteractionTab extends ATMTab {
     @Override
     public void handleMessage(FancyPacketMap message) {
         if(message.contains("depositMoney"))
-            this.depositMoney(message.get("depositMoney",LCFancyPacketTypes.MONEY,MoneyValue.empty()));
+            this.depositMoney(message.getMoney("depositMoney"));
         if(message.contains("withdrawMoney"))
-            this.withdrawMoney(message.get("withdrawMoney",LCFancyPacketTypes.MONEY,MoneyValue.empty()));
+            this.withdrawMoney(message.getMoney("withdrawMoney"));
 
     }
 }

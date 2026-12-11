@@ -1,7 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.icon.client;
 
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.client.ClientPairedRegistry;
+import io.github.lightman314.lightmanscurrency.api.client.PairedRegistry;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
@@ -10,7 +10,7 @@ import io.github.lightman314.lightmanscurrency.api.icon.client.builtin.EmptyIcon
 
 public abstract class IconRenderer {
 
-    public static final ClientPairedRegistry<IconType<?>,IconRenderer> REGISTRY = ClientPairedRegistry.builder(LCRegistries.Misc.ICON_TYPE,IconRenderer.class)
+    public static final PairedRegistry<IconType<?>,IconRenderer> REGISTRY = PairedRegistry.builder(LCRegistries.Misc.ICON_TYPE,IconRenderer.class)
             .defaultValueBuilder(IconRenderer::getEmpty).build();
     private static IconRenderer getEmpty() { return EmptyIconRenderer.INSTANCE; }
 

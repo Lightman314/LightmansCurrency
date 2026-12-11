@@ -14,17 +14,19 @@ public final class BankBalanceDisplay {
 
     private BankBalanceDisplay() {}
 
-    public static TextDisplayWidget.Builder getAccountBalanceDisplay(Supplier<BankAccount> accountSource) {
-        return TextDisplayWidget.builder().withText(getBalanceText(accountSource))
+    public static TextDisplayWidget.Builder getAccountBalanceDisplay(Supplier<BankAccount> accountSource) { return getAccountBalanceDisplay(accountSource,AccountInteractionTab.GUI_NO_SELECTED_ACCOUNT); }
+    public static TextDisplayWidget.Builder getAccountBalanceDisplay(Supplier<BankAccount> accountSource,Component emptyText) {
+        return TextDisplayWidget.builder().withText(getBalanceText(accountSource,emptyText))
                 .tooltip(TooltipSource.deferredList(getBalanceTooltip(accountSource)))
                 .withCenteredText();
     }
 
-    private static Supplier<Component> getBalanceText(Supplier<BankAccount> source) {
+
+    private static Supplier<Component> getBalanceText(Supplier<BankAccount> source,Component emptyText) {
         return () -> {
             BankAccount account = source.get();
             //Render the current balance
-            return account == null ? AccountInteractionTab.GUI_NO_SELECTED_ACCOUNT.get() : MoneyDisplayHelper.getCyclingValueText(account);
+            return account == null ? emptyText : MoneyDisplayHelper.getCyclingValueText(account);
         };
     }
 

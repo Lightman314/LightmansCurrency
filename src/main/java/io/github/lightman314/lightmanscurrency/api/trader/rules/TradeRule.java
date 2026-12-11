@@ -64,7 +64,7 @@ public abstract class TradeRule implements ISidedContext {
         if(this.holder != null)
             this.holder.setRuleChanged(this.getType(),writer,player);
     }
-    public final void setChanged(Consumer<FancyPacketMap.Mutable> writer, Predicate<ISyncingContext> filter) {
+    public final void setChanged(Consumer<FancyPacketMap.Mutable> writer,Predicate<ISyncingContext> filter) {
         if(this.holder != null)
             this.holder.setRuleChanged(this.getType(),writer,filter);
     }

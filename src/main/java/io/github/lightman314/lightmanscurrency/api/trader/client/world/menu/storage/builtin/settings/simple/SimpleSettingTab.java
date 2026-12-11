@@ -3,7 +3,6 @@ package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.sto
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.scrolling.ScrollingWidgetBuilder;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.scrolling.WidgetScrollingArea;
-import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.settings.SettingsClientTab;
@@ -41,7 +40,7 @@ public class SimpleSettingTab extends SettingsSubTab {
     public boolean displayTitle() { return this.category.showTitle(); }
 
     @Override
-    protected void initialize(ScreenArea area, FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
         int extraHeight = this.category.showTitle() ? 12 : 0;
         int width = area.width - 40;
         this.holder = this.addChild(WidgetScrollingArea.builder()

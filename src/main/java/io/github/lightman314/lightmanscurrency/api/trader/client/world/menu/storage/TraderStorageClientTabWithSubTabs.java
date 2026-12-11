@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.IconButton;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.tabs.TabButton;
@@ -9,8 +8,7 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.positioner.
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.scrolling.IScrollable;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
-import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageMenu;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageTab;
 
 import javax.annotation.Nullable;
@@ -43,8 +41,8 @@ public abstract class TraderStorageClientTabWithSubTabs<T extends TraderStorageT
 
     private IWidgetPositioner positioner;
 
-    protected TraderStorageClientTabWithSubTabs(TraderStorageMenu menu,T commonTab,TraderStorageScreen screen) {
-        super(menu, commonTab, screen);
+    protected TraderStorageClientTabWithSubTabs(T commonTab,TraderStorageScreen screen) {
+        super(commonTab,screen);
     }
 
     public final void setTab(int tab) {
@@ -105,14 +103,14 @@ public abstract class TraderStorageClientTabWithSubTabs<T extends TraderStorageT
             //Up arrow at the top-right
             this.addChild(IconButton.builder()
                     .atPos(area.cornerTopRight().offset(0,IconButton.SIZE * -1))
-                    .withIcon(SpriteIcon.of(LCApi.id("icon/arrow_up")))
+                    .withIcon(CommonIcons.ARROW_UP)
                     .onPress(scrollable::decrementScroll)
                     .visible(scrollable::showScrollability)
                     .build());
             //Down arrow at the botton-right
             this.addChild(IconButton.builder()
                     .atPos(area.cornerBottomRight())
-                    .withIcon(SpriteIcon.of(LCApi.id("icon/arrow_down")))
+                    .withIcon(CommonIcons.ARROW_DOWN)
                     .onPress(scrollable::incrementScroll)
                     .visible(scrollable::showScrollability)
                     .build());
@@ -133,10 +131,10 @@ public abstract class TraderStorageClientTabWithSubTabs<T extends TraderStorageT
 
     public static abstract class SubTab<C extends TraderStorageTab> extends TraderStorageClientTab<C> {
 
-        protected SubTab(TraderStorageClientTabWithSubTabs<C,?> parent) { super(parent.getMenu(),parent.getCommonTab(),parent.getScreen()); }
+        protected SubTab(TraderStorageClientTabWithSubTabs<C,?> parent) { super(parent.getCommonTab(),parent.getScreen()); }
 
         @Override
-        protected final void initialize(ScreenArea area, FancyPacketMap message) { this.initialize(area); }
+        protected final void initialize(ScreenArea area,FancyPacketMap message) { this.initialize(area); }
         protected abstract void initialize(ScreenArea area);
 
     }

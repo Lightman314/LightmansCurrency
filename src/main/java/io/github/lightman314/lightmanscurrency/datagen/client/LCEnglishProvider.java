@@ -4,6 +4,7 @@ import io.github.lightman314.lightmanscurrency.LCConfig;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.bank_account.BankAccount;
 import io.github.lightman314.lightmanscurrency.api.bank_account.notifications.*;
+import io.github.lightman314.lightmanscurrency.api.bank_account.source.builtin.PlayerBankSource;
 import io.github.lightman314.lightmanscurrency.api.coins.data.ChainData;
 import io.github.lightman314.lightmanscurrency.api.coins.display.builtin.CoinDisplay;
 import io.github.lightman314.lightmanscurrency.api.coins.display.builtin.NumberDisplay;
@@ -36,8 +37,14 @@ import io.github.lightman314.lightmanscurrency.api.stats.builtin.TimestampStatTy
 import io.github.lightman314.lightmanscurrency.api.stats.interfaces.StatHolder;
 import io.github.lightman314.lightmanscurrency.api.stats.interfaces.StatViewer;
 import io.github.lightman314.lightmanscurrency.api.taxes.notifications.TaxesPaidNotification;
+import io.github.lightman314.lightmanscurrency.api.teams.LCTeamArgument;
+import io.github.lightman314.lightmanscurrency.api.teams.data.TeamOwner;
 import io.github.lightman314.lightmanscurrency.api.text.*;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.IDescriptionTrade;
+import io.github.lightman314.lightmanscurrency.features.commands.LCBankCommand;
+import io.github.lightman314.lightmanscurrency.features.teams.menu.TeamManagerMenu;
+import io.github.lightman314.lightmanscurrency.features.teams.menu.tabs.*;
+import io.github.lightman314.lightmanscurrency.features.tickets.data.EncryptedCodeEntry;
 import io.github.lightman314.lightmanscurrency.features.tickets.data.TicketID;
 import io.github.lightman314.lightmanscurrency.features.tickets.data.TicketUses;
 import io.github.lightman314.lightmanscurrency.api.trader.TraderStats;
@@ -90,6 +97,7 @@ import io.github.lightman314.lightmanscurrency.features.player_data.tabs.PlayerS
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketStationMenu;
 import io.github.lightman314.lightmanscurrency.features.tickets.nodes.TicketStubStorageNode;
 import io.github.lightman314.lightmanscurrency.features.tickets.recipe.TicketStationRecipe;
+import io.github.lightman314.lightmanscurrency.features.tickets.trader.CouponCodeInputTab;
 import io.github.lightman314.lightmanscurrency.features.tickets.trader.TicketPrice;
 import io.github.lightman314.lightmanscurrency.features.trader.item.TradeItem;
 import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.ItemTraderBlock;
@@ -102,6 +110,9 @@ import io.github.lightman314.lightmanscurrency.features.trader.paygate.nodes.Pay
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.notifications.PaygateTradeNotification;
 import io.github.lightman314.lightmanscurrency.features.wallet.WalletItem;
 import io.github.lightman314.lightmanscurrency.features.wallet.menu.AbstractWalletMenu;
+import io.github.lightman314.lightmanscurrency.integration.jade.client.CashRegisterComponentProvider;
+import io.github.lightman314.lightmanscurrency.integration.jade.client.TraderComponentProvider;
+import io.github.lightman314.lightmanscurrency.integration.jade.common.PaygateDataProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
@@ -118,6 +129,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -132,6 +144,7 @@ public class LCEnglishProvider extends LanguageProvider {
 
         //Misc
         this.text(LCText.GENERIC_PLURAL,"%ss");
+        this.text(LCText.GUI_SEPERATOR,", ");
         this.text(LCText.GENERIC_AND,"%1$s and %2$s");
         this.text(LCText.GENERIC_CUSTOM_NAME,"Name:");
         this.text(ColorDisplay.TOOLTIP_COLORED_ITEM,"Color: %s");
@@ -197,6 +210,9 @@ public class LCEnglishProvider extends LanguageProvider {
         this.item(LCItems.MASTER_TICKET,"Master Ticket");
         this.item(LCItems.TICKET,"Ticket");
         this.item(LCItems.TICKET_STUB,"Ticket Stub");
+        this.item(LCItems.GOLDEN_MASTER_TICKET,"Golden Master Ticket");
+        this.item(LCItems.GOLDEN_TICKET,"Golden Ticket");
+        this.item(LCItems.GOLDEN_TICKET_STUB,"Golden Ticket Stub");
         this.item(LCItems.COUPON,"Coupon");
 
         //Upgrades
@@ -321,6 +337,8 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(TicketID.TOOLTIP,"Ticket ID: %s");
         this.text(TicketUses.TOOLTIP,"Uses Remaining: %s");
         this.text(TicketUses.TOOLTIP_INFINITE,"∞");
+        this.text(EncryptedCodeEntry.TOOLTIP_ENCRYPTED,"Encrypted Code: %s");
+        this.text(EncryptedCodeEntry.TOOLTIP_CODE,"Coupon Code: %s");
 
         //Upgrade Tooltips
         this.text(UpgradeType.TOOLTIP_UPGRADE_TARGETS,"Upgrade can be used by:");
@@ -339,6 +357,7 @@ public class LCEnglishProvider extends LanguageProvider {
 
         //Cash Register Text
         this.text(CashRegisterBlockEntity.MESSAGE_NOT_LINKED,"Cash Register is not linked to any traders");
+        this.text(CashRegisterBlockEntity.TOOLTIP_LINKED_TO_TRADERS,"Linked to %s traders");
         this.text(TraderPositionSet.TOOLTIP_INFO,"Linked with %s traders");
         this.text(TraderPositionSet.TOOLTIP_INSTRUCTIONS,"Crouch & Interact with a trader to register");
         this.text(TraderPositionSet.TOOLTIP_HOLD_CRTL,"Hold CTRL for details");
@@ -361,6 +380,8 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(TicketPrice.OPTION_NAME,"Ticket Collection");
         this.text(TicketPrice.GUI_STORE_TICKET_STUBS,"Store Ticket Stubs");
         this.text(TicketPrice.TOOLTIP_USES,"Consumes %s ticket uses");
+        this.text(TicketPrice.RECEIPT_SINGLE,"Ticket #%s");
+        this.text(TicketPrice.RECEIPT_MULTI,"%2$sx Ticket #%1$s");
 
         //Coin Display
         this.text(CoinDisplay.TOOLTIP_COIN_DISPLAY,"%1$s");
@@ -381,10 +402,53 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(Owner.COMMAND_OWNER_LABEL_CUSTOM,"Owner: %s");
         this.text(PlayerOwner.TOOLTIP_OWNER_PLAYER,"Player: %s");
         this.text(PlayerOwner.COMMAND_OWNER_LABEL_PLAYER,"Owner: %1$s (%2$s)");
+        this.text(TeamOwner.TOOLTIP_OWNER_TEAM,"Team: %1$s","%2$s members");
+        this.text(TeamOwner.COMMAND_OWNER_LABEL_TEAM,"Team Owner: %1$s (%2$s)");
 
+        //Owner GUI
+        this.text(Owner.BUTTON_SET_PLAYER,"Transfer to Player");
+        this.text(Owner.BUTTON_SET_FAKEPLAYER,"Assign Fake Owner");
+        this.text(Owner.GUI_CURRENT_OWNER,"Current Owner: %s");
+        this.text(Owner.TOOLTIP_MODE_MANUAL,"Switch to Manual Player Input Mode");
+        this.text(Owner.TOOLTIP_MODE_SELECTION,"Switch to List Selection Mode");
+
+        this.text(MemberLevel.BLURB.get(MemberLevel.NONE),"Nobody");
         this.text(MemberLevel.BLURB.get(MemberLevel.MEMBERS),"Members");
         this.text(MemberLevel.BLURB.get(MemberLevel.ADMINS),"Admins");
         this.text(MemberLevel.BLURB.get(MemberLevel.OWNER),"Owner");
+
+        //Teams
+        this.text(TeamManagerMenu.TOOLTIP_OPEN,"Open Team Management");
+
+        this.text(TeamSelectionTab.TOOLTIP,"Team Selection");
+        this.text(TeamSelectionTab.GUI_TEAM_SELECT,"Select Team to Manage:");
+        this.text(TeamSelectionTab.GUI_TEAM_CREATE,"Create New Team");
+        this.text(TeamSelectionTab.BUTTON_TEAM_CREATE,"Create");
+
+        this.text(TeamMemberEditTab.TOOLTIP,"Members");
+        this.text(TeamMemberEditTab.TOOLTIP_PROMOTE,"Promote to Admin");
+        this.text(TeamMemberEditTab.TOOLTIP_DEMOTE,"Demote to Member");
+        this.text(TeamMemberEditTab.TOOLTIP_REMOVE,"Remove from Team");
+
+        this.text(TeamDisplayTab.TOOLTIP,"Display Settings");
+        this.text(TeamDisplayTab.BUTTON_RENAME,"Rename Team");
+        this.text(TeamDisplayTab.GUI_NAME,"Current Name: %s");
+        this.text(TeamDisplayTab.GUI_ICON,"Team Icon:");
+        this.text(TeamDisplayTab.GUI_ICON_SHOWS_COUNT,"Icon Includes Member Count");
+
+        this.text(TeamBankAccountTab.TOOLTIP,"Bank Account Settings");
+        this.text(TeamBankAccountTab.BUTTON_CREATE_ACCOUNT,"Create Bank Account");
+        this.text(TeamBankAccountTab.GUI_BANK_ACCESS,"Limit account access to:");
+        this.text(TeamBankAccountTab.GUI_SALARY_ACCESS,"Limit salary editing to:");
+
+        this.text(TeamStatsTab.TOOLTIP,"Team Statistics");
+
+        this.text(TeamOwnerTab.TOOLTIP,"Team Ownership");
+        this.text(TeamOwnerTab.TOOLTIP_SET_OWNER,"Transfer to %s");
+        this.text(TeamOwnerTab.BUTTON_DISBAND,"Disband Team");
+        this.text(TeamOwnerTab.GUI_DISBAND,"Are you sure?");
+        this.text(TeamOwnerTab.TOOLTIP_DISBAND,"WARNING: Cannot be undone!","All team-related data such as the Bank Account balance, statistics, and members will be lost!");
+        this.text(TeamOwnerTab.GUI_ID,"Team ID: %s");
 
         //Bank Account
         this.text(BankAccount.GUI_BANK_ACCOUNT_NAME,"%s's Bank Account");
@@ -393,6 +457,7 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(SortableMoneyResourceHandler.TOOLTIP_MONEY_SOURCE_PLAYER,"On Your Person:");
         this.text(NormalCustomerTab.TOOLTIP_MONEY_SOURCE_SLOTS,"Money Slots:");
         this.text(NormalCustomerTab.TOOLTIP_MONEY_SOURCE_SLOTS_CAPABILITY,"Money Access Items:");
+
 
         //Ticket Station
         this.text(TicketStationMenu.GUI_LABEL_CODE,"Code:");
@@ -442,6 +507,9 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(StoredTrader.STILL_ACCESSIBLE,"Picked up in Admin Mode","Can still be accessed through the Trading Terminal");
         this.text(CopiedTrader.WITH_COPY,"Contains a Copy of a Trader's Data");
         this.text(NormalCustomerTab.TOOLTIP_CUSTOMER_TAB,"Trade Interaction");
+        this.text(CouponCodeInputTab.TOOLTIP,"Apply Discount Codes");
+        this.text(CouponCodeInputTab.BUTTON_ADD,"Add Code");
+        this.text(CouponCodeInputTab.BUTTON_REMOVE,"Remove Code");
         this.add(IDisplayNode.toTranslationKey(LCTraderTypes.ITEM_TRADER.getId()),"Item Trader");
         this.add(IDisplayNode.toTranslationKey(LCTraderTypes.ARMOR_DISPLAY.getId()),"Armor Trader");
         this.text(SimpleTradeEditTab.TOOLTIP_TRADE_EDIT_TAB,"Edit Trades");
@@ -507,12 +575,8 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(TradingNode.VALUE_TRADE_RULES,"Trade #%s Rules");
         this.text(TradingNode.VALUE_TRADE_COUNT,"Trade Offers");
 
+        //Owner Settings
         this.text(OwnerNode.SETTINGS_TOOLTIP,"Transfer Ownership");
-        this.text(OwnerNode.BUTTON_OWNER_SET_PLAYER,"Transfer to Player");
-        this.text(OwnerNode.BUTTON_OWNER_SET_FAKEPLAYER,"Assign Fake Owner");
-        this.text(OwnerNode.GUI_OWNER_CURRENT,"Current Owner: %s");
-        this.text(OwnerNode.TOOLTIP_OWNER_NODE_MANUAL,"Switch to Manual Player Input Mode");
-        this.text(OwnerNode.TOOLTIP_OWNER_NODE_SELECTION,"Switch to List Selection Mode");
 
         //Notification Settings
         this.text(NotificationNode.NAME,"Notifications");
@@ -554,14 +618,19 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(PaygateTradesNode.CONFLICT_MODE,"Output Conflict Handling:");
         this.text(PaygateTradesNode.TOOLTIP_ALREADY_ACTIVE,"Already Active");
         this.text(PaygateTradesNode.TOOLTIP_TIME_REMAINING,"Time Remaining: %s");
+        this.text(PaygateTradesNode.TOOLTIP_SIDED_TIME_REMAINING,"%1$s has %2$s remaining");
         this.text(PaygateTradesNode.GUI_DURATION,"Duration:");
         this.text(PaygateTradesNode.GUI_REDSTONE_LEVEL,"Redstone Level: %s");
         this.text(PaygateTradesNode.GUI_OUTPUT_SIDES,"Output Sides");
 
         this.text(OutputConflictHandling.TEXT.get(OutputConflictHandling.DENY_ANY),"Deny: Any Outputs");
+        this.text(OutputConflictHandling.TOOLTIP.get(OutputConflictHandling.DENY_ANY),"Blocks any new redstone outputs whenever ANY side is currently outputting a redstone signal from a previous trade");
         this.text(OutputConflictHandling.TEXT.get(OutputConflictHandling.DENY_SIDE_CONFLICT),"Deny: Conflicting Outputs");
+        this.text(OutputConflictHandling.TOOLTIP.get(OutputConflictHandling.DENY_SIDE_CONFLICT),"Blocks any new redstone outputs whenever one of the sides you're attempting to output a signal from is already giving a redstone signal");
         this.text(OutputConflictHandling.TEXT.get(OutputConflictHandling.ADD_TIME),"Allow: Add to Timer");
+        this.text(OutputConflictHandling.TOOLTIP.get(OutputConflictHandling.ADD_TIME),"Allows new redstone outputs regardless of the current signal status and instead simply adds the new signal time to the existing timer for any already powered sides");
         this.text(OutputConflictHandling.TEXT.get(OutputConflictHandling.OVERRIDE_TIME),"Allow: Override Timer");
+        this.text(OutputConflictHandling.TOOLTIP.get(OutputConflictHandling.OVERRIDE_TIME),"Allows new redstone outputs regardless of the current signal status and instead simply overrides the new signal time for any already powered sides, replacing the existing timer");
 
         this.text(TicketStubStorageNode.TOOLTIP_COLLECT_STUBS,"Collect Ticket Stubs (%s)");
 
@@ -618,6 +687,23 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(DemandPricing.GUI_INFO_INVALID_PRICE,"Price inputs are invalid");
         this.text(DemandPricing.GUI_INFO_INVALID_STOCK,"Upper stock limit <= Lower stock limit");
         this.text(DemandPricing.GUI_INFO_INVALID_HOST,"Trade is not a Sale which means stock count may be dependent on the price");
+        //Discount Codes
+        this.tradeRule(DiscountCodesRule.TYPE,"Discount Codes");
+        this.text(DiscountCodesRule.INFO_LIMIT,"You have used %1$s of your %2$s coupon uses");
+        this.text(DiscountCodesRule.INFO_TIMED,"Coupon resets after %s");
+        this.text(DiscountCodesRule.INFO_SALE,"You have been given a %s%% discount from a coupon");
+        this.text(DiscountCodesRule.INFO_PURCHASE,"You will be paid %s%% more because of a coupon");
+        this.text(DiscountCodesRule.BUTTON_ENTRY,"%1$s: %2$s%% Discount");
+        this.text(DiscountCodesRule.TOOLTIP_ENTRY,"Click to Edit");
+        this.text(DiscountCodesRule.BUTTON_CREATE,"Create");
+        this.text(DiscountCodesRule.TOOLTIP_DELETE,"Delete Discount Code");
+        this.text(DiscountCodesRule.TOOLTIP_BACK,"Back to Code Selection/Creation");
+        this.text(DiscountCodesRule.BUTTON_CHANGE,"Change");
+        this.text(DiscountCodesRule.GUI_DISCOUNT,"Discount");
+        this.text(DiscountCodesRule.GUI_LIMIT,"Limit");
+        this.text(DiscountCodesRule.GUI_DURATION,"Forget code use after %s");
+        this.text(DiscountCodesRule.GUI_NO_DURATION,"Never forget code usage");
+
         //Free Sample
         this.tradeRule(FreeSample.TYPE,"Free Sample");
         this.text(FreeSample.INFO_SINGLE,"Your first purchase is free!");
@@ -746,6 +832,7 @@ public class LCEnglishProvider extends LanguageProvider {
         this.statKeyName(MoneyStats.MONEY_PAID,"Money Paid");
         this.statKeyName(TraderStats.LAST_INTERACTION,"Last Customer Interaction");
         this.statKeyName(TraderStats.INTERACTION_COUNT,"Trades Fulfilled");
+        this.statKeyName(TraderStats.CUSTOMER_INTERACTIONS,"Trades Performed");
 
         //Player Data Display
         this.text(PlayerDataMenu.TOOLTIP_OPEN,"View Notifications");
@@ -757,14 +844,23 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(CoinValueParser.ARGUMENT_MONEY_VALUE_NOT_A_COIN,"'%s' is not a valid coin!");
         this.text(CoinValueParser.ARGUMENT_MONEY_VALUE_DIFFERENT_CHAIN,"'%1$s' is not on the same coin chain (was '%2$s', expected '%3$s'!");
         this.text(MoneyValueParser.ARGUMENT_MONEY_VALUE_NO_VALUE,"Value parsed had no value!");
-        this.text(TraderArgument.ARGUMENT_TRADER_NOT_FOUND,"Could not find a trader with the given ID");
+        this.text(TraderArgument.ARGUMENT_TRADER_NOT_FOUND,"Could not find a trader with the ID of %s");
         this.text(TraderArgument.ARGUMENT_TRADER_NOT_RECOVERABLE,"Trader is not in a state that would require recovery");
+        this.text(LCTeamArgument.MISSING_TEAM,"Could not find a team with the ID of %s");
+        this.text(LCTeamArgument.NO_BANK_ACCOUNT,"Team with ID %s does not have a bank account");
 
         this.text(LCAdminCommand.TOGGLE_ADMIN,"LC Admin Mode is now %s");
         this.text(LCAdminCommand.TOGGLE_ADMIN_ENABLED,"ENABLED");
         this.text(LCAdminCommand.TOGGLE_ADMIN_DISABLED,"DISABLED");
         this.text(LCAdminCommand.TRADER_DELETE_SUCCESS,"Successfully deleted %s");
         this.text(LCAdminCommand.TRADER_RECOVER_SUCCESS,"Successfully gave %1$s a fresh item linked to %2$s");
+
+        this.text(LCAdminCommand.TRADER_FORCE_STATE_SUCCESS,"Sucessfully set the state of %1$s (%2$s) to %3$s");
+        this.text(LCAdminCommand.TRADER_FORCE_STATE_ALREADY_THAT_STATE,"Cannot set the state of %1$s (%2$s) to %3$s as it is already that state");
+        this.text(LCAdminCommand.TRADER_FORCE_STATE_ALREADY_PERSISTENT,"Cannot change the state of a persistent trader");
+        this.text(LCAdminCommand.TRADER_FORCE_STATE_SET_PERSISTENT,"Cannot set a traders state to persistent");
+        this.text(LCAdminCommand.TRADER_FORCE_STATE_NOT_WORLD_BASED,"%1$s (%2$s) is not a world-based trader, and thus does not have a state to change");
+
         this.text(LCAdminCommand.TRADER_LIST_TITLE,"-----Trader Data List-----");
         this.text(LCAdminCommand.TRADER_LIST_NONE,"There are no traders on this server");
         this.text(LCAdminCommand.TRADER_LIST_NONE_MATCHING,"No traders found with the given search filter");
@@ -777,6 +873,26 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(WorldNode.COMMAND_LIST_POSITION,"Position: %s");
         this.text(WorldNode.COMMAND_LIST_POSITION_TOOLTIP,"Teleport to Trader");
         this.text(DisplayNode.COMMAND_CUSTOM_NAME,"Custom Name: %s");
+        this.text(LCAdminCommand.TRADER_PREPARE_FOR_STRUCTURE_SUCCESS,"Saved current trader data to the block entity. Can now be copied to a structure or schematic safely");
+        this.text(LCAdminCommand.TRADER_PREPARE_FOR_STRUCTURE_ERROR,"No trader block at the given position");
+
+        this.text(LCBankCommand.GIVE_FAIL,"No bank accounts received your gift");
+        this.text(LCBankCommand.GIVE_SUCCESS_SINGLE,"Gave %1$s to %2$s");
+        this.text(LCBankCommand.GIVE_SUCCESS_MULTI,"Gave %1$s to %2$s bank accounts");
+
+        this.text(LCBankCommand.TAKE_FAIL,"NO bank accounts had any money taken");
+        this.text(LCBankCommand.TAKE_SUCCESS_SINGLE,"Took %1$s from %2$s");
+        this.text(LCBankCommand.TAKE_SUCCESS_MULTI,"Took %1$s from %2$s bank accounts");
+
+        this.text(LCBankCommand.VIEW_EMPTY,"%s is empty");
+        this.text(LCBankCommand.VIEW_SUCCESS,"%s Contains:");
+
+        this.text(LCBankCommand.QUERY_SUCCESS,"%1$s does have %2$s");
+        this.text(LCBankCommand.QUERY_FAIL,"%1$s does not have %2$s");
+
+        this.text(LCBankCommand.DOES_NOT_EXIST,"Error accessing the bank account!");
+
+        this.text(PlayerBankSource.ERROR_INVALID_PLAYER_INPUT_TYPE,"'%s' is not a valid player name or UUID string!");
 
         this.text(LCConfigCommand.RELOAD,"Reloaded %s Config Files");
         this.text(LCConfigCommand.RELOAD_FILE,"Reloaded %s");
@@ -1200,8 +1316,21 @@ public class LCEnglishProvider extends LanguageProvider {
         //Compat -> Claim Purchasing -> Flan
         this.configSection(LCConfig.SERVER,"compat.claim_purchasing.flan","Flan Settings");
         this.configOption(LCConfig.SERVER.flanClaimingBlocksPerChunk,"Blocks per 'Chunk'","Blocks that will be added with each 'claim' purchased");
-        //1.20.1 exclusive here perhaps?
 
+        //Jade Plugin names
+        this.jadeConfig(PaygateDataProvider.ID,"Paygate Info");
+        this.jadeConfig(CashRegisterComponentProvider.ID,"Cash Register Info");
+        this.jadeConfig(CashRegisterComponentProvider.CONFIG_LIMIT,"Trader Display Limit");
+        this.jadeConfig(TraderComponentProvider.ID,"Trader Trade Display");
+        this.jadeConfig(TraderComponentProvider.CONFIG_TITLE_DISPLAY,"Title Display");
+        this.jadeConfigEnum(TraderComponentProvider.CONFIG_TITLE_DISPLAY,TraderComponentProvider.TitleDisplayMode.FULL_TITLE,"Full Title");
+        this.jadeConfigEnum(TraderComponentProvider.CONFIG_TITLE_DISPLAY,TraderComponentProvider.TitleDisplayMode.SEPERATED,"Seperated Title");
+        this.jadeConfigEnum(TraderComponentProvider.CONFIG_TITLE_DISPLAY,TraderComponentProvider.TitleDisplayMode.NAME_ONLY,"Name Only");
+        this.jadeConfigEnum(TraderComponentProvider.CONFIG_TITLE_DISPLAY,TraderComponentProvider.TitleDisplayMode.OWNER_ONLY,"Owner Only");
+        this.jadeConfigEnum(TraderComponentProvider.CONFIG_TITLE_DISPLAY,TraderComponentProvider.TitleDisplayMode.NONE,"Nothing");
+        this.jadeConfig(TraderComponentProvider.CONFIG_SHOW_STORAGE,"Show Trader Storage");
+        this.jadeConfig(TraderComponentProvider.CONFIG_TRADE_COUNT,"Trades to Display");
+        this.jadeConfig(TraderComponentProvider.CONFIG_CYCLE_TIME,"Cycle Time in ms");
 
     }
 
@@ -1327,6 +1456,14 @@ public class LCEnglishProvider extends LanguageProvider {
 
     protected final void configComment(ConfigFile file,String section,String... comments) {
         this.text(new MultiLineTextEntry(ConfigFile.translationForComment(file.getFileID(),section)),comments);
+    }
+
+    protected final void jadeConfig(Identifier option,String translation) {
+        this.add("config.jade.plugin_" + option.getNamespace() + "." + option.getPath(),translation);
+    }
+
+    protected final <T extends Enum<T>> void jadeConfigEnum(Identifier option,T value,String translation) {
+        this.add("config.jade.plugin_" + option.getNamespace() + "." + option.getPath() + "_" + value.toString().toLowerCase(Locale.ROOT),translation);
     }
 
 }

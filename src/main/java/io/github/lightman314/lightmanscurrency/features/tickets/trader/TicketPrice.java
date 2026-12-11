@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
+import io.github.lightman314.lightmanscurrency.api.codecs.CodecHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
@@ -25,6 +26,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.TradeS
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.TradePrice;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.TradePriceType;
 import io.github.lightman314.lightmanscurrency.core.LCDataComponents;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -34,25 +36,25 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.Set;
 
 public class TicketPrice extends TradePrice implements IItemStorageFilter {
 
     private static final MapCodec<TicketPrice> MAP_CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
-            BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("master").forGetter(p -> Optional.ofNullable(p.masterTicket)),
+            CodecHelper.dualFieldCodec(BuiltInRegistries.ITEM.byNameCodec(),"display","master").forGetter(p -> p.displayTicket),
             Codec.LONG.optionalFieldOf("ticketID",-1L).forGetter(TicketPrice::getTicketID),
             Codec.INT.fieldOf("ticketColor").forGetter(TicketPrice::getTicketColor),
             Codec.INT.fieldOf("count").forGetter(TicketPrice::getCount),
             Codec.BOOL.fieldOf("storeStubs").forGetter(TicketPrice::storeTicketStubs)
-    ).apply(builder,TicketPrice::new));
+    ).apply(builder,TicketPrice::decode));
     private static final StreamCodec<RegistryFriendlyByteBuf,TicketPrice> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.optional(ByteBufCodecs.registry(Registries.ITEM)), p -> Optional.ofNullable(p.masterTicket),
+            ByteBufCodecs.registry(Registries.ITEM),p -> p.displayTicket,
             ByteBufCodecs.LONG,TicketPrice::getTicketID,
             ByteBufCodecs.INT,TicketPrice::getTicketColor,
             ByteBufCodecs.INT,TicketPrice::getCount,
@@ -65,18 +67,13 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
     public static final TextEntry GUI_STORE_TICKET_STUBS = TextEntry.gui(LCApi.MODID,"ticket_price.store_stubs");
 
     public static final TextEntry TOOLTIP_USES = TextEntry.tooltip(LCApi.MODID,"ticket_price.uses");
+    public static final TextEntry RECEIPT_SINGLE = TextEntry.priceReceipt(TYPE,"single");
+    public static final TextEntry RECEIPT_MULTI = TextEntry.priceReceipt(TYPE,"multi");
 
-    @Nullable
-    private Item masterTicket = null;
-    public Optional<Item> getConsumableTicket() {
-        try {
-            if(this.masterTicket != null)
-                return Optional.ofNullable(TicketHelper.getConsumableTicketFromMaster(this.masterTicket));
-        } catch (IllegalStateException ignored) {}
-        return Optional.empty();
-    }
+    private Item displayTicket = Items.AIR;
+    public Optional<Item> getDisplayTicket() { return this.displayTicket == Items.AIR ? Optional.empty() : Optional.ofNullable(this.displayTicket); }
     public ItemStack getDisplayStack() {
-        Optional<Item> set = this.getConsumableTicket();
+        Optional<Item> set = this.getDisplayTicket();
         if(set.isPresent()) {
             ItemStack stack = TicketHelper.createTicket(set.get(),this.ticketID,this.ticketColor,TicketUses.UNLIMITED);
             stack.setCount(this.count);
@@ -94,13 +91,21 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
     public boolean storeTicketStubs() { return this.storeStubs; }
 
     private TicketPrice() {}
-    private TicketPrice(Optional<Item> masterTicket,long ticketID,int ticketColor,int count,boolean storeStubs) { this(masterTicket.orElse(null),ticketID,ticketColor,count,storeStubs); }
-    private TicketPrice(@Nullable Item masterTicket,long ticketID,int ticketColor,int count,boolean storeStubs) {
-        this.masterTicket = masterTicket;
+    private TicketPrice(Item displayTicket,long ticketID,int ticketColor,int count,boolean storeStubs) {
+        this.displayTicket = displayTicket;
         this.ticketID = ticketID;
         this.ticketColor = ticketColor;
         this.count = count;
         this.storeStubs = storeStubs;
+    }
+
+    private static TicketPrice decode(Item displayTicket,long ticketID,int ticketColor,int count,boolean storeStubs) {
+        if(TicketHelper.isMasterTicket(displayTicket.components())) {
+            Holder<Item> holder = TicketHelper.getDisplayTicketFromMaster(displayTicket.components());
+            if(holder != null)
+                displayTicket = holder.value();
+        }
+        return new TicketPrice(displayTicket,ticketID,ticketColor,count,storeStubs);
     }
 
     @Override
@@ -108,7 +113,7 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
 
     @Override
     public TradePrice copy() {
-        return new TicketPrice(this.masterTicket,this.ticketID,this.ticketColor,this.count,this.storeStubs);
+        return new TicketPrice(this.displayTicket,this.ticketID,this.ticketColor,this.count,this.storeStubs);
     }
 
     @Override
@@ -118,7 +123,7 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
     public boolean maySupportTrade(TraderData trader,TradeData trade) { return true; }
 
     @Override
-    public boolean isValid() { return this.masterTicket != null && TicketHelper.getConsumableTicketFromMaster(this.masterTicket) != null && this.ticketID >= 0 && this.count > 0; }
+    public boolean isValid() { return this.displayTicket != null && this.ticketID >= 0 && this.count > 0; }
 
     @Override
     protected TransferResult transferFromCustomerToTrader(TradeContext context) throws TradeFailedException {
@@ -129,7 +134,7 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
         int collected = ticketHandler.collectTicket(this.ticketID,this.count,collector,context.getTransaction());
         if(collected != this.count)
             return TransferResult.FAILED_TO_TAKE;
-        return TransferResult.success(new TicketPriceReceipt(this.ticketID));
+        return TransferResult.success(new TicketPriceReceipt(this.ticketID,this.count));
     }
 
     @Override
@@ -150,7 +155,7 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
     @Override
     public boolean showOutOfSpaceWarning(TradeContext context) {
         if(this.storeStubs) {
-            Optional<Item> ticketSet = this.getConsumableTicket();
+            Optional<Item> ticketSet = this.getDisplayTicket();
             if(ticketSet.isPresent() && this.ticketID >= 0) {
                 TicketStubCollector collector = getTraderStubCollector(context);
                 //Try to place fake ticket stubs
@@ -194,11 +199,13 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
             }
             return true;
         }
-        if(TicketHelper.getConsumableTicketFromMaster(heldItem) != null) {
+        Holder<Item> displayHolder = TicketHelper.getDisplayTicketFromMaster(heldItem);
+        if(displayHolder != null) {
             TicketID id = heldItem.get(LCDataComponents.TICKET_ID);
             if(id != null) {
                 clear = false;
-                if(this.masterTicket == heldItem.getItem() && this.ticketID == id.ticketID()) {
+                Item displayTicket = displayHolder.value();
+                if(this.displayTicket == displayTicket && this.ticketID == id.ticketID()) {
                     if(button == 0)
                         this.count = heldItem.getCount();
                     else
@@ -206,7 +213,7 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
                     this.setChanged();
                 }
                 else {
-                    this.masterTicket = heldItem.getItem();
+                    this.displayTicket = displayTicket;
                     this.ticketID = id.ticketID();
                     this.ticketColor = heldItem.getOrDefault(DataComponents.DYED_COLOR,new DyedItemColor(0xFFFFFF)).rgb();
                     if(button == 0)
@@ -218,9 +225,9 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
             }
         }
         if(clear) {
-            if(this.masterTicket == null)
+            if(this.displayTicket == null)
                 return false;
-            this.masterTicket = null;
+            this.displayTicket = Items.AIR;
             this.ticketID = -1;
             this.ticketColor = -1;
             this.setChanged();
@@ -252,9 +259,11 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
     //Allow ticket stubs in the traders item storage
     @Override
     public boolean itemAllowedInStorage(ItemResource resource) {
-        Optional<Item> ticket = this.getConsumableTicket();
-        if(ticket.isPresent())
-            return resource.is(TicketHelper.getTicketStub(ticket.get()));
+        Optional<Item> ticket = this.getDisplayTicket();
+        if(ticket.isPresent()) {
+            Holder<Item> stub = TicketHelper.getTicketStub(ticket.get().components());
+            return stub != null &&  resource.is(stub);
+        }
         return false;
     }
 

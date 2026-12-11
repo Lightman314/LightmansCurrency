@@ -19,6 +19,7 @@ import io.github.lightman314.lightmanscurrency.features.wallet.WalletUpgradeData
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -27,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -63,6 +65,8 @@ public final class LCDataComponents {
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<TicketID>> TICKET_ID = register("ticket_id",TicketID.CODEC,TicketID.STREAM_CODEC);
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<TicketUses>> TICKET_USES = register("ticket_uses",TicketUses.CODEC,TicketUses.STREAM_CODEC);
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<EncryptedCodeEntry>> COUPON_CODE = register("coupon_code",EncryptedCodeEntry.CODEC,EncryptedCodeEntry.STREAM_CODEC);
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<Holder<Item>>> MASTER_TICKET_DISPLAY = register("master_ticket_display", BuiltInRegistries.ITEM.holderByNameCodec(),ByteBufCodecs.holderRegistry(Registries.ITEM));
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<Holder<Item>>> TICKET_STUB = register("ticket_stub", BuiltInRegistries.ITEM.holderByNameCodec(),ByteBufCodecs.holderRegistry(Registries.ITEM));
 
     //Item Attributes
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<Integer>> WALLET_CAPACITY = registerIntRange("wallet_capacity",1, WalletItem.MAX_WALLET_SLOTS);

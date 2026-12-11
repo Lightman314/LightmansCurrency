@@ -100,11 +100,24 @@ public final class LCItems {
     public static final DeferredItem<PortableTerminalItem> TRADING_TERMINAL_PORTABLE = register("trading_terminal_portable",PortableTerminalItem::new);
 
     //Tickets
-    public static final DeferredItem<Item> MASTER_TICKET = registerBasic("master_ticket",p -> p.rarity(Rarity.UNCOMMON).stacksTo(1));
-    public static final DeferredItem<Item> TICKET = register("ticket", TicketDurabilityItem::new);
     public static final DeferredItem<Item> TICKET_STUB = registerBasic("ticket_stub");
+    public static final DeferredItem<Item> TICKET = register("ticket",TicketDurabilityItem::new,p ->
+            p.component(LCDataComponents.TICKET_STUB,TICKET_STUB));
+    public static final DeferredItem<Item> MASTER_TICKET = registerBasic("master_ticket",p ->
+            p.rarity(Rarity.UNCOMMON)
+                    .stacksTo(1)
+                    .component(LCDataComponents.MASTER_TICKET_DISPLAY,TICKET));
 
-    public static final DeferredItem<Item> COUPON = register("coupon", TicketDurabilityItem::new);
+    public static final DeferredItem<Item> GOLDEN_TICKET_STUB = registerBasic("golden_ticket_stub");
+    public static final DeferredItem<Item> GOLDEN_TICKET = register("golden_ticket",TicketDurabilityItem::new,p ->
+            p.component(LCDataComponents.TICKET_STUB,GOLDEN_TICKET_STUB));
+    public static final DeferredItem<Item> GOLDEN_MASTER_TICKET = registerBasic("golden_master_ticket",p ->
+            p.rarity(Rarity.UNCOMMON)
+                    .stacksTo(1)
+                    .component(LCDataComponents.MASTER_TICKET_DISPLAY,TICKET));
+
+    public static final DeferredItem<Item> COUPON = register("coupon",TicketDurabilityItem::new, p ->
+            p.component(LCDataComponents.TICKET_STUB,TICKET_STUB));
 
     //Upgrades
     public static final DeferredItem<Item> ITEM_CAPACITY_UPGRADE_1 = registerBasic("item_capacity_upgrade_1",

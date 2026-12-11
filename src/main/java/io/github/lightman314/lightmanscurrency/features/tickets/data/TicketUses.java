@@ -30,11 +30,11 @@ public record TicketUses(int uses,int maxUses) implements TooltipProvider {
 
     public static TicketUses get(DataComponentGetter item) { return item.getOrDefault(LCDataComponents.TICKET_USES,DEFAULT); }
 
-    private static final Codec<TicketUses> MAP_CODEC = RecordCodecBuilder.create(builder -> builder.group(
+    private static final Codec<TicketUses> FULL_CODEC = RecordCodecBuilder.create(builder -> builder.group(
             Codec.intRange(0,Integer.MAX_VALUE).fieldOf("uses").forGetter(TicketUses::uses),
             Codec.intRange(0,Integer.MAX_VALUE).fieldOf("maxUses").forGetter(TicketUses::maxUses)
     ).apply(builder,TicketUses::new));
-    public static final Codec<TicketUses> CODEC = MAP_CODEC.withAlternative(Codec.INT.xmap(TicketUses::new,TicketUses::uses)).withAlternative(MapCodec.unitCodec(UNLIMITED));
+    public static final Codec<TicketUses> CODEC = FULL_CODEC.withAlternative(Codec.INT.xmap(TicketUses::new,TicketUses::uses)).withAlternative(MapCodec.unitCodec(UNLIMITED));
     public static final StreamCodec<ByteBuf,TicketUses> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT,u -> u.uses,
             ByteBufCodecs.INT,TicketUses::maxUses,
@@ -46,11 +46,12 @@ public record TicketUses(int uses,int maxUses) implements TooltipProvider {
     public int uses() { return this.isUnlimited() ? Integer.MAX_VALUE : this.uses; }
     public boolean isFinite() { return this.maxUses > 0; }
     public boolean isUnlimited() { return this.maxUses <= 0; }
+    public boolean isDamaged() { return this.isFinite() && this.uses < this.maxUses; }
 
     public TicketUses consume(int count) {
         if(this.isUnlimited())
             return this;
-        return new TicketUses(this.uses() - count,this.maxUses);
+        return new TicketUses(Math.max(0,this.uses - count),this.maxUses);
     }
 
     private Component getDurabilityText() { return this.isUnlimited() ? TOOLTIP_INFINITE.get() : Component.literal(NumberHelper.prettyInteger(this.uses)); }

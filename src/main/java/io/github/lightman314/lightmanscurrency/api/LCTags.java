@@ -3,6 +3,7 @@ package io.github.lightman314.lightmanscurrency.api;
 import io.github.lightman314.lightmanscurrency.api.helpers.keys.BlockItemTagKey;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderType;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNodeType;
+import io.github.lightman314.lightmanscurrency.api.trader.rules.TradeRuleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -100,6 +101,7 @@ public final class LCTags {
         private TraderNodes() {}
 
         public static final TagKey<TraderNodeType<?>> DENY_ITEM_BARTERING = key("deny_item_bartering");
+        public static final TagKey<TraderNodeType<?>> USES_COUPON_CODES = key("uses_coupon_codes");
 
         public static TagKey<TraderNodeType<?>> key(String name) { return TagKey.create(LCRegistries.Trader.TRADER_NODE_TYPE_KEY,LCApi.id(name)); }
 
@@ -112,6 +114,14 @@ public final class LCTags {
 
         public static TagKey<TraderType> key(String name) { return TagKey.create(LCRegistries.Trader.TRADER_TYPE_KEY,LCApi.id(name)); }
 
+    }
+
+    public static final class TradeRules {
+        private TradeRules() {}
+
+        public static final TagKey<TradeRuleType<?>> USES_COUPON_CODES = key("uses_coupon_codes");
+
+        public static TagKey<TradeRuleType<?>> key(String name) { return TagKey.create(LCRegistries.Trader.TRADE_RULE_TYPE_KEY,LCApi.id(name)); }
     }
 
     public static final class VillagerTrades {

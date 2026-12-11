@@ -8,6 +8,8 @@ public interface IWidgetPositioner extends IRenderTick {
 
     default void addWidgets(IMoveableWidget... widgets) { this.addWidgets(List.of(widgets)); }
     void addWidgets(List<? extends IMoveableWidget> widgets);
+    default void insertWidgetsFirst(IMoveableWidget... widgets) { this.insertWidgetsFirst(List.of(widgets)); }
+    void insertWidgetsFirst(List<? extends IMoveableWidget> widgets);
     void removeWidget(IMoveableWidget widget);
     void clearWidgets();
     //Tick late by default so that its children have a chance to update their visibility

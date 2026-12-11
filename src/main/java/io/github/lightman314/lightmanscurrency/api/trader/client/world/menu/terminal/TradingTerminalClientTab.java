@@ -9,7 +9,7 @@ import java.util.List;
 
 public abstract class TradingTerminalClientTab<T extends TradingTerminalTab> extends ClientMenuTab<TradingTerminalMenu,T,TradingTerminalTab,TradingTerminalScreen> {
 
-    protected TradingTerminalClientTab(TradingTerminalMenu menu,T commonTab,TradingTerminalScreen screen) { super(menu,commonTab,screen); }
+    protected TradingTerminalClientTab(T commonTab,TradingTerminalScreen screen) { super(commonTab,screen); }
 
     public final List<TraderData> getNetworkTraders() { return this.getMenu().getTraders(); }
 

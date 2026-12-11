@@ -6,6 +6,7 @@ import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedCont
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.core.LCRecipeBookCategories;
 import io.github.lightman314.lightmanscurrency.core.LCRecipeTypes;
+import io.github.lightman314.lightmanscurrency.features.tickets.TicketHelper;
 import io.github.lightman314.lightmanscurrency.features.trader.item.requirements.IngredientRequirement;
 import io.github.lightman314.lightmanscurrency.features.trader.item.requirements.ItemRequirement;
 import net.minecraft.core.Holder;
@@ -62,7 +63,7 @@ public abstract class TicketStationRecipe implements Recipe<TicketStationRecipeI
     public boolean validData(TicketRecipeData data) { return this.validCode(data.code()); }
 
     public boolean requiredCodeInput() { return false; }
-    public boolean validCode(String code) { return !this.requiredCodeInput() || TicketStationRecipeInput.isValidCode(code); }
+    public boolean validCode(String code) { return !this.requiredCodeInput() || TicketHelper.isValidCouponCode(code); }
 
     public DurabilityData getDurabilityData() { return DurabilityData.NULL; }
     public boolean requiredDurabilityInput() { return this.getDurabilityData().requiresInput(); }

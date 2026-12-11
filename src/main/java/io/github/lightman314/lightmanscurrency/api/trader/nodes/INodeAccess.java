@@ -88,7 +88,7 @@ public interface INodeAccess extends StatListener {
     default List<TraderNode> getNodes(Predicate<TraderNode> filter) { return new ArrayList<>(this.getAllNodes().stream().filter(filter).toList()); }
 
     @Override
-    default <V, T> void addToStat(StatKey<V, T> key, T addValue) {
+    default <T> void addToStat(StatKey<?,T> key, T addValue) {
         for(IStatListeningNode node : this.getNodes(IStatListeningNode.class))
             node.afterStatAdded(key,addValue);
     }

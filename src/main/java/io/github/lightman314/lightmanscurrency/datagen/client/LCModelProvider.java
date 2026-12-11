@@ -16,6 +16,7 @@ import io.github.lightman314.lightmanscurrency.datagen.client.models.multi.TallW
 import io.github.lightman314.lightmanscurrency.client.features.colors.InvertedDyeColor;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.blocks.PaygateBlock;
 import io.github.lightman314.lightmanscurrency.features.wallet.WalletItem;
+import net.minecraft.client.color.item.Constant;
 import net.minecraft.client.color.item.Dye;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -142,6 +143,10 @@ public class LCModelProvider extends ModelProvider {
         this.dualColoredItem(itemModels,LCItems.MASTER_TICKET);
         this.dualColoredItem(itemModels,LCItems.TICKET);
         this.normalItem(itemModels,LCItems.TICKET_STUB);
+        this.coloredOverlayItem(itemModels,LCItems.GOLDEN_MASTER_TICKET,0xFF000000);
+        this.coloredOverlayItem(itemModels,LCItems.GOLDEN_TICKET,0xFF000000);
+        this.normalItem(itemModels,LCItems.GOLDEN_TICKET_STUB);
+
         this.dualColoredItem(itemModels,LCItems.COUPON);
 
         //Display Case Models
@@ -205,6 +210,14 @@ public class LCModelProvider extends ModelProvider {
         Material overlay = TextureMapping.getItemTexture(item,"_overlay");
         Identifier model = ModelTemplates.TWO_LAYERED_ITEM.create(item,TextureMapping.layered(baseLayer,overlay),itemModels.modelOutput);
         itemModels.itemModelOutput.accept(item,ItemModelUtils.tintedModel(model,new Dye(-1),InvertedDyeColor.createDefault()));
+    }
+
+    protected final void coloredOverlayItem(ItemModelGenerators itemModels,Supplier<? extends ItemLike> item,int defaultColor) { this.coloredOverlayItem(itemModels,item.get().asItem(),defaultColor); }
+    protected final void coloredOverlayItem(ItemModelGenerators itemModels,Item item,int defaultColor) {
+        Material baseLayer = TextureMapping.getItemTexture(item);
+        Material overlay = TextureMapping.getItemTexture(item,"_overlay");
+        Identifier model = ModelTemplates.TWO_LAYERED_ITEM.create(item,TextureMapping.layered(baseLayer,overlay),itemModels.modelOutput);
+        itemModels.itemModelOutput.accept(item,ItemModelUtils.tintedModel(model,new Constant(-1),new Dye(defaultColor)));
     }
 
     protected final void simpleBlock(BlockModelGenerators blockModels, Supplier<? extends Block> block)

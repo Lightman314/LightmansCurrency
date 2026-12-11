@@ -16,6 +16,7 @@ public final class LCIconTypes {
         register("item",ItemIcon.TYPE);
         register("sprite",SpriteIcon.TYPE);
         register("text",TextIcon.TYPE);
+        register("count_overlay",CountOverlayIcon.TYPE);
         register("multi",MultiIcon.TYPE);
     }
 

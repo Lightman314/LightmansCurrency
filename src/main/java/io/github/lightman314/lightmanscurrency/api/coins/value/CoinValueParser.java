@@ -23,8 +23,8 @@ public class CoinValueParser extends MoneyValueParser<CoinValue> {
 
     public static final CoinValueParser INSTANCE = new CoinValueParser();
 
-    public static final TextEntry ARGUMENT_MONEY_VALUE_NOT_A_COIN = TextEntry.argument("money_value.not_a_coin");
-    public static final TextEntry ARGUMENT_MONEY_VALUE_DIFFERENT_CHAIN = TextEntry.argument("money_value.different_chain");
+    public static final TextEntry ARGUMENT_MONEY_VALUE_NOT_A_COIN = TextEntry.argument(LCApi.MODID,"money_value.not_a_coin");
+    public static final TextEntry ARGUMENT_MONEY_VALUE_DIFFERENT_CHAIN = TextEntry.argument(LCApi.MODID,"money_value.different_chain");
 
     public static final DynamicCommandExceptionType NOT_A_COIN_EXCEPTION = new DynamicCommandExceptionType(ARGUMENT_MONEY_VALUE_NOT_A_COIN::get);
     public static final Dynamic3CommandExceptionType DIFFERENT_CHAIN_EXCEPTION = new Dynamic3CommandExceptionType(ARGUMENT_MONEY_VALUE_DIFFERENT_CHAIN::get);

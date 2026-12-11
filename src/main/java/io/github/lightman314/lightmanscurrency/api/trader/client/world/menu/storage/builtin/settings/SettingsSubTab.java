@@ -1,7 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.settings;
 
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
-import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.TraderStorageClientTab;
+import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.TraderStorageClientTabWithSubTabs;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNodeType;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.builtin.SettingsTab;
@@ -9,12 +9,12 @@ import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.bui
 import javax.annotation.Nullable;
 import java.util.function.Function;
 
-public abstract class SettingsSubTab extends TraderStorageClientTab<SettingsTab> {
+public abstract class SettingsSubTab extends TraderStorageClientTabWithSubTabs.SubTab<SettingsTab> {
 
     private final SettingsClientTab parentTab;
     public final SettingsClientTab getParentTab() { return this.parentTab; }
     protected SettingsSubTab(SettingsClientTab parent) {
-        super(parent.getMenu(),parent.getCommonTab(),parent.getScreen());
+        super(parent);
         this.parentTab = parent;
     }
 

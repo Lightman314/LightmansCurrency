@@ -10,6 +10,10 @@ public interface ISortedTab {
             if(o instanceof ISortedTab t)
                 return t.getTabSortPriority();
         }
+        for(Object o : obj) {
+            if(o instanceof MenuTab<?> t)
+                return t.slot;
+        }
         return 0;
     }
 

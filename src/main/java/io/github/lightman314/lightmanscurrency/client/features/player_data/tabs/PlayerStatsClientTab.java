@@ -23,8 +23,8 @@ public class PlayerStatsClientTab extends PlayerDataClientTab<PlayerStatsTab> {
 
     private final IconData icon;
 
-    protected PlayerStatsClientTab(PlayerDataMenu menu,PlayerStatsTab commonTab,PlayerDataScreen screen) {
-        super(menu, commonTab, screen);
+    protected PlayerStatsClientTab(PlayerStatsTab commonTab,PlayerDataScreen screen) {
+        super(commonTab, screen);
         this.icon = ItemIcon.of(PlayerReference.of(this.getPlayer()).getSkull());
     }
 

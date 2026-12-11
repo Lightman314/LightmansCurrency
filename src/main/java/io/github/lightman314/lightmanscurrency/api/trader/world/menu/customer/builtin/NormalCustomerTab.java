@@ -17,6 +17,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.world.menu.slot.Intera
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.slot.InteractionSlotData;
 import io.github.lightman314.lightmanscurrency.api.world.menu.slots.EasyResourceSlot;
 import io.github.lightman314.lightmanscurrency.api.world.menu.slots.IEasySlot;
+import io.github.lightman314.lightmanscurrency.api.world.menu.slots.ISlotBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 
@@ -26,7 +27,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
 
 public class NormalCustomerTab extends TraderCustomerTab {
 
@@ -48,14 +48,13 @@ public class NormalCustomerTab extends TraderCustomerTab {
     public Identifier getClientTabKey() { return CLIENT_KEY; }
 
     @Override
-    public void addMenuSlots(Consumer<Slot> builder) {
+    public void addMenuSlots(ISlotBuilder builder) {
         //Money Slots
         for(int x = 0; x < this.moneyStorage.size(); ++x) {
-            EasyResourceSlot slot = new EasyResourceSlot(this.moneyStorage,x,SLOT_OFFSET + 8 + (x + 4) * 18,122);
+            EasyResourceSlot slot = builder.addSlot(new EasyResourceSlot(this.moneyStorage,x,SLOT_OFFSET + 8 + (x + 4) * 18,122));
             this.moneySlots.add(slot);
             slot.setActive(false);
             slot.setBackground(LCApi.id("container/slot/money"));
-            builder.accept(slot);
         }
         //Interaction slots
         Map<Identifier,InteractionSlotData> slotData = new HashMap<>();
@@ -65,9 +64,8 @@ public class NormalCustomerTab extends TraderCustomerTab {
             for(IInteractionSlotProvider node : trader.getNodes(IInteractionSlotProvider.class))
                 node.addInteractionSlot(b);
         }
-        this.interactionSlot = new InteractionSlot(slotData,SLOT_OFFSET + 8,122,this);
+        this.interactionSlot = builder.addSlot(new InteractionSlot(slotData,SLOT_OFFSET + 8,122,this));
         this.interactionSlot.setActive(false);
-        builder.accept(this.interactionSlot);
     }
 
     @Override
@@ -102,5 +100,8 @@ public class NormalCustomerTab extends TraderCustomerTab {
         this.getMenu().clearContainer(this.moneyStorage);
         this.getMenu().clearContainer(this.interactionSlot.container);
     }
+
+    @Override
+    public int getTabSortPriority() { return Integer.MIN_VALUE; }
 
 }

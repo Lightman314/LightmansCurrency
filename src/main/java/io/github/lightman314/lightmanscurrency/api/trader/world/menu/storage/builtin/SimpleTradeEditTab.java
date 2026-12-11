@@ -46,7 +46,7 @@ public class SimpleTradeEditTab extends TradeInteractionTab {
 
     @Override
     protected boolean processTradeScroll(Player player,TradeData trade,TradeSlot slot,float deltaY,ItemStack heldItem,TradeEditContext context) {
-        //Don't process scroll interactions on the simple tab as there is a scroll bar that takes priority
+        //Don't process scroll interactions on the branches tab as there is a scroll bar that takes priority
         return false;
     }
 

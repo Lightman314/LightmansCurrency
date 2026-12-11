@@ -1,7 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.permissions;
 
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.client.ClientPairedRegistry;
+import io.github.lightman314.lightmanscurrency.api.client.PairedRegistry;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.TextDisplayWidget;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.IPositionalWidgetHolder;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.TooltipSource;
@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 
 public abstract class ClientPermission {
 
-    public static final ClientPairedRegistry<PermissionType<?>,ClientPermission> REGISTRY = ClientPairedRegistry.builder(LCRegistries.Trader.PERMISSION_TYPE,ClientPermission.class)
+    public static final PairedRegistry<PermissionType<?>,ClientPermission> REGISTRY = PairedRegistry.builder(LCRegistries.Trader.PERMISSION_TYPE,ClientPermission.class)
             .throwIfUndefined().build();
 
     public abstract int addWidget(Supplier<PermissionValue<?>> currentValue,Consumer<Object> requestChange,Permission<?> permission,IPositionalWidgetHolder holder, int width, int startY);

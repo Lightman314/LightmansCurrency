@@ -49,7 +49,7 @@ public class WalletScreen extends FancyMenuScreen<WalletMenu> {
                 .onPress(() -> this.menu.exchangeCoins())
                 .withIcon(EXCHANGE_ICON)
                 .visible(this.menu::hasExchangeAbility)
-                .tooltip(TooltipSource.simple(AbstractWalletMenu.TOOLTIP_WALLET_EXCHANGE))
+                .tooltip(TooltipSource.simple(AbstractWalletMenu.TOOLTIP_WALLET_EXCHANGE).withAutoWrap())
                 .build());
 
         //Auto Exchange Button
@@ -57,13 +57,13 @@ public class WalletScreen extends FancyMenuScreen<WalletMenu> {
                 .onPress(this::toggleAutoExchange)
                 .withIcon(this::autoExchangeIcon)
                 .visible(this.menu::hasAutoExchangeAbility)
-                .tooltip(TooltipSource.deferredSingle(this::autoExchangeTooltip))
+                .tooltip(TooltipSource.deferredSingle(this::autoExchangeTooltip).withAutoWrap())
                 .build());
 
         IconButton buttonToggleDefaultSound = this.addChild(IconButton.builder()
                 .onPress(this::toggleDefaultSound)
                 .withIcon(this::getDefaultSoundIcon)
-                .tooltip(TooltipSource.deferredSingle(this::getDefaultSoundTooltip))
+                .tooltip(TooltipSource.deferredSingle(this::getDefaultSoundTooltip).withAutoWrap())
                 .visible(this.menu::canToggleSoundSettings)
                 .build());
 
@@ -110,7 +110,7 @@ public class WalletScreen extends FancyMenuScreen<WalletMenu> {
 
     private IconData getDefaultSoundIcon() { return this.menu.getForceDefaultSound() ? FORCED_DEFAULT_ON : FORCED_DEFAULT_OFF; }
 
-    private Component getDefaultSoundTooltip() { return this.menu.getForceDefaultSound() ? AbstractWalletMenu.TOOLTIP_WALLET_FORCE_DEFAULT_SOUND_DISABLE.get() : AbstractWalletMenu.TOOLTIP_WALLET_FORCE_DEFAULT_SOUND_ENABLE.get(); }
+    private Component getDefaultSoundTooltip() { return this.menu.getForceDefaultSound() ? AbstractWalletMenu.TOOLTIP_WALLET_FORCE_DEFAULT_SOUND_ENABLE.get() : AbstractWalletMenu.TOOLTIP_WALLET_FORCE_DEFAULT_SOUND_DISABLE.get(); }
 
     private void toggleDefaultSound() { this.menu.setForceDefaultSound(!this.menu.getForceDefaultSound()); }
 

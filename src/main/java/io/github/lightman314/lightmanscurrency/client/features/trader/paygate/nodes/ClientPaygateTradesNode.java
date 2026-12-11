@@ -1,5 +1,6 @@
 package io.github.lightman314.lightmanscurrency.client.features.trader.paygate.nodes;
 
+import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.TooltipSource;
 import io.github.lightman314.lightmanscurrency.api.helpers.EnumHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.trader.client.nodes.ClientTraderNode;
@@ -10,17 +11,17 @@ import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.stor
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.INodeAccess;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNodeType;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IPermissionAccess;
-import io.github.lightman314.lightmanscurrency.client.features.tickets.ClientTicketStubStorageNode;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.OutputConflictHandling;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.nodes.PaygateTradesNode;
+import net.minecraft.network.chat.Component;
 
 import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 
 public class ClientPaygateTradesNode extends ClientTraderNode implements ISettingTabProvider {
 
-    public static final ClientTraderNode INSTANCE = new ClientTicketStubStorageNode();
+    public static final ClientTraderNode INSTANCE = new ClientPaygateTradesNode();
 
     @Override
     public void addSettingsTab(INodeAccess trader,IPermissionAccess perms,BiConsumer<TraderNodeType<?>,FancyPacketMap> sender,SettingsTabBuilder builder) {
@@ -28,8 +29,11 @@ public class ClientPaygateTradesNode extends ClientTraderNode implements ISettin
         builder.addSimpleSetting(SimpleSettingCategory.MISC, SimpleButtonSetting.builder()
                 .withText(trader,PaygateTradesNode.TYPE,n -> n.getConflictHandling().getName())
                 .canEdit(perms,LCPermissions.EDIT_SETTINGS)
-                .onPress(this.onPress(trader,sender, EnumHelper::nextEnum))
+                .onPress(this.onPress(trader,sender,EnumHelper::nextEnum))
                 .onAltPress(this.onPress(trader,sender,EnumHelper::previousEnum))
+                .tooltip(TooltipSource.deferredSingle(
+                        () -> trader.getNodeValue(PaygateTradesNode.TYPE,n -> n.getConflictHandling().getTooltip(),Component.empty()))
+                        .withAutoWrap())
                 .build());
     }
 

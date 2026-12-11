@@ -5,13 +5,13 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.helpers.EnumHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.NumberHelper;
-import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.PersistentDataNode;
@@ -27,10 +27,10 @@ import java.util.concurrent.CompletableFuture;
 
 public class TraderArgument implements ArgumentType<TraderData> {
 
-    public static final TextEntry ARGUMENT_TRADER_NOT_FOUND = TextEntry.argument("trader.not_found");
-    public static final TextEntry ARGUMENT_TRADER_NOT_RECOVERABLE = TextEntry.argument("trader.not_recoverable");
+    public static final TextEntry ARGUMENT_TRADER_NOT_FOUND = TextEntry.argument(LCApi.MODID,"trader.not_found");
+    public static final TextEntry ARGUMENT_TRADER_NOT_RECOVERABLE = TextEntry.argument(LCApi.MODID,"trader.not_recoverable");
 
-    public static final SimpleCommandExceptionType ERROR_NOT_FOUND = new SimpleCommandExceptionType(ARGUMENT_TRADER_NOT_FOUND.get());
+    public static final DynamicCommandExceptionType ERROR_NOT_FOUND = new DynamicCommandExceptionType(ARGUMENT_TRADER_NOT_FOUND::get);
     public static final SimpleCommandExceptionType ERROR_NOT_RECOVERABLE = new SimpleCommandExceptionType(ARGUMENT_TRADER_NOT_RECOVERABLE.get());
 
     private final ValidTraders filter;
@@ -46,6 +46,7 @@ public class TraderArgument implements ArgumentType<TraderData> {
 
     @Override
     public TraderData parse(StringReader reader) throws CommandSyntaxException {
+        final int start = reader.getCursor();
         String traderID = reader.readUnquotedString();
         TraderDataCache data = TraderDataCache.TYPE.getUnknown();
         if(NumberHelper.isLong(traderID))
@@ -67,15 +68,19 @@ public class TraderArgument implements ArgumentType<TraderData> {
         if(this.filter.allowPersistentIDs())
         {
             TraderData t = data.getTrader(traderID);
-            if(t == null)
-                throw ERROR_NOT_FOUND.createWithContext(reader);
+            if(t == null) {
+                reader.setCursor(start);
+                throw ERROR_NOT_FOUND.createWithContext(reader,traderID);
+            }
+
             return t;
         }
-        throw ERROR_NOT_FOUND.createWithContext(reader);
+        reader.setCursor(start);
+        throw ERROR_NOT_FOUND.createWithContext(reader,traderID);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context,SuggestionsBuilder builder) {
         List<TraderData> allTraders = TraderDataCache.TYPE.getUnknown().getAllTraders();
         for(TraderData t : allTraders)
         {

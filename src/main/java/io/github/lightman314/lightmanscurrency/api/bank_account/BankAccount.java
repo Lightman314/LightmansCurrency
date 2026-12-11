@@ -12,13 +12,13 @@ import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.bank_account.notifications.BankInterestNotification;
 import io.github.lightman314.lightmanscurrency.api.bank_account.notifications.LowBalanceNotification;
+import io.github.lightman314.lightmanscurrency.api.bank_account.reference.BankReference;
 import io.github.lightman314.lightmanscurrency.api.bank_account.salary.SalaryData;
-import io.github.lightman314.lightmanscurrency.api.codecs.partial.SPart6;
-import io.github.lightman314.lightmanscurrency.api.helpers.debug.DebugHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.IRegistryAccess;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ITickerServer;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
+import io.github.lightman314.lightmanscurrency.api.helpers.tracking.SimpleTrackingSet;
 import io.github.lightman314.lightmanscurrency.api.money.resource.MoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.money.resource.SortableMoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.money.resource.builtin.UnlimitedMoneyStorage;
@@ -30,15 +30,15 @@ import io.github.lightman314.lightmanscurrency.api.notifications.holder.Notifica
 import io.github.lightman314.lightmanscurrency.api.notifications.holder.NotificationHolder;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCFancyPacketTypes;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import io.github.lightman314.lightmanscurrency.network.message.bank.SPacketSyncAdvancedBankData;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import javax.annotation.Nullable;
+import javax.annotation.OverridingMethodsMustInvokeSuper;
 
 public class BankAccount extends IRegistryAccess.WithHolder implements SortableMoneyResourceHandler.Deferred, ISidedContext.Mutable<BankAccount>, ITickerServer, NotificationConsumer.ForChat {
 
@@ -48,8 +48,6 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
     public static final TextEntry TOOLTIP_MONEY_SOURCE_BANK = TextEntry.tooltip(LCApi.MODID,"money_source.bank");
 
     public static final Codec<BankAccount> CODEC = buildCodec(BankAccount::new);
-
-    public static final StreamCodec<RegistryFriendlyByteBuf,BankAccount> STREAM_CODEC = buildStreamCodec(BankAccount.class,BankAccount::new);
 
     protected static <T extends BankAccount> Products.P6<RecordCodecBuilder.Mu<T>,UnlimitedMoneyStorage,NotificationHolder,String,Map<DualKey,MoneyValue>,Integer,List<SalaryData>> baseFields(RecordCodecBuilder.Instance<T> builder) {
         return builder.group(
@@ -64,39 +62,82 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
 
     protected static <T extends BankAccount> Codec<T> buildCodec(Function6<UnlimitedMoneyStorage,NotificationHolder,String,Map<DualKey,MoneyValue>,Integer,List<SalaryData>,T> factory) { return RecordCodecBuilder.create(builder -> baseFields(builder).apply(builder,factory)); }
 
-    protected static <T extends BankAccount> SPart6<RegistryFriendlyByteBuf,T,UnlimitedMoneyStorage,NotificationHolder,String,Map<DualKey,MoneyValue>,Integer,List<SalaryData>> baseStreamFields(Class<T> clazz) {
-        return new SPart6<>(
-                UnlimitedMoneyStorage.STREAM_CODEC,BankAccount::getMoneyStorage,
-                NotificationHolder.STREAM_CODEC,a -> a.notifications,
-                ByteBufCodecs.STRING_UTF8,BankAccount::getOwnersName,
-                MoneyValue.SET_STREAM_CODEC,BankAccount::getNotificationLevels,
-                ByteBufCodecs.INT,BankAccount::getCardValidation,
-                SalaryData.STREAM_CODEC.apply(ByteBufCodecs.list()),BankAccount::getSalaries);
+    private final SimpleTrackingSet tracking = new SimpleTrackingSet();
+    public final long requestAdvancedData(BankReference reference,Player player) {
+        if(this.isClient())
+            return -1;
+        UUID playerID = player.getUUID();
+        boolean sendUpdate = this.tracking.changedSinceLastTracking(playerID);
+        long key = this.tracking.requestTracking(playerID);
+        if(sendUpdate)
+            new SPacketSyncAdvancedBankData(reference,this.getInitialAdvancedPacket()).sendTo(player);
+        LightmansCurrency.LogDebug(player.getName().getString() + " is now tracking the advanced data of " + this.getName().getString() + " with id " + key + " (update sent: " + sendUpdate + ")");
+        return key;
     }
-
-    protected static <T extends BankAccount> StreamCodec<RegistryFriendlyByteBuf,T> buildStreamCodec(Class<T> clazz,Function6<UnlimitedMoneyStorage,NotificationHolder,String,Map<DualKey,MoneyValue>,Integer,List<SalaryData>,T> factory) { return baseStreamFields(clazz).assemble(factory); }
+    public final void endAdvancedDataRequest(long key) {
+        this.tracking.endTracking(key);
+        LightmansCurrency.LogDebug("Cleared advanced data tracking for " + this.getName().getString() + " with id " + key);
+    }
+    public final void forgetPlayer(UUID player) { this.tracking.deletePlayer(player); }
+    public final void forgetPlayer(Player player) { this.tracking.deletePlayer(player); }
+    public final Set<UUID> getTrackingPlayers() { return this.tracking.getTrackingPlayers(); }
 
     @Nullable
-    private FancyPacketMap.Mutable changedData = null;
-    protected final void setChanged(Consumer<FancyPacketMap.Mutable> dataWriter)
+    private FancyPacketMap.Mutable simpleChangedData = null;
+    protected final void setSimpleChangedData(Consumer<FancyPacketMap.Mutable> dataWriter) {
+        if(this.simpleChangedData == null)
+            this.simpleChangedData = FancyPacketMap.map();
+        dataWriter.accept(this.simpleChangedData);
+        this.listener.onAccountChanged(false);
+    }
+    @Nullable
+    private FancyPacketMap.Mutable advancedChangedData = null;
+    protected final void setAdvancedDataChanged(Consumer<FancyPacketMap.Mutable> dataWriter)
     {
-        if(this.changedData == null)
-            this.changedData = FancyPacketMap.map();
-        dataWriter.accept(this.changedData);
-        this.listener.run();
+        if(this.advancedChangedData == null)
+            this.advancedChangedData = FancyPacketMap.map();
+        dataWriter.accept(this.advancedChangedData);
+        this.listener.onAccountChanged(true);
+        this.tracking.setChanged();
     }
 
     public void setSalaryChanged(SalaryData salary,Consumer<FancyPacketMap.Mutable> dataWriter) {
         int index = this.salaryData.indexOf(salary);
         if(index >= 0)
-            this.setChanged(builder -> builder.modifyMap("salary_" + index,dataWriter));
+            this.setAdvancedDataChanged(builder -> builder.modifyMap("salary_" + index,dataWriter));
     }
 
-    public FancyPacketMap getAndCleanPacket()
-    {
-        FancyPacketMap.Mutable result = this.changedData;
-        this.changedData = null;
+    public FancyPacketMap getAndCleanSimplePacket() {
+        if(this.simpleChangedData == null)
+            return FancyPacketMap.EMPTY;
+        FancyPacketMap.Mutable result = this.simpleChangedData;
+        this.simpleChangedData = null;
         return result.immutable();
+    }
+
+    public FancyPacketMap getAndCleanAdvancedPacket()
+    {
+        if(this.advancedChangedData == null)
+            return FancyPacketMap.EMPTY;
+        FancyPacketMap.Mutable result = this.advancedChangedData;
+        this.advancedChangedData = null;
+        return result.immutable();
+    }
+
+    @OverridingMethodsMustInvokeSuper
+    public FancyPacketMap getInitialSimplePacket() {
+        //All most people need to know is the accounts balance
+        return FancyPacketMap.map()
+                .setString("name",this.ownerName)
+                .setList("money",LCFancyPacketTypes.MONEY,this.storage.getAllResources())
+                .setInt("cardValidation",this.cardValidation);
+    }
+
+    @OverridingMethodsMustInvokeSuper
+    public FancyPacketMap getInitialAdvancedPacket() {
+        return FancyPacketMap.map().setList("setSalaries",LCFancyPacketTypes.BANK_SALARY,this.salaryData)
+                .setList("notificationLevels",LCFancyPacketTypes.MONEY,List.copyOf(this.notificationLevels.values()))
+                .setList("notifications",LCFancyPacketTypes.NOTIFICATION_STACK,this.notifications.getNotifications());
     }
 
     private ISidedContext context = ISidedContext.LOGICAL_CLIENT;
@@ -109,8 +150,8 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
         return this;
     }
 
-    private Runnable listener;
-    public void setListener(Runnable listener) { this.listener = listener; }
+    private BankAccountListener listener;
+    public void setListener(BankAccountListener listener) { this.listener = listener; }
 
     private final Map<DualKey,NotificationSnapshot> notificationListeners = new HashMap<>();
 
@@ -119,7 +160,11 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
     public UnlimitedMoneyStorage getMoneyStorage() { return this.storage; }
 
     private void onMoneyChanged() {
-        this.setChanged(builder -> builder.setList("money",LCFancyPacketTypes.MONEY,this.storage.getAllResources()));
+        this.setSimpleChangedData(p -> p.setList("money",LCFancyPacketTypes.MONEY,this.storage.getAllResources()));
+    }
+
+    public void checkForOnlinePlayers() {
+        //TODO
     }
 
     public List<SalaryData> salaryData = new ArrayList<>();
@@ -129,11 +174,11 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
             return null;
         SalaryData newSalary = new SalaryData().init(this,this.salaryData::indexOf);
         this.salaryData.add(newSalary);
-        this.setChanged(builder -> {
-            if(builder.contains("SetSalaries"))
-                builder.setList("SetSalaries",LCFancyPacketTypes.BANK_SALARY,this.salaryData);
+        this.setAdvancedDataChanged(builder -> {
+            if(builder.contains("setSalaries"))
+                builder.setList("setSalaries",LCFancyPacketTypes.BANK_SALARY,this.salaryData);
             else
-                builder.setInt("AddSalary",builder.getInt("AddSalary") + 1);
+                builder.setInt("addSalary",builder.getInt("addSalary") + 1);
         });
         return newSalary;
     }
@@ -143,9 +188,9 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
         {
             int index = this.salaryData.indexOf(salary);
             this.salaryData.remove(salary);
-            this.setChanged(builder -> builder
-                    .remove("AddSalary")
-                    .setList("SetSalaries",LCFancyPacketTypes.BANK_SALARY,this.salaryData));
+            this.setAdvancedDataChanged(builder -> builder
+                    .remove("addSalary")
+                    .setList("setSalaries",LCFancyPacketTypes.BANK_SALARY,this.salaryData));
         }
     }
 
@@ -154,7 +199,7 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
     public boolean isCardValid(int validationLevel) { return validationLevel == this.cardValidation; }
     public void resetCards() {
         this.cardValidation++;
-        this.setChanged(builder -> builder.setInt("CardValidation",this.cardValidation));
+        this.setSimpleChangedData(builder -> builder.setInt("cardValidation",this.cardValidation));
     }
 
     @Override
@@ -171,7 +216,7 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
             this.notificationLevels.remove(type);
         else
             this.notificationLevels.put(type, value);
-        this.setChanged(builder -> builder.setList("NotificationLevels",LCFancyPacketTypes.MONEY,new ArrayList<>(this.notificationLevels.values())));
+        this.setAdvancedDataChanged(builder -> builder.setList("notificationLevels",LCFancyPacketTypes.MONEY,new ArrayList<>(this.notificationLevels.values())));
     }
 
     private Consumer<Notification> notificationSender;
@@ -179,7 +224,7 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
 
     public void pushLocalNotification(Notification notification) {
         this.notifications.postNotification(notification);
-        this.setChanged(builder -> builder.addToList("AddNotification",LCFancyPacketTypes.NOTIFICATION,notification));
+        this.setAdvancedDataChanged(builder -> builder.addToList("addNotification",LCFancyPacketTypes.NOTIFICATION,notification));
     }
     public void postNotification(Notification notification,boolean notifyPlayers) {
         this.pushLocalNotification(notification);
@@ -271,15 +316,17 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
         //Handle Money Storage Sync
         if(data.contains("money"))
             this.storage.copyFrom(data.getList("money",LCFancyPacketTypes.MONEY));
+        if(data.contains("name"))
+            this.ownerName = data.getString("name");
         //Handle "Add Salary" methods
-        int addCount = data.getInt("AddSalary");
+        int addCount = data.getInt("addSalary");
         for(int i = 0; i < addCount; ++i)
             this.createNewSalary();
         //Handle "Remove Salary" arguments
-        if(data.contains("SetSalaries"))
+        if(data.contains("setSalaries"))
         {
             this.salaryData.clear();
-            this.salaryData.addAll(data.getList("SetSalaries",LCFancyPacketTypes.BANK_SALARY));
+            this.salaryData.addAll(data.getList("setSalaries",LCFancyPacketTypes.BANK_SALARY));
             SalaryData.init(this.salaryData,this);
         }
         for(int i = 0; i < this.salaryData.size(); ++i)
@@ -288,17 +335,18 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
             if(data.contains(key))
                 this.salaryData.get(i).handlePacket(data.getMap(key));
         }
-        if(data.contains("CardValidation"))
-            this.cardValidation = data.getInt("CardValidation");
-        if(data.contains("NotificationLevels"))
+        if(data.contains("cardValidation"))
+            this.cardValidation = data.getInt("cardValidation");
+        if(data.contains("notificationLevels"))
         {
             this.notificationLevels.clear();
-            for(MoneyValue value : data.getList("NotificationLevels",LCFancyPacketTypes.MONEY))
+            for(MoneyValue value : data.getList("notificationLevels",LCFancyPacketTypes.MONEY))
                 this.notificationLevels.put(value.getKey(),value);
         }
-        if(data.contains("AddNotification")) {
-            data.getList("AddNotification", LCFancyPacketTypes.NOTIFICATION).forEach(this.notifications::addClientNotification);
-        }
+        if(data.contains("notifications"))
+            this.notifications.loadFrom(data.getList("notifications",LCFancyPacketTypes.NOTIFICATION_STACK));
+        if(data.contains("addNotification"))
+            data.getList("addNotification",LCFancyPacketTypes.NOTIFICATION).forEach(this.notifications::addClientNotification);
     }
 
     @Override
@@ -369,7 +417,10 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
             if(account.storage.getResource(this.key).getInternalValue() < this.notificationLevel.getInternalValue())
                 account.postNotification(new LowBalanceNotification(account.getName(),this.notificationLevel));
         }
+    }
 
+    public interface BankAccountListener {
+        void onAccountChanged(boolean advancedData);
     }
 
 }

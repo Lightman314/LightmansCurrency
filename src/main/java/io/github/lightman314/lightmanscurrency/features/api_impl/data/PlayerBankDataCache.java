@@ -2,6 +2,7 @@ package io.github.lightman314.lightmanscurrency.features.api_impl.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.bank_account.BankAccount;
 import io.github.lightman314.lightmanscurrency.api.bank_account.reference.BankReference;
 import io.github.lightman314.lightmanscurrency.api.bank_account.reference.builtin.PlayerBankReference;
@@ -64,7 +65,7 @@ public class PlayerBankDataCache extends FancyData {
     }
 
     private void attachAccount(UUID player,BankAccount account) {
-        account.setListener(() -> this.setAccountChanged(player));
+        account.setListener(advanced -> this.setAccountChanged(advanced,player));
         account.setNotificationConsumer(BankAccount.generateNotificationAcceptor(player));
         if(this.isServer())//Only update the name on the server
             account.updateOwnersName(PlayerReference.of(player,account.getOwnersName()).getName(this));
@@ -126,11 +127,14 @@ public class PlayerBankDataCache extends FancyData {
         return true;
     }
 
-    public void setAccountChanged(UUID player) {
+    public void setAccountChanged(boolean advanced,UUID player) {
         if(this.isClient())
             return;
         this.setChanged();
-        this.changedAccounts.add(player);
+        if(!advanced)
+            this.changedAccounts.add(player);
+        else
+            LCApi.getBankAPI().setAccountsAdvancedDataChanged(PlayerBankReference.of(player));
     }
 
     private void sendInitialAccount(UUID player) { this.sendInitialAccount(player,null); }
@@ -139,7 +143,7 @@ public class PlayerBankDataCache extends FancyData {
         this.sendPacket(target,FancyPacketMap.map()
                 .setMap("create",FancyPacketMap.map()
                         .setUUID("id",player)
-                        .set("account",LCFancyPacketTypes.BANK_ACCOUNT,account)));
+                        .setMap("account",account.getInitialSimplePacket())));
     }
 
     public BankReference getSelectedAccount(Player player) {
@@ -162,6 +166,8 @@ public class PlayerBankDataCache extends FancyData {
     public void setSelectedAccount(Player player,BankReference account) {
         if(this.isClient())
             return;
+        //Set the context side before checking access to confirm it's accurate
+        account.setSidedContext(this);
         if(!account.allowedAccess(player))
             return;
         UUID playerID = player.getUUID();
@@ -170,7 +176,7 @@ public class PlayerBankDataCache extends FancyData {
             entry = new BankEntry(this.generateBankAccount(playerID),null);
             this.sendInitialAccount(playerID);
         }
-        entry.selected = account.setSidedContext(this);
+        entry.selected = account;
         this.setChanged();
         if(player instanceof ServerPlayer sp)
             this.syncSelectedAccount(sp);
@@ -203,7 +209,7 @@ public class PlayerBankDataCache extends FancyData {
             if(entry == null)
                 continue;
             //Send the update packet
-            FancyPacketMap packet = entry.account.getAndCleanPacket().mutable().setUUID("id",id);
+            FancyPacketMap packet = entry.account.getAndCleanSimplePacket().mutable().setUUID("id",id);
             this.sendPacketToAll(FancyPacketMap.map().setMap("update",packet));
         }
     }
@@ -213,7 +219,8 @@ public class PlayerBankDataCache extends FancyData {
         if(data.contains("create")) {
             FancyPacketMap entry = data.getMap("create");
             UUID id = entry.getUUID("id");
-            BankAccount account = entry.get("account",LCFancyPacketTypes.BANK_ACCOUNT);
+            BankAccount account = new BankAccount();
+            account.handlePacket(entry.getMap("account"));
             this.setAccount(id,account);
         }
         if(data.contains("delete")) {

@@ -65,6 +65,6 @@ public final class DualKey {
             return create(Identifier.parse(split[0]),split[1]);
     }
 
-    private record InternKey(Identifier type, String key) {}
+    private record InternKey(Identifier type,String key) {}
 
 }

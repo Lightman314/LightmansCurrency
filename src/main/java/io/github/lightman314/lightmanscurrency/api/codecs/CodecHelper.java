@@ -1,12 +1,15 @@
 package io.github.lightman314.lightmanscurrency.api.codecs;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import net.minecraft.IdentifierException;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item;
@@ -37,8 +40,11 @@ public class CodecHelper {
     public static final Codec<ItemStack> UNLIMITED_ITEM_OPTIONAL = ExtraCodecs.optionalEmptyMap(UNLIMITED_ITEM)
             .xmap(p_330099_ -> p_330099_.orElse(ItemStack.EMPTY), p_330101_ -> p_330101_.isEmpty() ? Optional.empty() : Optional.of(p_330101_));
 
+    public static final Codec<ItemStack> ITEM_STACK_OR_ITEM = Codec.withAlternative(ItemStack.OPTIONAL_CODEC,BuiltInRegistries.ITEM.byNameCodec(),ItemStack::new);
 
     public static final Codec<Identifier> IDENTIFIER_LC_DEFAULT = identifierWithDefaultNamespace(LCApi.MODID);
+
+    public static final Codec<UUID> LENIENT_UUID_STRING = Codec.withAlternative(UUIDUtil.STRING_CODEC,UUIDUtil.CODEC);
 
     public static final Codec<BigDecimal> BIG_DECIMAL = Codec.STRING.xmap(BigDecimal::new,BigDecimal::toString);
     public static final Codec<BigInteger> BIG_INTEGER = Codec.STRING.xmap(BigInteger::new,BigInteger::toString);
@@ -50,6 +56,10 @@ public class CodecHelper {
             return DataResult.success(result);
         } catch (NumberFormatException e) { return DataResult.error(e::getMessage); }
     },l -> Long.toString(l));
+
+    public static <T> MapCodec<T> dualFieldCodec(Codec<T> codec,String mainField,String backupField) {
+        return Codec.mapEither(codec.fieldOf(mainField),codec.fieldOf(backupField)).xmap(Either::unwrap,Either::left);
+    }
 
     public static <T> Codec<Set<T>> setCodec(Codec<T> codec) { return Codec.list(codec).xmap(Set::copyOf,List::copyOf); }
 

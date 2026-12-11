@@ -1,7 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.ownership.listing;
 
-import com.google.common.collect.ImmutableList;
-import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.ownership.Owner;
 import net.minecraft.world.entity.player.Player;
 

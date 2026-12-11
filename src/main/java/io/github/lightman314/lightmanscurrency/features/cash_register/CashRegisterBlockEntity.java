@@ -7,16 +7,14 @@ import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderSource;
 import io.github.lightman314.lightmanscurrency.api.trader.world.block_entity.TraderBlockEntity;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.customer.AbstractTabbedCustomerMenu;
-import io.github.lightman314.lightmanscurrency.api.world.blockentity.EasyBlockEntity;
+import io.github.lightman314.lightmanscurrency.api.world.blockentity.EasyNameableBlockEntity;
 import io.github.lightman314.lightmanscurrency.core.LCBlockEntities;
 import io.github.lightman314.lightmanscurrency.core.LCDataComponents;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCFancyPacketTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,12 +24,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class CashRegisterBlockEntity extends EasyBlockEntity.Synced implements TraderSource.Multi {
+public class CashRegisterBlockEntity extends EasyNameableBlockEntity.Synced implements TraderSource.Multi {
 
     public static final TextEntry MESSAGE_NOT_LINKED = TextEntry.message(LCApi.MODID,"cash_register.not_linked");
+    public static final TextEntry TOOLTIP_LINKED_TO_TRADERS = TextEntry.tooltip(LCApi.MODID,"cash_register.linked_to_traders");
 
-    @Nullable
-    private Component name;
     private List<BlockPos> traderPositions = new ArrayList<>();
 
     public CashRegisterBlockEntity(BlockPos worldPosition, BlockState blockState) { this(LCBlockEntities.CASH_REGISTER.get(),worldPosition,blockState); }
@@ -50,25 +47,19 @@ public class CashRegisterBlockEntity extends EasyBlockEntity.Synced implements T
     @Override
     public void writeInitialPacket(FancyPacketMap.Mutable packet, Player player) {
         packet.setList("traderPositions",LCFancyPacketTypes.BLOCK_POS,List.copyOf(this.traderPositions));
-        if(this.name != null)
-            packet.setText("name",this.name);
+        this.writeCustomName(packet);
     }
 
     @Override
     public void handleSyncPacket(FancyPacketMap packet) {
+        super.handleSyncPacket(packet);
         if(packet.contains("traderPositions"))
             this.traderPositions = packet.getList("traderPositions",LCFancyPacketTypes.BLOCK_POS);
-        if(packet.contains("name"))
-            this.name = packet.getText("name");
     }
 
     @Override
     @Nullable
-    public Component getNameOverride() {
-        if(this.name != null)
-            return this.name;
-        return null;
-    }
+    public Component getNameOverride() { return this.getCustomName(); }
 
     @Override
     public boolean forceSearch() { return this.traderPositions.size() > 1; }
@@ -94,8 +85,6 @@ public class CashRegisterBlockEntity extends EasyBlockEntity.Synced implements T
         ValueOutput.TypedOutputList<BlockPos> list = output.list("traderPositions",BlockPos.CODEC);
         for(BlockPos p : this.traderPositions)
             list.add(p);
-        if(this.name != null)
-            output.store("name",ComponentSerialization.CODEC,this.name);
     }
 
     @Override
@@ -104,28 +93,25 @@ public class CashRegisterBlockEntity extends EasyBlockEntity.Synced implements T
         this.traderPositions = new ArrayList<>();
         ValueInput.TypedInputList<BlockPos> list = input.listOrEmpty("traderPositions",BlockPos.CODEC);
         this.traderPositions.addAll(list.stream().toList());
-        this.name = input.read("name",ComponentSerialization.CODEC).orElse(null);
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
-        if(this.name != null)
-            components.set(DataComponents.CUSTOM_NAME,this.name);
+        super.collectImplicitComponents(components);
         components.set(LCDataComponents.TRADER_POSITIONS,new TraderPositionSet(this.traderPositions));
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
         TraderPositionSet positions = components.getOrDefault(LCDataComponents.TRADER_POSITIONS, TraderPositionSet.EMPTY);
         this.traderPositions = new ArrayList<>(positions.positions());
-        this.name = components.get(DataComponents.CUSTOM_NAME);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void removeComponentsFromTag(ValueOutput output) {
+        super.removeComponentsFromTag(output);
         output.discard("traderPositions");
-        output.discard("name");
     }
 
     public void tryOpenMenu(Player player) {

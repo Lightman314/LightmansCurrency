@@ -1,10 +1,12 @@
 package io.github.lightman314.lightmanscurrency.api.world.menu;
 
 import io.github.lightman314.lightmanscurrency.LightmansCurrency;
+import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.debug.DebugHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.ItemHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.IRegistryAccess;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
+import io.github.lightman314.lightmanscurrency.api.world.menu.slots.ISlotBuilder;
 import io.github.lightman314.lightmanscurrency.api.world.menu.validation.IValidatedMenu;
 import io.github.lightman314.lightmanscurrency.api.world.menu.validation.MenuValidator;
 import net.minecraft.core.HolderLookup;
@@ -13,6 +15,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -27,6 +30,7 @@ public abstract class FancyMenu extends AbstractContainerMenu implements ISidedC
 
     private final Player player;
     public final Player getPlayer() { return this.player; }
+    public final PlayerReference getPlayerReference() { return PlayerReference.of(this.player); }
     public final Level getLevel() { return this.player.level(); }
 
     @Override
@@ -43,7 +47,7 @@ public abstract class FancyMenu extends AbstractContainerMenu implements ISidedC
         LightmansCurrency.LogDebug(this.getClass().getSimpleName() + " on the " + DebugHelper.sideName(this) + " has " + this.slots.size() + " slots!");
     }
 
-    //Assembles a simple container and calls the Container version of the clearContainer method
+    //Assembles a branches container and calls the Container version of the clearContainer method
     public final void clearContainer(List<ItemStack> items)
     {
         Container c = new SimpleContainer(items.size());
@@ -78,6 +82,16 @@ public abstract class FancyMenu extends AbstractContainerMenu implements ISidedC
     }
 
     public final boolean moveStackTo(ItemStack stack,int startSlot,int endSlot,boolean backwards) { return this.moveItemStackTo(stack,startSlot,endSlot,backwards); }
+
+    protected final ISlotBuilder getSlotBuilder() {
+        return new ISlotBuilder() {
+            @Override
+            public <T extends Slot> T addSlot(T slot) {
+                FancyMenu.this.addSlot(slot);
+                return slot;
+            }
+        };
+    }
 
     public abstract static class Validated extends FancyMenu implements IValidatedMenu
     {

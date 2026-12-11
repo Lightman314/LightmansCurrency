@@ -1,14 +1,13 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.screen.menu.tabbed.ClientMenuTab;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.TextButton;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.money.MoneyValueWidget;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.money.MoneyDisplayHelper;
 import io.github.lightman314.lightmanscurrency.api.money.resource.MoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValue;
@@ -24,10 +23,10 @@ public class MoneyStorageClientTab extends TraderStorageClientTab<MoneyStorageTa
 
     public static final ClientMenuTab.TabBuilder<TraderStorageMenu,MoneyStorageTab,TraderStorageTab,TraderStorageScreen> BUILDER = MoneyStorageClientTab::new;
 
-    protected MoneyStorageClientTab(TraderStorageMenu menu,MoneyStorageTab commonTab,TraderStorageScreen screen) { super(menu,commonTab,screen); }
+    protected MoneyStorageClientTab(MoneyStorageTab commonTab,TraderStorageScreen screen) { super(commonTab,screen); }
 
     @Override
-    public IconData getIcon() { return SpriteIcon.of(LCApi.id("icon/store_coins")); }
+    public IconData getIcon() { return CommonIcons.STORE_MONEY; }
 
     @Override
     public Component getName() { return MoneyStorageTab.TOOLTIP_MONEY_STORAGE.get(); }

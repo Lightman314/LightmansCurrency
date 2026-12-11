@@ -66,6 +66,7 @@ public final class ScreenArea {
     public static boolean isOutsideOf(int min1,int max1,int min2,int max2) { return min1 < min2 || max1 > max2; }
     public static boolean overlaps(int min1,int max1,int min2,int max2) { return min1 <= max2 && min2 <= max1; }
 
+    public ScreenArea atOrigin() { return atPosition(ScreenPosition.ZERO); }
     public ScreenArea atPosition(int x, int y) { return of(x, y, this.width, this.height); }
     public ScreenArea atPosition(ScreenPosition newPos) { return of(newPos, this.width, this.height); }
     public ScreenArea offsetPosition(int x, int y) { return of(this.pos.offset(x,y), this.width, this.height); }

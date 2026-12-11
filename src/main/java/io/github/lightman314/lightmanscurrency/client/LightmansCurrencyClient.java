@@ -10,15 +10,9 @@ import io.github.lightman314.lightmanscurrency.api.coins.atm.icons.builtin.*;
 import io.github.lightman314.lightmanscurrency.api.coins.client.ClientCoinType;
 import io.github.lightman314.lightmanscurrency.api.coins.value.CoinValue;
 import io.github.lightman314.lightmanscurrency.api.config.client.screen.builtin.ConfigSelectionScreen;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.MultiIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.TextIcon;
+import io.github.lightman314.lightmanscurrency.api.icon.builtin.*;
 import io.github.lightman314.lightmanscurrency.api.icon.client.IconRenderer;
-import io.github.lightman314.lightmanscurrency.api.icon.client.builtin.ItemIconRenderer;
-import io.github.lightman314.lightmanscurrency.api.icon.client.builtin.MultiIconRenderer;
-import io.github.lightman314.lightmanscurrency.api.icon.client.builtin.SpriteIconRenderer;
-import io.github.lightman314.lightmanscurrency.api.icon.client.builtin.TextIconRenderer;
+import io.github.lightman314.lightmanscurrency.api.icon.client.builtin.*;
 import io.github.lightman314.lightmanscurrency.api.money.client.ClientMoneyValueType;
 import io.github.lightman314.lightmanscurrency.api.trader.client.nodes.ClientTraderNode;
 import io.github.lightman314.lightmanscurrency.api.trader.client.nodes.builtin.*;
@@ -54,20 +48,27 @@ import io.github.lightman314.lightmanscurrency.client.features.player_data.Playe
 import io.github.lightman314.lightmanscurrency.client.features.player_data.tabs.*;
 import io.github.lightman314.lightmanscurrency.client.features.resources.data.item_position.RotationHandler;
 import io.github.lightman314.lightmanscurrency.client.features.resources.data.item_position.rotation.*;
+import io.github.lightman314.lightmanscurrency.client.features.teams.menu.TeamManagerScreen;
+import io.github.lightman314.lightmanscurrency.client.features.teams.menu.tabs.*;
 import io.github.lightman314.lightmanscurrency.client.features.tickets.ClientTicketStubStorageNode;
+import io.github.lightman314.lightmanscurrency.client.features.tickets.CouponCodeInputClientTab;
 import io.github.lightman314.lightmanscurrency.client.features.tickets.TicketPriceClient;
 import io.github.lightman314.lightmanscurrency.client.features.trader.item.ItemTradeEditClientTab;
 import io.github.lightman314.lightmanscurrency.client.features.trader.item.block_entity.*;
 import io.github.lightman314.lightmanscurrency.client.features.trader.item.nodes.ClientItemStorageNode;
 import io.github.lightman314.lightmanscurrency.client.features.trader.paygate.PaygateTradeEditClientTab;
 import io.github.lightman314.lightmanscurrency.client.features.trader.paygate.nodes.ClientPaygateTradesNode;
+import io.github.lightman314.lightmanscurrency.client.features.wallet.WalletBankScreen;
+import io.github.lightman314.lightmanscurrency.client.features.wallet.tabs.*;
 import io.github.lightman314.lightmanscurrency.client.proxy.LCClientProxy;
 import io.github.lightman314.lightmanscurrency.core.LCBlockEntities;
 import io.github.lightman314.lightmanscurrency.core.LCMenuTypes;
 import io.github.lightman314.lightmanscurrency.features.atm.tabs.*;
 import io.github.lightman314.lightmanscurrency.features.player_data.tabs.*;
 import io.github.lightman314.lightmanscurrency.features.player_data.tabs.PlayerStatsTab;
+import io.github.lightman314.lightmanscurrency.features.teams.menu.tabs.*;
 import io.github.lightman314.lightmanscurrency.features.tickets.nodes.TicketStubStorageNode;
+import io.github.lightman314.lightmanscurrency.features.tickets.trader.CouponCodeInputTab;
 import io.github.lightman314.lightmanscurrency.features.tickets.trader.TicketPrice;
 import io.github.lightman314.lightmanscurrency.features.trader.gacha.nodes.GachaStorageNode;
 import io.github.lightman314.lightmanscurrency.features.trader.item.menu.ItemTradeEditTab;
@@ -79,6 +80,7 @@ import io.github.lightman314.lightmanscurrency.features.trader.paygate.menu.Payg
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.nodes.PaygateTradesNode;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.trade.PaygateTradeData;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.trade.client.PaygateTradeButtonDisplay;
+import io.github.lightman314.lightmanscurrency.features.wallet.menu.tabs.*;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -113,10 +115,11 @@ public class LightmansCurrencyClient {
         BlockEntityRenderers.register(LCBlockEntities.ARMOR_TRADER.get(), ArmorDisplayBlockEntityRenderer.PROVIDER);
 
         //Register Icon Renderers
-        IconRenderer.REGISTRY.register(ItemIcon.TYPE, ItemIconRenderer.INSTANCE);
-        IconRenderer.REGISTRY.register(SpriteIcon.TYPE, SpriteIconRenderer.INSTANCE);
+        IconRenderer.REGISTRY.register(ItemIcon.TYPE,ItemIconRenderer.INSTANCE);
+        IconRenderer.REGISTRY.register(SpriteIcon.TYPE,SpriteIconRenderer.INSTANCE);
         IconRenderer.REGISTRY.register(TextIcon.TYPE,TextIconRenderer.INSTANCE);
-        IconRenderer.REGISTRY.register(MultiIcon.TYPE, MultiIconRenderer.INSTANCE);
+        IconRenderer.REGISTRY.register(MultiIcon.TYPE,MultiIconRenderer.INSTANCE);
+        IconRenderer.REGISTRY.register(CountOverlayIcon.TYPE,CountOverlayIconRenderer.INSTANCE);
 
         //Register ATM Icon Renderers
         ATMIconRenderer.REGISTRY.register(ATMArrowIcon.TYPE,ATMArrowIconRenderer.INSTANCE);
@@ -129,6 +132,7 @@ public class LightmansCurrencyClient {
         //Register Trade Rule Tabs
         RuleClientTab.TAB_BUILDERS.register(DailyTrades.TYPE,DailyTradesClientTab::new);
         RuleClientTab.TAB_BUILDERS.register(DemandPricing.TYPE,DemandPricingClientTab::new);
+        RuleClientTab.TAB_BUILDERS.register(DiscountCodesRule.TYPE,DiscountCodesClientTab::new);
         RuleClientTab.TAB_BUILDERS.register(FreeSample.TYPE,FreeSampleClientTab::new);
         RuleClientTab.TAB_BUILDERS.register(GlobalTradeLimit.TYPE,GlobalTradeLimitClientTab::new);
         RuleClientTab.TAB_BUILDERS.register(PriceFluctuation.TYPE,PriceFluctuationClientTab::new);
@@ -181,6 +185,10 @@ public class LightmansCurrencyClient {
 
     @SubscribeEvent
     private static void registerClientMenuTabs(RegisterClientMenuTabEvent event) {
+        //Wallet Bank Tabs
+        event.forMenu(LCMenuTypes.WALLET_BANK,WalletBankScreen.class)
+                .register(WalletBankSelectionTab.KEY,WalletBankSelectionClientTab.BUILDER)
+                .register(WalletBankInteractionTab.KEY,WalletBankInteractionClientTab.BUILDER);
         //ATM Tabs
         event.forMenu(LCMenuTypes.ATM,ATMScreen.class)
                 .register(CoinExchangeTab.CLIENT_KEY,CoinExchangeClientTab.BUILDER)
@@ -191,7 +199,8 @@ public class LightmansCurrencyClient {
                 .register(MoneyTransferTab.CLIENT_KEY,MoneyTransferClientTab.BUILDER);
         //Trader Customer Menu
         event.forMenu(AbstractTabbedCustomerMenu.MENU_KEY,AbstractTabbedCustomerMenu.class,TraderCustomerScreen.class)
-                .register(NormalCustomerTab.CLIENT_KEY,NormalCustomerClientTab.BUILDER);
+                .register(NormalCustomerTab.CLIENT_KEY,NormalCustomerClientTab.BUILDER)
+                .register(CouponCodeInputTab.KEY,CouponCodeInputClientTab.BUILDER);
         //Trader Storage Menu
         event.forMenu(LCMenuTypes.TRADER_STORAGE,TraderStorageScreen.class)
                 .register(SimpleTradeEditTab.KEY,SimpleTradeEditClientTab.BUILDER)
@@ -211,6 +220,14 @@ public class LightmansCurrencyClient {
         event.forMenu(LCMenuTypes.PLAYER_DATA,PlayerDataScreen.class)
                 .register(NotificationTab.CLIENT_KEY,NotificationClientTab.BUILDER)
                 .register(PlayerStatsTab.CLIENT_KEY,PlayerStatsClientTab.BUILDER);
+        //Team Management Menu
+        event.forMenu(LCMenuTypes.TEAM_MANAGER,TeamManagerScreen.class)
+                .register(TeamSelectionTab.KEY,TeamSelectionClientTab.BUILDER)
+                .register(TeamMemberEditTab.KEY,TeamMemberEditClientTab.BUILDER)
+                .register(TeamDisplayTab.KEY,TeamDisplayClientTab.BUILDER)
+                .register(TeamBankAccountTab.KEY,TeamBankAccountClientTab.BUILDER)
+                .register(TeamStatsTab.KEY,TeamStatsClientTab.BUILDER)
+                .register(TeamOwnerTab.KEY,TeamOwnerClientTab.BUILDER);
 
     }
 

@@ -2,7 +2,7 @@ package io.github.lightman314.lightmanscurrency.features.coin_mint;
 
 import io.github.lightman314.lightmanscurrency.LCConfig;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ITickerServer;
-import io.github.lightman314.lightmanscurrency.api.world.blockentity.EasyBlockEntity;
+import io.github.lightman314.lightmanscurrency.api.world.blockentity.EasyNameableBlockEntity;
 import io.github.lightman314.lightmanscurrency.core.LCBlockEntities;
 import io.github.lightman314.lightmanscurrency.core.LCRecipeTypes;
 import net.minecraft.core.BlockPos;
@@ -11,7 +11,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -37,12 +36,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import javax.annotation.Nullable;
 import java.util.Optional;
 
-public class CoinMintBlockEntity extends EasyBlockEntity implements ITickerServer, MenuProvider {
-
-    @Nullable
-    private Component name = null;
-    @Nullable
-    public Component getCustomName() { return this.name; }
+public class CoinMintBlockEntity extends EasyNameableBlockEntity implements ITickerServer, MenuProvider {
 
     private final CoinMintStorage storage = new CoinMintStorage();
     public final CoinMintStorage getStorage() { return this.storage; }
@@ -75,7 +69,6 @@ public class CoinMintBlockEntity extends EasyBlockEntity implements ITickerServe
         super.saveAdditional(output);
         this.storage.serialize(output,"storage");
         output.putInt("timer",this.mintTime);
-        output.storeNullable("name",ComponentSerialization.CODEC,this.name);
     }
 
     @Override
@@ -83,20 +76,17 @@ public class CoinMintBlockEntity extends EasyBlockEntity implements ITickerServe
         super.loadAdditional(input);
         this.storage.deserialize(input,"storage");
         this.mintTime = input.getIntOr("timer",this.mintTime);
-        this.name = input.read("name",ComponentSerialization.CODEC).orElse(this.name);
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
-        this.name = components.get(DataComponents.CUSTOM_NAME);
+        super.applyImplicitComponents(components);
         this.storage.copyFrom(components.getOrDefault(DataComponents.CONTAINER,ItemContainerContents.EMPTY).allItemsCopyStream().toList());
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if(this.name != null)
-            components.set(DataComponents.CUSTOM_NAME,this.name);
         if(!this.storage.isEmpty())
             components.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(this.storage.getContents()));
     }
@@ -105,9 +95,8 @@ public class CoinMintBlockEntity extends EasyBlockEntity implements ITickerServe
     // to remove implicit components from the item
     // My best guess is they're removing this completely in the future in favor of only using implicit components
     @Override
-    @SuppressWarnings("deprecation")
     public void removeComponentsFromTag(ValueOutput output) {
-        output.discard("name");
+        super.removeComponentsFromTag(output);
         output.discard("storage");
         output.discard("timer");
     }
@@ -209,7 +198,7 @@ public class CoinMintBlockEntity extends EasyBlockEntity implements ITickerServe
     }
 
     @Override
-    public Component getDisplayName() { return this.name == null ? this.getBlockName() : this.name; }
+    public Component getDisplayName() { return this.getName(); }
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) { return new CoinMintMenu(containerId,player,this); }
     @Override

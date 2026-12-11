@@ -51,7 +51,7 @@ public final class GlobalFilter implements IExtraTraderSearchFilter, IExtraTrade
             //If namespace is provided, require that the traders id starts with the given type string
             if(type.contains(":"))
                 return typeString.startsWith(type);
-            else //Otherwise, simple check if the given string is part of the traders type
+            else //Otherwise, branches check if the given string is part of the traders type
                 return typeString.contains(type);
         };
     }
@@ -62,7 +62,7 @@ public final class GlobalFilter implements IExtraTraderSearchFilter, IExtraTrade
             //If namespace is provided, require that the traders id starts with the given type string
             if(type.contains(":"))
                 return typeString.startsWith(type);
-            else //Otherwise, simple check if the given string is part of the traders type
+            else //Otherwise, branches check if the given string is part of the traders type
                 return typeString.contains(type);
         };
     }

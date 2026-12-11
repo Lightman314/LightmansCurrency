@@ -1,11 +1,11 @@
 package io.github.lightman314.lightmanscurrency.api.world.menu.tabbed;
 
-import com.google.common.collect.ImmutableMap;
 import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.helpers.debug.DebugHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ITickerServer;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.world.menu.MessageMenu;
+import io.github.lightman314.lightmanscurrency.api.world.menu.slots.ISlotBuilder;
 import io.github.lightman314.lightmanscurrency.api.world.menu.validation.IValidatedMenu;
 import io.github.lightman314.lightmanscurrency.api.world.menu.validation.MenuValidator;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,7 +41,7 @@ public abstract class TabbedMenu<X extends TabbedMenu<X,T>,T extends MenuTab<X>>
         super(menuType,containerId,player);
         Map<Integer,T> temp = new HashMap<>();
         this.collectTabs(TabBuilder.forMap(temp));
-        this.tabs = ImmutableMap.copyOf(temp);
+        this.tabs = Map.copyOf(temp);
         if(this.tabs.isEmpty())
             throw new IllegalStateException("Tabbed Menu of type " + BuiltInRegistries.MENU.getKey(this.getType()) + " does not have any tabs registered!");
         //Calculate the default tab
@@ -52,8 +52,9 @@ public abstract class TabbedMenu<X extends TabbedMenu<X,T>,T extends MenuTab<X>>
         this.inventorySlots = this.slots.size();
         this.addBonusSlots();
         //Add Tab Slots
+        ISlotBuilder builder = this.getSlotBuilder();
         for(MenuTab<?> tab : this.getTabs().values())
-            tab.addMenuSlots(this::addSlot);
+            tab.addMenuSlots(builder);
 
         //this.debugTabs();
         //this.debugSlotCount();

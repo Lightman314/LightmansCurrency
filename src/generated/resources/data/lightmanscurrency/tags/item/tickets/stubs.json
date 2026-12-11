@@ -1,5 +1,6 @@
 {
   "values": [
-    "lightmanscurrency:ticket_stub"
+    "lightmanscurrency:ticket_stub",
+    "lightmanscurrency:golden_ticket_stub"
   ]
 }

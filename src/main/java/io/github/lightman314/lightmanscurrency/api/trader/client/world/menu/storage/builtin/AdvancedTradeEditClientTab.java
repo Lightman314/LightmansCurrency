@@ -16,7 +16,6 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeData;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeDirection;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.TradeSlot;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.TradePriceType;
-import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageMenu;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.builtin.AdvancedTradeEditTab;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.builtin.rules.AbstractTradeRuleTab;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
@@ -32,8 +31,8 @@ public abstract class AdvancedTradeEditClientTab<T extends AdvancedTradeEditTab>
     protected TradeButton tradeDisplay;
     private TradePriceWidget priceInput;
 
-    protected AdvancedTradeEditClientTab(TraderStorageMenu menu,T commonTab,TraderStorageScreen screen) {
-        super(menu, commonTab, screen);
+    protected AdvancedTradeEditClientTab(T commonTab,TraderStorageScreen screen) {
+        super(commonTab, screen);
         this.getCommonTab().withSelectionListener(this::selectionChanged);
     }
 

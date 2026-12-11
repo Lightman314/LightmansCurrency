@@ -21,8 +21,8 @@ public class SimpleTradeEditClientTab extends TraderStorageClientTab<SimpleTrade
 
     public static final ClientMenuTab.TabBuilder<TraderStorageMenu,SimpleTradeEditTab,TraderStorageTab,TraderStorageScreen> BUILDER = SimpleTradeEditClientTab::new;
 
-    private SimpleTradeEditClientTab(TraderStorageMenu menu,SimpleTradeEditTab commonTab,TraderStorageScreen screen) {
-        super(menu, commonTab, screen);
+    private SimpleTradeEditClientTab(SimpleTradeEditTab commonTab,TraderStorageScreen screen) {
+        super(commonTab,screen);
     }
 
     @Override

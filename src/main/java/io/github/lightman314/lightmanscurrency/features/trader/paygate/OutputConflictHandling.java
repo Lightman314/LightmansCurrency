@@ -13,9 +13,11 @@ public enum OutputConflictHandling {
 
     public static final Codec<OutputConflictHandling> CODEC = EnumHelper.buildCodec(OutputConflictHandling.class,"OutputConflictHandling");
     public static final TextEntryBundle<OutputConflictHandling> TEXT = TextEntryBundle.of(values(),"gui.trader.paygate.conflict");
+    public static final TextEntryBundle<OutputConflictHandling> TOOLTIP = TextEntryBundle.of(values(),"tooltip.trader.paygate.conflict");
 
     public final boolean allowsConflicts;
     public Component getName() { return TEXT.getComponent(this); }
+    public Component getTooltip() { return TOOLTIP.getComponent(this); }
     OutputConflictHandling(boolean allowsConflicts) { this.allowsConflicts = allowsConflicts; }
 
 }

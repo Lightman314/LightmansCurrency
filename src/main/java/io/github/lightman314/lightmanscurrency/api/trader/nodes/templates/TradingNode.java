@@ -143,7 +143,7 @@ public abstract class TradingNode<T extends TradeData> extends PlayerSyncedTrade
     @OverridingMethodsMustInvokeSuper
     public void createSyncPacket(FancyPacketMap.Mutable builder, ISyncingContext context) {
         List<FancyPacketMap> tradeList = new ArrayList<>();
-        for(TradeData trade : this.getTrades())
+        for(TradeData trade : this.getMutableTrades())
         {
             FancyPacketMap.Mutable entry = FancyPacketMap.map();
             trade.getFullPacket(entry,context);
@@ -246,6 +246,8 @@ public abstract class TradingNode<T extends TradeData> extends PlayerSyncedTrade
         MoneyValue taxesPaid = priceResult.getTaxesPaid();
         if(!taxesPaid.isEmpty())
             this.addToStat(MoneyStats.TAXES_PAID,taxesPaid);
+        //Add to the customers interaction stat
+        context.getCustomer().addToStat(TraderStats.CUSTOMER_INTERACTIONS,1);
         //Push the post-trade event
         TradeEvent.Post event = new TradeEvent.Post(context,this,trade,pricePaid,priceResult,product,Optional.ofNullable(notification));
         TradeRule.afterTrade(this,trade,event);

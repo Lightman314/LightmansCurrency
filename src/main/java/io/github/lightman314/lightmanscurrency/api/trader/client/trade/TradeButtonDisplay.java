@@ -3,7 +3,7 @@ package io.github.lightman314.lightmanscurrency.api.trader.client.trade;
 import com.google.common.collect.Lists;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.client.ClientPairedRegistry;
+import io.github.lightman314.lightmanscurrency.api.client.PairedRegistry;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.TradeTooltipBuilder;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.trade_displays.EmptyDisplay;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.trade_displays.SpriteDisplay;
@@ -29,7 +29,7 @@ import java.util.List;
 
 public abstract class TradeButtonDisplay {
 
-    public static final ClientPairedRegistry<TradeDataType<?>,TradeButtonDisplay> REGISTRY = ClientPairedRegistry.builder(LCRegistries.Trader.TRADE_DATA_TYPE,TradeButtonDisplay.class)
+    public static final PairedRegistry<TradeDataType<?>,TradeButtonDisplay> REGISTRY = PairedRegistry.builder(LCRegistries.Trader.TRADE_DATA_TYPE,TradeButtonDisplay.class)
             .throwIfUndefined().build();
 
     public static final int FULL_SPACER = 1;
@@ -100,8 +100,8 @@ public abstract class TradeButtonDisplay {
 
     public static TradeDisplayEntry messageEntry(boolean hovered,TradeData trade,TradeContext context,TradeButtonDisplay display) {
         TradingNode<?> node = trade.getHolder();
-        //Only actually add warnings if we're not in editing mode
-        if(node != null && !context.isEditingView())
+        //Only actually add warnings if we're not in editing or preview mode
+        if(node != null && !context.isEditingView() && !context.isPreview())
         {
             TradeEvent.Pre event = node.runPreTradeEvent(context,node.getTrades().indexOf(trade));
             display.addAdditionalMessages(trade,context,event);

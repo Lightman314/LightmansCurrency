@@ -1,36 +1,30 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.settings.builtin;
 
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
-import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.GhostSlot;
-import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.ScreenHelper;
+import io.github.lightman314.lightmanscurrency.api.client.gui.widget.IconDefinitionWidget;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.TextButton;
-import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.IMouseListener;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.TooltipSource;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.text.TextBoxWrapper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
-import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.client.IconRenderer;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.settings.SettingsClientTab;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.settings.SettingsSubTab;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.DisplayNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.WorldNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.INetworkController;
 import io.github.lightman314.lightmanscurrency.api.trader.world.block_entity.TraderBlockEntity;
+import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCFancyPacketTypes;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-public class DisplaySettingsTab extends SettingsSubTab.ForNode<DisplayNode> implements IMouseListener {
+public class DisplaySettingsTab extends SettingsSubTab.ForNode<DisplayNode> {
 
     public DisplaySettingsTab(SettingsClientTab parent) { super(parent,DisplayNode.TYPE); }
 
-    private ScreenArea iconArea = ScreenArea.ZERO;
     private boolean iconViewable() { return INetworkController.visibleToNetwork(this); }
     private boolean iconEditable() { return this.iconViewable() && this.hasDisplayPermission(); }
 
@@ -44,12 +38,10 @@ public class DisplaySettingsTab extends SettingsSubTab.ForNode<DisplayNode> impl
     public boolean isVisible() { return true; }
 
     @Override
-    protected void initialize(ScreenArea area, FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
         DisplayNode node = this.getNode(DisplayNode.TYPE);
         if(node == null)
             return;
-
-        this.iconArea = ScreenArea.of(area.pos.offset(area.halfWidth() - 9,95),18,18);
 
         this.nameInput = this.addChild(TextBoxWrapper.stringBuilder()
                 .atPos(area.pos.offset(20,25))
@@ -77,8 +69,15 @@ public class DisplaySettingsTab extends SettingsSubTab.ForNode<DisplayNode> impl
                 .visible(this::hasDisplayPermission)
                 .build());
 
-        //Add Ghost Slot for the trader icons
-        this.addChild(GhostSlot.simpleItem(this.iconArea.pos,this::changeIcon).asProvider(this::iconEditable));
+        //Add Icon Input
+        this.addChild(IconDefinitionWidget.builder()
+                .atPos(area.pos.offset(area.halfWidth() - 9,95))
+                .visible(this::iconViewable)
+                .active(this::iconEditable)
+                .withIcon(() -> this.getNodeValue(DisplayNode.TYPE,DisplayNode::getCustomIcon,IconData.empty()))
+                .withHeldItem(this.getMenu())
+                .withHandler(this::changeIcon)
+                .build());
 
         //Add "Destroy Trader" button
         this.addChild(TextButton.builder()
@@ -95,20 +94,7 @@ public class DisplaySettingsTab extends SettingsSubTab.ForNode<DisplayNode> impl
     }
 
     @Override
-    public void extractBackground(FancyGuiExtractor gui, ScreenArea area) {
-        if(this.iconViewable()) {
-            ScreenPosition iconPos = this.iconArea.pos.relativeTo(this.getCorner());
-            gui.blitSlot(iconPos);
-            boolean hovered = this.iconArea.isInArea(gui.getMousePos());
-            if(hovered)
-                gui.blitSlotHighlightBack(iconPos);
-            IconData icon = this.getNodeValue(DisplayNode.TYPE,DisplayNode::getCustomIcon);
-            if(icon != null)
-                IconRenderer.extractState(gui,icon,iconPos.offset(1,1));
-            if(hovered)
-                gui.blitSlotHighlightFront(iconPos);
-        }
-    }
+    public void extractBackground(FancyGuiExtractor gui, ScreenArea area) { }
 
     private boolean hasDisplayPermission() { return this.getPermission(LCPermissions.EDIT_DISPLAY); }
     private boolean canSetName() {
@@ -138,17 +124,8 @@ public class DisplaySettingsTab extends SettingsSubTab.ForNode<DisplayNode> impl
         }
     }
 
-    @Override
-    public boolean onMouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if(this.iconEditable() && this.iconArea.isInArea(ScreenHelper.getMousePos(event))) {
-            this.changeIcon(this.getMenu().getCarried());
-            return true;
-        }
-        return false;
-    }
-
-    private void changeIcon(ItemStack iconItem) {
-        this.sendSettingRequest(FancyPacketMap.map().setItem("cycleIcon",iconItem));
+    private void changeIcon(IconData newIcon) {
+        this.sendSettingRequest(FancyPacketMap.map().set("changeIcon",LCFancyPacketTypes.ICON,newIcon));
     }
 
     private boolean isBlockLoaded() {

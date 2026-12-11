@@ -1,9 +1,11 @@
 package io.github.lightman314.lightmanscurrency.api.bank_account.reference;
 
 import com.mojang.serialization.Codec;
+import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
 import io.github.lightman314.lightmanscurrency.api.bank_account.BankAccount;
+import io.github.lightman314.lightmanscurrency.api.bank_account.salary.SalaryAccess;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
@@ -47,13 +49,15 @@ public abstract class BankReference implements SortableMoneyResourceHandler.Defe
     public abstract boolean allowedAccess(PlayerReference player);
     public boolean allowedAccess(Player player) { return LCApi.isInAdminMode(player) || this.allowedAccess(PlayerReference.of(player)); }
 
+
+
     /**
      * Permissions Levels:<br>
      * 0- Cannot view or edit any salaries
      * 1- Can view all salaries
      * 2- Can edit all salaries
      */
-    public abstract int salaryPermission(PlayerReference player);
+    public abstract SalaryAccess salaryPermission(PlayerReference player);
     /**
      * Permissions Levels:<br>
      * 0- Cannot view or edit any salaries
@@ -61,9 +65,26 @@ public abstract class BankReference implements SortableMoneyResourceHandler.Defe
      * 2- Can view all salaries
      * 3- Can view and edit all salaries
      */
-    public final int salaryPermission(Player player) { return LCApi.isInAdminMode(player) ? Integer.MAX_VALUE : this.salaryPermission(PlayerReference.of(player)); }
+    public final SalaryAccess salaryPermission(Player player) { return LCApi.isInAdminMode(player) ? SalaryAccess.EDIT : this.salaryPermission(PlayerReference.of(player)); }
 
-    public boolean canPersist(Player player) { return true; }
+    public boolean canPersist(Player player) {
+        //Permission can persist if they have access to this account without and admin mode shenanigans
+        return this.allowedAccess(PlayerReference.of(player));
+    }
+
+    public final long requestAdvancedData(Player player) {
+        BankAccount account = this.get();
+        if(account != null)
+            return account.requestAdvancedData(this,player);
+        else
+            LightmansCurrency.LogWarning("Failed to request advanced bank data tracking for " + player.getName().getString());
+        return -1;
+    }
+    public final void endAdvancedDataRequest(long key) {
+        BankAccount account = this.get();
+        if(account != null)
+            account.endAdvancedDataRequest(key);
+    }
 
     @Nullable
     public abstract IconData getIcon();

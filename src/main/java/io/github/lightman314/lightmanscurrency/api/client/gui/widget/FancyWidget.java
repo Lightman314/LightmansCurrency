@@ -5,6 +5,7 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.IRenderTick;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.IWidgetBuilder;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.TooltipSource;
+import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
 import net.minecraft.client.Minecraft;
@@ -28,7 +29,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
-public abstract class FancyWidget extends AbstractWidget implements FancyRenderable,IRenderTick {
+public abstract class FancyWidget extends AbstractWidget implements FancyRenderable,IRenderTick, ISidedContext {
 
     /**
      * Used to manually trigger child widgets within a specified scroll area<br>
@@ -54,6 +55,11 @@ public abstract class FancyWidget extends AbstractWidget implements FancyRendera
             w.alreadyRendered();
         }
     }
+
+    @Override
+    public final boolean isClient() { return true; }
+    @Override
+    public final boolean isServer() { return false; }
 
     //Position Data
     private ScreenArea area;

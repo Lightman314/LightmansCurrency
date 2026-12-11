@@ -22,8 +22,8 @@ public interface IEasySlot {
 
     static void setActive(AbstractContainerMenu menu,boolean active) { setActive(menu,Predicates.alwaysTrue(),active); }
     static void setActive(AbstractContainerMenu menu, Predicate<IEasySlot> filter,boolean active) { setActive(menu.slots,filter,active); }
-    static void setActive(List<Slot> slots,boolean active) { setActive(slots,Predicates.alwaysTrue(),active); }
-    static void setActive(List<Slot> slots,Predicate<IEasySlot> filter,boolean active) {
+    static void setActive(List<? extends Slot> slots,boolean active) { setActive(slots,Predicates.alwaysTrue(),active); }
+    static void setActive(List<? extends Slot> slots,Predicate<IEasySlot> filter,boolean active) {
         for(Slot s : new ArrayList<>(slots))
         {
             if(s instanceof IEasySlot easySlot && filter.test(easySlot))
@@ -33,8 +33,8 @@ public interface IEasySlot {
 
     static void setLocked(AbstractContainerMenu menu,boolean locked) { setLocked(menu,Predicates.alwaysTrue(),locked); }
     static void setLocked(AbstractContainerMenu menu, Predicate<IEasySlot> filter,boolean locked) { setLocked(menu.slots,filter,locked); }
-    static void setLocked(List<Slot> slots,boolean locked) { setLocked(slots,Predicates.alwaysTrue(),locked); }
-    static void setLocked(List<Slot> slots,Predicate<IEasySlot> filter,boolean locked) {
+    static void setLocked(List<? extends Slot> slots,boolean locked) { setLocked(slots,Predicates.alwaysTrue(),locked); }
+    static void setLocked(List<? extends Slot> slots,Predicate<IEasySlot> filter,boolean locked) {
         for(Slot s : new ArrayList<>(slots))
         {
             if(s instanceof IEasySlot easySlot && filter.test(easySlot))

@@ -19,10 +19,10 @@ import java.util.function.Consumer;
 
 public class TradeRulesClientTab extends TraderStorageClientTabWithSubTabs<AbstractTradeRuleTab,TradeRuleClientSubTab> {
 
-    public static final TabBuilder<TraderStorageMenu,AbstractTradeRuleTab, TraderStorageTab,TraderStorageScreen> BUILDER = TradeRulesClientTab::new;
+    public static final TabBuilder<TraderStorageMenu,AbstractTradeRuleTab,TraderStorageTab,TraderStorageScreen> BUILDER = TradeRulesClientTab::new;
 
-    protected TradeRulesClientTab(TraderStorageMenu menu,AbstractTradeRuleTab commonTab,TraderStorageScreen screen) {
-        super(menu, commonTab, screen);
+    protected TradeRulesClientTab(AbstractTradeRuleTab commonTab,TraderStorageScreen screen) {
+        super( commonTab, screen);
     }
 
     @Override

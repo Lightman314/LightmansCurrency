@@ -151,7 +151,7 @@ public class TicketStationMenu extends MessageMenu.Validated {
 
     public boolean usesCodeInput() { return this.getSelectedRecipe() != null && this.selectedRecipe.value().requiredCodeInput(); }
     public void setCode(String code) {
-        if(!code.isEmpty() && !TicketStationRecipeInput.isValidCode(code))
+        if(!code.isEmpty() && !TicketHelper.isValidCouponCode(code))
             return;
         this.recipeData = this.recipeData.withCode(code);
         this.resultSlot.recalculateResultItem();

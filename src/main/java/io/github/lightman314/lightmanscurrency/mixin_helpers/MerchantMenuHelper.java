@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.Unique;
 public final class MerchantMenuHelper {
     private MerchantMenuHelper() {}
 
-    public static void tryMoveItems(Player player,Container tradeContainer, MerchantOffer offer) {
+    public static void tryMoveItems(Player player,Container tradeContainer,MerchantOffer offer) {
         if(tradeContainer.getItem(0).isEmpty() || tradeContainer.getItem(1).isEmpty()) {
             if(LCApi.getCoinAPI().isCoin(offer.getCostA(),false) || LCApi.getCoinAPI().isCoin(offer.getCostB(),false)) {
                 ItemStack coinA = offer.getCostA().copy();

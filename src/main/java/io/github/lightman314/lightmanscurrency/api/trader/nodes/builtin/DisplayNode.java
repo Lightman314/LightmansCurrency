@@ -10,7 +10,6 @@ import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.ItemToIconCycler;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNodeType;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.*;
@@ -29,7 +28,6 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -130,20 +128,16 @@ public class DisplayNode extends SimpleSyncedNode implements IPersistentNode, IS
     @Nullable
     public IconData getCustomIcon() { return this.customIcon.orElse(null); }
     @CanIgnoreReturnValue
-    public boolean setCustomIcon(@Nullable PlayerReference admin,@Nullable IconData newIcon)
+    public boolean setCustomIcon(@Nullable PlayerReference admin,IconData newIcon)
     {
-        if(newIcon != null && newIcon.isEmpty())
-            newIcon = null;
-        Optional<IconData> newOptional = Optional.ofNullable(newIcon);
+        Optional<IconData> newOptional = IconData.asOptional(newIcon);
         if(newOptional.equals(this.customIcon))
             return false;
-        this.customIcon = Optional.ofNullable(newIcon);
+        this.customIcon = newOptional;
         if(admin != null)
             this.postInternalNotification(ChangeSettingNotification.dumb(admin,VALUE_CUSTOM_ICON.get()));
-        this.setChanged(builder -> {
-            builder.setBoolean("customIcon",this.customIcon.isPresent());
-            this.customIcon.ifPresentOrElse(icon -> builder.set("icon",LCFancyPacketTypes.ICON,icon),() -> builder.remove("icon"));
-        });
+        this.setChanged(builder ->
+            builder.set("icon",LCFancyPacketTypes.ICON,this.customIcon.orElse(IconData.empty())));
         return true;
     }
 
@@ -181,8 +175,7 @@ public class DisplayNode extends SimpleSyncedNode implements IPersistentNode, IS
             builder.setText("customNameText",this.customNameText);
         else
             builder.setString("customName",this.customName);
-        builder.setBoolean("customIcon",this.customIcon.isPresent());
-        this.customIcon.ifPresent(icon -> builder.set("icon",LCFancyPacketTypes.ICON,icon));
+        builder.set("icon",LCFancyPacketTypes.ICON,this.customIcon.orElse(IconData.empty()));
         builder.setBoolean("showSearchBox",this.alwaysShowSearchBox);
     }
 
@@ -198,13 +191,8 @@ public class DisplayNode extends SimpleSyncedNode implements IPersistentNode, IS
             this.customName = "";
             this.customNameText = data.getText("customNameText");
         }
-        if(data.contains("customIcon"))
-        {
-            if(data.getBoolean("customIcon"))
-                this.customIcon = Optional.ofNullable(data.get("icon",LCFancyPacketTypes.ICON));
-            else
-                this.customIcon = Optional.empty();
-        }
+        if(data.contains("icon"))
+            this.customIcon = data.get("icon",LCFancyPacketTypes.ICON,IconData.empty()).asOptional();
         if(data.contains("showSearchBox"))
             this.alwaysShowSearchBox = data.getBoolean("showSearchBox");
     }
@@ -218,10 +206,10 @@ public class DisplayNode extends SimpleSyncedNode implements IPersistentNode, IS
                 newName = newName.substring(0,MAX_NAME_LENGTH);
             this.setCustomName(PlayerReference.of(player),newName);
         }
-        if(message.contains("cycleIcon") && this.getPermission(player,LCPermissions.EDIT_DISPLAY))
+        if(message.contains("changeIcon") && this.getPermission(player,LCPermissions.EDIT_DISPLAY))
         {
-            ItemStack iconCycler = message.getItem("cycleIcon",true);
-            this.setCustomIcon(PlayerReference.of(player),ItemToIconCycler.getNextIconInCycle(iconCycler,this.customIcon));
+            IconData newIcon = message.get("changeIcon",LCFancyPacketTypes.ICON,IconData.empty());
+            this.setCustomIcon(PlayerReference.of(player),newIcon);
         }
         if(message.contains("alwaysShowSearch") && this.getPermission(player,LCPermissions.EDIT_DISPLAY))
             this.setAlwaysShowSearchBox(PlayerReference.of(player),message.getBoolean("alwaysShowSearch"));

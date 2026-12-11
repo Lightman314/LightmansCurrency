@@ -3,8 +3,10 @@ package io.github.lightman314.lightmanscurrency.api.helpers.network;
 import com.google.common.collect.ImmutableMap;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
 import io.github.lightman314.lightmanscurrency.api.helpers.EnumHelper;
+import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.debug.IIndentStringable;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
+import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValue;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCFancyPacketTypes;
 import io.github.lightman314.lightmanscurrency.mixin.ItemStackAccessor;
 import net.minecraft.core.BlockPos;
@@ -142,6 +144,15 @@ public sealed class FancyPacketMap implements IIndentStringable permits FancyPac
         return defaultValue;
     }
 
+    public MoneyValue getMoney(String key) { return this.getMoney(key,MoneyValue.empty()); }
+    @Nullable
+    public MoneyValue getMoney(String key,@Nullable MoneyValue defaultValue) { return this.get(key,LCFancyPacketTypes.MONEY,defaultValue); }
+
+    @Nullable
+    public PlayerReference getPlayer(String key) { return this.getPlayer(key,null); }
+    @Nullable
+    public PlayerReference getPlayer(String key, @Nullable PlayerReference defaultValue) { return this.get(key,LCFancyPacketTypes.PLAYER_REFERENCE,defaultValue); }
+
     @Nullable
     public <T> T getRegistryEntry(String key,Registry<T> registry) { return registry.byId(this.getInt(key)); }
     @Nullable
@@ -209,6 +220,7 @@ public sealed class FancyPacketMap implements IIndentStringable permits FancyPac
         public <T> Mutable set(String key, Supplier<FancyPacketType<T>> type, T value) { return this.set(key,type.get(),value); }
         public <T> Mutable set(String key,FancyPacketType<T> type,T value) { this.dataMap.put(key,new Entry<>(type,Objects.requireNonNull(value))); return this; }
         public Mutable setFlag(String key) { this.dataMap.put(key,Entry.NULL); return this; }
+        public Mutable setOptionalFlag(String key,boolean value) { if(value) this.setFlag(key); return this; }
         public Mutable setBoolean(String key,boolean value) { return this.set(key, LCFancyPacketTypes.BOOLEAN,value); }
         public Mutable setInt(String key,int value) { return this.set(key, LCFancyPacketTypes.INT,value); }
         public Mutable setLong(String key,long value) { return this.set(key, LCFancyPacketTypes.LONG,value); }
@@ -225,6 +237,8 @@ public sealed class FancyPacketMap implements IIndentStringable permits FancyPac
         public Mutable setBlockPos(String key,BlockPos value) { return this.set(key, LCFancyPacketTypes.BLOCK_POS,value); }
         public Mutable setItem(String key,ItemStack value) { return this.set(key, LCFancyPacketTypes.ITEM_STACK,value.copy()); }
 
+        public Mutable setMoney(String key,MoneyValue value) { return this.set(key,LCFancyPacketTypes.MONEY,value); }
+        public Mutable setPlayer(String key, PlayerReference player) { return this.set(key,LCFancyPacketTypes.PLAYER_REFERENCE,player); }
         public Mutable setScreenPos(String key,ScreenPosition value) { return this.setInt(key + "X",value.x) .setInt(key + "Y",value.y); }
 
         public <T> Mutable setRegistryEntry(String key, Registry<T> registry, T value) { return this.setInt(key,registry.getId(value)); }

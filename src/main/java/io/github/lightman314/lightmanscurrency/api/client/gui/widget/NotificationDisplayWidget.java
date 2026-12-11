@@ -11,7 +11,7 @@ import io.github.lightman314.lightmanscurrency.api.helpers.NumberHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.TooltipHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.notifications.Notification;
 import io.github.lightman314.lightmanscurrency.api.notifications.NotificationStack;
 import it.unimi.dsi.fastutil.Pair;
@@ -68,7 +68,7 @@ public class NotificationDisplayWidget extends AbstractMultiWidget.LateChildren 
             this.addChild(IconButton.builder()
                     .atPos(area.pos.offset(this.width - 21,1 + (i * HEIGHT_PER_ROW)))
                     .onPress(() -> this.deleteNotification(row))
-                    .withIcon(SpriteIcon.of(LCApi.id("icon/sign_x")))
+                    .withIcon(CommonIcons.X)
                     .visible(this.deleteButtonVisible(row))
                     .tooltip(TooltipSource.simple(Notification.TOOLTIP_DELETE))
                     .build());

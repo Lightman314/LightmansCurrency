@@ -1,5 +1,8 @@
 {
   "values": [
-    "minecraft:gold_ingot"
+    "#c:nuggets/gold",
+    "lightmanscurrency:golden_master_ticket",
+    "lightmanscurrency:golden_ticket",
+    "lightmanscurrency:golden_ticket_stub"
   ]
 }

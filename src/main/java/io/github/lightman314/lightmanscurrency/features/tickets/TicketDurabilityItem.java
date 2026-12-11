@@ -13,9 +13,11 @@ public class TicketDurabilityItem extends Item {
         super(properties.component(LCDataComponents.TICKET_USES,TicketUses.DEFAULT));
     }
 
-    public boolean isBarVisible(ItemStack stack) {
-        return TicketUses.get(stack).isFinite();
-    }
+    //Only stack to 1 if the ticket is partially used
+    @Override
+    public int getMaxStackSize(ItemStack item) { return TicketUses.get(item).isDamaged() ? 1 : super.getMaxStackSize(item); }
+
+    public boolean isBarVisible(ItemStack stack) { return TicketUses.get(stack).isDamaged(); }
 
     public int getBarWidth(ItemStack stack) {
         TicketUses uses = TicketUses.get(stack);

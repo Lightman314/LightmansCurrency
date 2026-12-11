@@ -1,4 +1,4 @@
-// 26.1.2	2026-10-31T23:28:29.8396791	Tags for minecraft:item mod id lightmanscurrency
+// 26.1.2	2026-11-16T16:59:06.780177	Tags for minecraft:item mod id lightmanscurrency
 1d6ab3074694ff74b60dd2d6ca355d16411df5fb data/curios/tags/item/charm.json
 f50311c506e1b643b28dec06d9307e3436c63df2 data/curios/tags/item/wallet.json
 4d1e3aa203ff9f068defdd95ee8d0fcbb9a2f65e data/c/tags/item/dyed/black.json
@@ -35,11 +35,11 @@ c64e59ade97ecccccb7b769c8e3856338623649e data/lightmanscurrency/tags/item/money/
 7811ee39c9efaa553ecc6c51f8265a950ae09c45 data/lightmanscurrency/tags/item/settings/readable.json
 970054623330ea0a4b0ad6f39454a7e87615fe56 data/lightmanscurrency/tags/item/settings/writable.json
 5b6f62ec1e93549a096aea277a15f2f72c5d3d6c data/lightmanscurrency/tags/item/tickets.json
-cedfdc1dc0e497d1bf28ac6d6efa2f5bd92b8de7 data/lightmanscurrency/tags/item/tickets/consumable.json
-ed1f96a23c6839004598abacb77d3a22a8ccc248 data/lightmanscurrency/tags/item/tickets/master.json
-3a44420bfbdff92ad961ec488bd4a960baf2485b data/lightmanscurrency/tags/item/tickets/stubs.json
+169276cd02218f3fcfc2e077d50d26652d0ba5f3 data/lightmanscurrency/tags/item/tickets/consumable.json
+5f0fd8f8556375700f324691ffc6cd4c669617d3 data/lightmanscurrency/tags/item/tickets/master.json
+e4d8eb12d976147690ce593a198038c0bfb81d84 data/lightmanscurrency/tags/item/tickets/stubs.json
 09343734f0060b5eceba364a8ec2ffe786284e3b data/lightmanscurrency/tags/item/ticket_material.json
-f2aa87f54e7951ea0cf81ac252c2abe279b0c936 data/lightmanscurrency/tags/item/ticket_material/gold.json
+29e896c5a588afa4c7788eac4f6ca0bc3a7fa2fe data/lightmanscurrency/tags/item/ticket_material/gold.json
 a499413342989d684be9cb8ee7c6f18b10a2389e data/lightmanscurrency/tags/item/ticket_material/paper.json
 b9e069a31e2e6b01aad20fccb81ee431fd0ab64b data/lightmanscurrency/tags/item/traders.json
 f79be6fce699a9e679084c52dfcb4bed8d0f8494 data/lightmanscurrency/tags/item/traders/item.json

@@ -2,7 +2,7 @@ package io.github.lightman314.lightmanscurrency.api.trader.client.nodes;
 
 import com.mojang.datafixers.util.Pair;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.client.ClientPairedRegistry;
+import io.github.lightman314.lightmanscurrency.api.client.PairedRegistry;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderSource;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.INodeAccess;
@@ -17,7 +17,7 @@ import java.util.Set;
 
 public class ClientTraderNode {
 
-    public static final ClientPairedRegistry<TraderNodeType<?>,ClientTraderNode> REGISTRY = ClientPairedRegistry.builder(LCRegistries.Trader.TRADER_NODE_TYPE,ClientTraderNode.class).build();
+    public static final PairedRegistry<TraderNodeType<?>,ClientTraderNode> REGISTRY = PairedRegistry.builder(LCRegistries.Trader.TRADER_NODE_TYPE,ClientTraderNode.class).build();
 
     protected ClientTraderNode() {}
 

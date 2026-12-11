@@ -18,7 +18,7 @@ public class SimpleTrackingSet {
     public Set<UUID> getTrackingPlayers() { return Set.copyOf(this.data.keySet()); }
 
     public boolean changedSinceLastTracking(UUID playerID) { return this.data.getOrDefault(playerID,new Entry()).changed; }
-    public boolean isTracking(UUID playerID) { return this.data.getOrDefault(playerID,new Entry()).trackingKeys.isEmpty(); }
+    public boolean isTracking(UUID playerID) { return !this.data.getOrDefault(playerID,new Entry()).trackingKeys.isEmpty(); }
 
     public long requestTracking(UUID playerID) {
         Entry entry = this.data.computeIfAbsent(playerID,p -> new Entry());

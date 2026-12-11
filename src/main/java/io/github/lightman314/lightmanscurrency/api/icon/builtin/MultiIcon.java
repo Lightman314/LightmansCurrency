@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.icon.builtin;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.MapCodec;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.IconType;
@@ -22,9 +21,9 @@ public class MultiIcon extends IconData {
 
     public static final IconType<MultiIcon> TYPE = new IconType<>(MAP_CODEC,STREAM_CODEC);
 
-    public final ImmutableList<IconData> icons;
+    public final List<IconData> icons;
     private MultiIcon(List<IconData> icons) {
-        this.icons = ImmutableList.copyOf(icons);
+        this.icons = List.copyOf(icons);
         assertValidList(this.icons);
     }
 
@@ -35,7 +34,7 @@ public class MultiIcon extends IconData {
     @Override
     protected int hash() { return this.icons.hashCode(); }
 
-    private static void assertValidList(List<IconData> icons) {
+    private static void assertValidList(List<IconData> icons) throws IllegalArgumentException {
         if(icons.size() > LIMIT)
             throw new IllegalArgumentException("Cannot make a MultiIcon with more than " + LIMIT + " children!");
         for(IconData icon : icons)
@@ -45,7 +44,7 @@ public class MultiIcon extends IconData {
         }
     }
 
-    public static MultiIcon of(IconData... icons) { return of(ImmutableList.copyOf(icons)); }
+    public static MultiIcon of(IconData... icons) { return of(List.of(icons)); }
     public static MultiIcon of(List<IconData> icons) {
         //Unpack any child multi-icons
         List<IconData> result = new ArrayList<>();
@@ -53,21 +52,28 @@ public class MultiIcon extends IconData {
         {
             if(result.size() >= LIMIT)
                 break;
-            if(icon instanceof MultiIcon mi)
-            {
-                for(IconData i : mi.icons)
-                    safeAdd(result,i);
-            }
-            else
-                safeAdd(result,icon);
+            safeAdd(result,icon);
         }
         return new MultiIcon(result);
+    }
+
+    public MultiIcon withAdditional(IconData newIcon) {
+        List<IconData> newList = new ArrayList<>(this.icons);
+        safeAdd(newList,newIcon);
+        if(newList.size() == this.icons.size())
+            return this;
+        return of(newList);
     }
 
     private static void safeAdd(List<IconData> list,IconData icon) {
         if(list.size() >= LIMIT)
             return;
-        list.add(icon);
+        if(icon instanceof MultiIcon multi) {
+            for(IconData child : multi.icons)
+                safeAdd(list,child);
+        }
+        else
+            list.add(icon);
     }
 
 }

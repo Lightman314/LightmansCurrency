@@ -21,8 +21,8 @@ public class CoinExchangeClientTab extends ATMClientTab<CoinExchangeTab> {
 
     private final ExchangePageManager exchangeManager;
 
-    protected CoinExchangeClientTab(ATMMenu menu, CoinExchangeTab commonTab, ATMScreen screen) {
-        super(menu, commonTab, screen);
+    protected CoinExchangeClientTab(CoinExchangeTab commonTab,ATMScreen screen) {
+        super(commonTab,screen);
         this.exchangeManager = new ExchangePageManager(this.getPlayer(),this,this.getCommonTab()::runATMCommand);
     }
 

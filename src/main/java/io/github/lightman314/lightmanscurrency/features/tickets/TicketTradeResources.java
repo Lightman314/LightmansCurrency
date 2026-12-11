@@ -41,25 +41,21 @@ public final class TicketTradeResources {
     }
 
     private static class CouponResourceType extends ResourceType<CouponResourceHandler,CouponResourceHandler> {
-
         @Override
         public Identifier getType() { return LCApi.id("coupon_resource"); }
         @Override
         public CouponResourceHandler empty() { return EmptyTicketlikeResourceHandler.INSTANCE; }
         @Override
         public CouponResourceHandler combine(List<CouponResourceHandler> resources) { return MultiCouponResourceHandler.combine(resources); }
-
     }
 
     private static class TicketStubResourceType extends ResourceType<TicketStubCollector,TicketStubCollector> {
-
         @Override
         public Identifier getType() { return LCApi.id("ticket"); }
         @Override
         public TicketStubCollector empty() { return EmptyTicketlikeResourceHandler.INSTANCE; }
         @Override
         public TicketStubCollector combine(List<TicketStubCollector> resources) { return MultiTicketStubCollector.combine(resources); }
-
     }
 
     private static class TicketResourceWrapper extends ResourceWrapper<ResourceHandler<ItemResource>,TicketResourceHandler> {
@@ -75,7 +71,7 @@ public final class TicketTradeResources {
         @Override
         public ResourceType<?, ResourceHandler<ItemResource>> getWrappedResource() { return BuiltInResourceTypes.ITEM; }
         @Override
-        public ResourceType<CouponResourceHandler, CouponResourceHandler> getResultingResource() { return COUPON_HANDLER; }
+        public ResourceType<CouponResourceHandler,CouponResourceHandler> getResultingResource() { return COUPON_HANDLER; }
         @Override
         public CouponResourceHandler wrapResource(TradeContext context,ResourceHandler<ItemResource> result) { return new CouponItemHandlerWrapper(result,TicketHelper.getCodeKey(context)); }
     }

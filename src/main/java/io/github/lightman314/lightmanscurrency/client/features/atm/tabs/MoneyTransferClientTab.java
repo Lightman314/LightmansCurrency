@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.client.features.atm.tabs;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.bank_account.BankAccount;
 import io.github.lightman314.lightmanscurrency.api.bank_account.reference.BankReference;
 import io.github.lightman314.lightmanscurrency.api.bank_account.reference.builtin.PlayerBankReference;
@@ -12,13 +11,12 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.Icon
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.TooltipSource;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.money.MoneyValueWidget;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.text.TextBoxWrapper;
-import io.github.lightman314.lightmanscurrency.api.helpers.ItemHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ITickerClient;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValue;
 import io.github.lightman314.lightmanscurrency.client.features.atm.ATMClientTab;
 import io.github.lightman314.lightmanscurrency.client.features.atm.ATMScreen;
@@ -39,7 +37,7 @@ public class MoneyTransferClientTab extends ATMClientTab<MoneyTransferTab> imple
 
     public static final int RESPONSE_DURATION = 100;
 
-    protected MoneyTransferClientTab(ATMMenu menu, MoneyTransferTab commonTab, ATMScreen screen) { super(menu, commonTab, screen); }
+    protected MoneyTransferClientTab(MoneyTransferTab commonTab, ATMScreen screen) { super(commonTab,screen); }
 
     private boolean playerMode = false;
     private boolean isPlayerMode() { return this.playerMode; }
@@ -56,7 +54,7 @@ public class MoneyTransferClientTab extends ATMClientTab<MoneyTransferTab> imple
     private TextBoxWrapper<String> playerInput;
 
     @Override
-    public IconData getIcon() { return SpriteIcon.of(LCApi.id("icon/store_coins")); }
+    public IconData getIcon() { return CommonIcons.STORE_MONEY; }
     @Override
     public Component getName() { return MoneyTransferTab.TOOLTIP.get(); }
 
@@ -99,7 +97,7 @@ public class MoneyTransferClientTab extends ATMClientTab<MoneyTransferTab> imple
         this.addChild(IconButton.builder()
                 .atPos(area.pos.offset(area.width,84))
                 .onPress(() -> this.playerMode = !this.playerMode)
-                .withIcon(() -> this.playerMode ? ItemIcon.of(Items.PLAYER_HEAD) : ItemIcon.of(ItemHelper.ALEX_HEAD))
+                .withIcon(() -> this.playerMode ? ItemIcon.of(Items.PLAYER_HEAD) : CommonIcons.ALEX_HEAD)
                 .tooltip(TooltipSource.deferredSingle(() -> this.playerMode ? MoneyTransferTab.TOOLTIP_TRANSFER_MODE_LIST.get() : MoneyTransferTab.TOOLTIP_TRANSFER_MODE_PLAYER.get()))
                 .build());
 
@@ -107,7 +105,7 @@ public class MoneyTransferClientTab extends ATMClientTab<MoneyTransferTab> imple
         this.addChild(IconButton.builder()
                 .atPos(area.pos.offset(area.width,124))
                 .onPress(this::attemptTransfer)
-                .withIcon(SpriteIcon.of(LCApi.id("icon/store_coins")))
+                .withIcon(CommonIcons.STORE_MONEY)
                 .withColor(this::getTransferColor)
                 .active(this::canTriggerTransfer)
                 .tooltip(TooltipSource.deferredSingle(this::getTransferTooltip))

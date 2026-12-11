@@ -17,7 +17,7 @@ public final class LCMenuValidators {
     public static final DeferredRegister<StreamCodec<? super RegistryFriendlyByteBuf,? extends MenuValidator>> REGISTER = DeferredRegister.create(LCRegistries.Misc.MENU_VALIDATOR,LCApi.MODID);
 
     static {
-        register("simple",SimpleValidator.STREAM_CODEC);
+        register("branches",SimpleValidator.STREAM_CODEC);
         register("block",BlockValidator.STREAM_CODEC);
         register("block_entity",BlockEntityValidator.STREAM_CODEC);
         register("item",ItemInInventoryValidator.STREAM_CODEC);

@@ -206,7 +206,7 @@ dependencies {
     //compileOnly(fileTree("libs") { include "*.jar"})
 
     //Jade cause it's kinda nice to have during runtime
-    //implementation "maven.modrinth:jade:15.10.0+neoforge"
+    implementation "maven.modrinth:jade:26.1.12+neoforge"
 
     //Distant Horizons compatibility testing
     //runtimeOnly "maven.modrinth:distanthorizons:2.3.2-b-1.21.1"

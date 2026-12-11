@@ -9,6 +9,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
+import javax.annotation.Nullable;
 import java.util.*;
 
 @EventBusSubscriber
@@ -18,8 +19,8 @@ public final class AdminMode {
 
     private static final Set<UUID> admins = new HashSet<>();
 
-    public static boolean isAdmin(Player player) {
-        if(player.level() == null)
+    public static boolean isAdmin(@Nullable Player player) {
+        if(player == null || player.level() == null)
             return false;
         //Deffer to the client admin data if the player is in a client-side level
         if(player.level().isClientSide())

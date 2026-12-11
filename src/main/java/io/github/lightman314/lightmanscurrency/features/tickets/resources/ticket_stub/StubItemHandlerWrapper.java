@@ -1,6 +1,7 @@
 package io.github.lightman314.lightmanscurrency.features.tickets.resources.ticket_stub;
 
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketHelper;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -14,7 +15,7 @@ public class StubItemHandlerWrapper implements TicketStubCollector {
 
     @Override
     public int collectTicketStub(ItemStack ticket,int count,TransactionContext transaction) {
-        Item stub = TicketHelper.getTicketStub(ticket);
+        Holder<Item> stub = TicketHelper.getTicketStub(ticket);
         if(stub != null)
             return this.storage.insert(ItemResource.of(stub),count,transaction);
         return 0;

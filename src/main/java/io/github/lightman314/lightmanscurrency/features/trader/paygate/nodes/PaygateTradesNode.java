@@ -8,8 +8,6 @@ import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMa
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
-import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
-import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderArguments;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNodeType;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.WorldNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.ISettingsMessageListener;
@@ -42,7 +40,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Optional;
 
 public class PaygateTradesNode extends FlexibleSizedTradingNode<PaygateTradeData> implements ISettingsMessageListener {
 
@@ -60,6 +57,7 @@ public class PaygateTradesNode extends FlexibleSizedTradingNode<PaygateTradeData
     //Trade Tooltips
     public static final TextEntry TOOLTIP_ALREADY_ACTIVE = TextEntry.tooltip(LCApi.MODID,"trader.paygate.already_active");
     public static final TextEntry TOOLTIP_TIME_REMAINING = TextEntry.tooltip(LCApi.MODID,"trader.paygate.time_remaining");
+    public static final TextEntry TOOLTIP_SIDED_TIME_REMAINING = TextEntry.tooltip(LCApi.MODID,"trader.paygate.time_remaining.sided");
 
     //Trade Edit Labels
     public static final TextEntry GUI_DURATION = TextEntry.gui(LCApi.MODID,"trader.paygate.duration");
@@ -81,7 +79,6 @@ public class PaygateTradesNode extends FlexibleSizedTradingNode<PaygateTradeData
     private PaygateTradesNode() { }
     private PaygateTradesNode(List<PaygateTradeData> trades,OutputConflictHandling conflictHandling) {
         super(trades);
-        this.attachTrades();
         this.conflictHandling = conflictHandling;
     }
 
@@ -90,17 +87,7 @@ public class PaygateTradesNode extends FlexibleSizedTradingNode<PaygateTradeData
     public IconData getDefaultIcon() { return ItemIcon.of(Items.REDSTONE_BLOCK); }
 
     @Override
-    public void updateArgument(TraderArguments arguments) {
-        Optional<Number> arg = arguments.tryGet(TYPE,Number.class);
-        if(arg.isPresent())
-            this.forceTradeCount(Math.clamp(arg.get().intValue(),1, TraderData.GLOBAL_TRADE_LIMIT));
-    }
-
-    @Override
     protected PaygateTradeData createNewTrade() { return new PaygateTradeData(); }
-
-    @Override
-    public int getMaxTradeCount() { return 16; }
 
     @Override
     public void createSyncPacket(FancyPacketMap.Mutable builder, ISyncingContext context) {

@@ -1,9 +1,8 @@
 package io.github.lightman314.lightmanscurrency.api.bank_account.notifications.categories;
 
 import com.mojang.serialization.MapCodec;
-import io.github.lightman314.lightmanscurrency.api.LCApi;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.notifications.category.NotificationCategory;
 import io.github.lightman314.lightmanscurrency.api.notifications.category.NotificationCategoryType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -24,7 +23,7 @@ public class BankCategory extends NotificationCategory {
     @Override
     public Component getName() { return this.name; }
     @Override
-    public IconData getIcon() { return SpriteIcon.of(LCApi.id("icon/bank")); }
+    public IconData getIcon() { return CommonIcons.BANK; }
     @Override
     public NotificationCategoryType<?> getType() { return TYPE; }
     @Override

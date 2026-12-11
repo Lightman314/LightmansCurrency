@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
 import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValue;
 import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValueType;
@@ -21,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
 
 public abstract class MoneyValueParser<T extends MoneyValue> {
 
-    public static final TextEntry ARGUMENT_MONEY_VALUE_NO_VALUE = TextEntry.argument("money_value.no_value");
+    public static final TextEntry ARGUMENT_MONEY_VALUE_NO_VALUE = TextEntry.argument(LCApi.MODID,"money_value.no_value");
 
     public static final SimpleCommandExceptionType NO_VALUE_EXCEPTION = new SimpleCommandExceptionType(ARGUMENT_MONEY_VALUE_NO_VALUE.get());
 

@@ -10,11 +10,14 @@ import io.github.lightman314.lightmanscurrency.api.command.arguments.TraderArgum
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
+import io.github.lightman314.lightmanscurrency.api.trader.data.TraderState;
 import io.github.lightman314.lightmanscurrency.api.trader.data_components.StoredTrader;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNodeType;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.WorldNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IAdminInfoProvider;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IDisplayNode;
+import io.github.lightman314.lightmanscurrency.api.trader.world.block.TraderBlock;
+import io.github.lightman314.lightmanscurrency.api.trader.world.block_entity.TraderBlockEntity;
 import io.github.lightman314.lightmanscurrency.core.LCDataComponents;
 import io.github.lightman314.lightmanscurrency.features.admin.AdminMode;
 import net.minecraft.ChatFormatting;
@@ -22,6 +25,8 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -29,6 +34,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.server.command.EnumArgument;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -44,6 +52,12 @@ public final class LCAdminCommand {
     public static final TextEntry TRADER_DELETE_SUCCESS = TextEntry.command(LCApi.MODID,"lcadmin.trader.delete");
     public static final TextEntry TRADER_RECOVER_SUCCESS = TextEntry.command(LCApi.MODID,"lcadmin.trader.recover");
 
+    public static final TextEntry TRADER_FORCE_STATE_SUCCESS = TextEntry.command(LCApi.MODID,"lcadmin.trader.forceState");
+    public static final TextEntry TRADER_FORCE_STATE_ALREADY_THAT_STATE = TextEntry.command(LCApi.MODID,"lcadmin.trader.forceState.already_that_state");
+    public static final TextEntry TRADER_FORCE_STATE_ALREADY_PERSISTENT = TextEntry.command(LCApi.MODID,"lcadmin.trader.forceState.already_persistent");
+    public static final TextEntry TRADER_FORCE_STATE_SET_PERSISTENT = TextEntry.command(LCApi.MODID,"lcadmin.trader.forceState.set_persistent");
+    public static final TextEntry TRADER_FORCE_STATE_NOT_WORLD_BASED = TextEntry.command(LCApi.MODID,"lcadmin.trader.forceState.not_world_based");
+
     public static final TextEntry TRADER_LIST_TITLE = TextEntry.command(LCApi.MODID,"lcadmin.trader.list.title");
     public static final TextEntry TRADER_LIST_NONE = TextEntry.command(LCApi.MODID,"lcadmin.trader.list.none");
     public static final TextEntry TRADER_LIST_NONE_MATCHING = TextEntry.command(LCApi.MODID,"lcadmin.trader.list.none.search");
@@ -57,6 +71,9 @@ public final class LCAdminCommand {
     }
     public static TextEntry traderListText(TraderNodeType<?> type) { return TextEntry.command(LCApi.MODID,() -> traderListKey(type)); }
     public static TextEntry traderListText(TraderNodeType<?> type,String entry) { return TextEntry.command(LCApi.MODID,() -> traderListKey(type) + "." + entry); }
+
+    public static final TextEntry TRADER_PREPARE_FOR_STRUCTURE_SUCCESS = TextEntry.command(LCApi.MODID,"lcadmin.trader.prepareForStructure.success");
+    public static final TextEntry TRADER_PREPARE_FOR_STRUCTURE_ERROR = TextEntry.command(LCApi.MODID,"lcadmin.trader.prepareForStructure.error");
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,CommandBuildContext context) {
         LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal("lcadmin")
@@ -73,11 +90,18 @@ public final class LCAdminCommand {
                                         .then(Commands.argument("player",EntityArgument.player())
                                                 .executes(LCAdminCommand::recoverTrader))
                                         .requires(CommandSourceStack::isPlayer)
-                                        .executes(c -> recoverTraderInternal(c,c.getSource().getPlayerOrException()))))
+                                        .executes(LCAdminCommand::recoverTraderSelf)))
+                        .then(Commands.literal("forceState")
+                                .then(Commands.argument("trader",TraderArgument.trader())
+                                        .then(Commands.argument("state",EnumArgument.enumArgument(TraderState.class))
+                                                .executes(LCAdminCommand::forceTraderState))))
                         .then(Commands.literal("list")
                                 .executes(c -> listTraderData(c,""))
                                 .then(Commands.argument("searchText",StringArgumentType.greedyString())
                                         .executes(c -> listTraderData(c,StringArgumentType.getString(c,"searchText")))))
+                        .then(Commands.literal("prepareForStructure")
+                                .then(Commands.argument("traderPos",BlockPosArgument.blockPos())
+                                        .executes(LCAdminCommand::prepareForStructure)))
                 );
 
         dispatcher.register(command);
@@ -101,6 +125,9 @@ public final class LCAdminCommand {
     private static int recoverTrader(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         return recoverTraderInternal(context,EntityArgument.getPlayer(context,"player"));
     }
+    private static int recoverTraderSelf(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        return recoverTraderInternal(context,context.getSource().getPlayerOrException());
+    }
     private static int recoverTraderInternal(CommandContext<CommandSourceStack> context,ServerPlayer target) throws CommandSyntaxException {
         TraderData trader = TraderArgument.getTrader(context,"trader");
         WorldNode node = trader.getNode(WorldNode.TYPE);
@@ -110,6 +137,34 @@ public final class LCAdminCommand {
             target.getInventory().placeItemBackInInventory(item);
             context.getSource().sendSuccess(() -> TRADER_RECOVER_SUCCESS.get(target.getName(),IDisplayNode.getTraderName(trader)),true);
         }
+        return 0;
+    }
+
+    private static int forceTraderState(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        TraderData trader = TraderArgument.getTrader(context,"trader");
+        TraderState newState = context.getArgument("state",TraderState.class);
+        WorldNode node = trader.getNode(WorldNode.TYPE);
+        CommandSourceStack stack = context.getSource();
+        if(node != null) {
+            TraderState state = node.getState();
+            if(state != newState) {
+                if(state == TraderState.PERSISTENT) {
+                    stack.sendFailure(TRADER_FORCE_STATE_ALREADY_PERSISTENT);
+                    return 0;
+                }
+                if(newState == TraderState.PERSISTENT) {
+                    stack.sendFailure(TRADER_FORCE_STATE_SET_PERSISTENT);
+                    return 0;
+                }
+                node.setState(newState);
+                stack.sendSuccess(() -> TRADER_FORCE_STATE_SUCCESS.get(IDisplayNode.getTraderName(trader),trader.getID(),newState),true);
+                return 1;
+            }
+            else
+                stack.sendFailure(TRADER_FORCE_STATE_ALREADY_THAT_STATE.get(IDisplayNode.getTraderName(trader),trader.getID(),newState));
+        }
+        else
+            stack.sendFailure(TRADER_FORCE_STATE_NOT_WORLD_BASED.get(IDisplayNode.getTraderName(trader),trader.getID()));
         return 0;
     }
 
@@ -156,5 +211,21 @@ public final class LCAdminCommand {
     }
 
     private record SortableLine(int priority,Component line) {}
+
+    private static int prepareForStructure(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(context,"traderPos");
+        CommandSourceStack source = context.getSource();
+        Level level = source.getLevel();
+        BlockState state = level.getBlockState(pos);
+        if(state.getBlock() instanceof TraderBlock tb) {
+            TraderBlockEntity be = tb.getBlockEntity(level,state,pos);
+            if(be != null && be.recordCurrentTraderState()) {
+                source.sendSuccess(() -> TRADER_PREPARE_FOR_STRUCTURE_SUCCESS,true);
+                return 1;
+            }
+        }
+        source.sendFailure(TRADER_PREPARE_FOR_STRUCTURE_ERROR);
+        return 0;
+    }
 
 }

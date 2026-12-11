@@ -34,7 +34,7 @@ public class AllyPermissionsTab extends SettingsSubTab.ForNode<AlliesNode> {
     public Component getName() { return AlliesNode.VALUE_ALLY_PERMS.get(); }
 
     @Override
-    protected void initialize(ScreenArea area, FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
         int width = area.width - 40;
         this.holder = this.addChild(WidgetScrollingArea.builder()
                 .atPos(area.pos.offset(20,18))

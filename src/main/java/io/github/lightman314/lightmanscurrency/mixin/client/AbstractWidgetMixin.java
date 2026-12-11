@@ -16,7 +16,7 @@ public abstract class AbstractWidgetMixin {
     @Inject(at = @At("HEAD"),method = "isMouseOver",cancellable = true)
     private void ignoreIfOutsideScissor(double mouseX,double mouseY,CallbackInfoReturnable<Boolean> cir) {
         if(this instanceof EditBoxAccessor a) {
-            Optional<ScreenArea> area = a.lightmanscurrencyGetScissorArea();
+            Optional<ScreenArea> area = a.lightmanscurrency$getScissorArea();
             if(area.isPresent() && !area.get().isInArea(mouseX,mouseY))
                 cir.setReturnValue(false);
         }

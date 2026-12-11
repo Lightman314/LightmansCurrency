@@ -21,7 +21,7 @@ public interface ISidedContext {
     default boolean isServer() { return !this.isClient(); }
 
     static ISidedContext known(boolean isClient) { return isClient ? LOGICAL_CLIENT : LOGICAL_SERVER; }
-    static ISidedContext wrap(Entity entity) { return () -> entity.level().isClientSide(); }
+    static ISidedContext wrap(Entity entity) { return () -> entity == null || entity.level().isClientSide(); }
     static ISidedContext wrap(Item.TooltipContext context) {
         if(context.level() != null)
             return context.level()::isClientSide;

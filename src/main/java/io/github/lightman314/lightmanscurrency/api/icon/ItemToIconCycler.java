@@ -13,11 +13,10 @@ public final class ItemToIconCycler {
 
     private ItemToIconCycler() {}
 
-    @Nullable
     public static IconData getNextIconInCycle(ItemStack stack,Optional<IconData> oldIcon) {
         List<IconData> icons = getIconCycle(stack);
         if(icons.isEmpty())
-            return null;
+            return IconData.empty();
         if(icons.size() == 1 || oldIcon.isEmpty())
             return icons.getFirst();
         IconData oi = oldIcon.get();

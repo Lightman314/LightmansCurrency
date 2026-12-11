@@ -1,12 +1,13 @@
 package io.github.lightman314.lightmanscurrency.network;
 
+import io.github.lightman314.lightmanscurrency.network.message.bank.SPacketSyncAdvancedBankData;
 import io.github.lightman314.lightmanscurrency.network.message.block_entity.CPacketRequestBlockEntityPacket;
 import io.github.lightman314.lightmanscurrency.network.message.block_entity.SPacketSyncBlockEntity;
 import io.github.lightman314.lightmanscurrency.network.message.config.*;
 import io.github.lightman314.lightmanscurrency.network.message.curios.*;
 import io.github.lightman314.lightmanscurrency.network.message.data.*;
 import io.github.lightman314.lightmanscurrency.network.message.debug.*;
-import io.github.lightman314.lightmanscurrency.network.message.menus.CPacketViewPlayerData;
+import io.github.lightman314.lightmanscurrency.network.message.menus.*;
 import io.github.lightman314.lightmanscurrency.network.message.notifications.SPacketChatNotification;
 import io.github.lightman314.lightmanscurrency.network.message.player.*;
 import io.github.lightman314.lightmanscurrency.network.message.system.*;
@@ -73,11 +74,15 @@ public class LCPacketHandler {
         registerC2S(CPacketRequestBlockEntityPacket.TYPE,CPacketRequestBlockEntityPacket.STREAM_CODEC);
         registerS2C(SPacketSyncBlockEntity.TYPE,SPacketSyncBlockEntity.STREAM_CODEC);
 
+        //Bank Account Packets
+        registerS2C(SPacketSyncAdvancedBankData.TYPE,SPacketSyncAdvancedBankData.STREAM_CODEC);
+
         //Notification Packets
         registerS2C(SPacketChatNotification.TYPE,SPacketChatNotification.STREAM_CODEC);
 
         //Player Menu Buttons
         registerC2S(CPacketViewPlayerData.TYPE,CPacketViewPlayerData.STREAM_CODEC);
+        registerC2S(CPacketOpenTeamManagement.TYPE,CPacketOpenTeamManagement.STREAM_CODEC);
 
         //Trader Packets
         registerC2S(CPacketCollectTicketStubs.TYPE,CPacketCollectTicketStubs.STREAM_CODEC);
@@ -89,6 +94,7 @@ public class LCPacketHandler {
         //Debug Packets
         registerS2C(SPacketDebugTraderData.TYPE,SPacketDebugTraderData.STREAM_CODEC);
         registerS2C(SPacketDebugBankAccount.TYPE,SPacketDebugBankAccount.STREAM_CODEC);
+        registerS2C(SPacketDebugTeam.TYPE,SPacketDebugTeam.STREAM_CODEC);
 
     }
 

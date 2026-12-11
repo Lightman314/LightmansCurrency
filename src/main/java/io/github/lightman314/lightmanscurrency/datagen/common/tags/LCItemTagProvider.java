@@ -111,12 +111,15 @@ public class LCItemTagProvider extends ItemTagsProvider {
                 .addTag(LCTags.Items.TICKETS_STUBS);
 
         this.ezTag(LCTags.Items.TICKETS_MASTER)
-                .add(LCItems.MASTER_TICKET);
+                .add(LCItems.MASTER_TICKET)
+                .add(LCItems.GOLDEN_MASTER_TICKET);
 
         this.ezTag(LCTags.Items.TICKETS_CONSUMABLE)
-                .add(LCItems.TICKET);
+                .add(LCItems.TICKET)
+                .add(LCItems.GOLDEN_TICKET);
         this.ezTag(LCTags.Items.TICKETS_STUBS)
-                .add(LCItems.TICKET_STUB);
+                .add(LCItems.TICKET_STUB)
+                .add(LCItems.GOLDEN_TICKET_STUB);
 
         this.tag(LCTags.Items.TICKET_MATERIAL)
                 .addTag(LCTags.Items.TICKET_MATERIAL_PAPER)
@@ -133,7 +136,10 @@ public class LCItemTagProvider extends ItemTagsProvider {
                 .add(LCItems.COUPON);
 
         this.ezTag(LCTags.Items.TICKET_MATERIAL_GOLD)
-                .add(Items.GOLD_INGOT);
+                .addTag(Tags.Items.NUGGETS_GOLD)
+                .add(LCItems.GOLDEN_MASTER_TICKET)
+                .add(LCItems.GOLDEN_TICKET)
+                .add(LCItems.GOLDEN_TICKET_STUB);
 
         this.ezTag(LCTags.Items.TRADERS)
                 .addTag(LCTags.Items.TRADERS_ITEM)

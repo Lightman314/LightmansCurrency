@@ -4,6 +4,13 @@ import io.github.lightman314.lightmanscurrency.api.stats.StatKey;
 
 public interface StatListener {
 
-    <V,T> void addToStat(StatKey<V,T> key, T addValue);
+    <T> void addToStat(StatKey<?,T> key, T addValue);
+
+    interface Slave extends StatListener {
+        StatListener getStatParent();
+
+        @Override
+        default <T> void addToStat(StatKey<?,T> key,T addValue) { this.getStatParent().addToStat(key,addValue); }
+    }
 
 }

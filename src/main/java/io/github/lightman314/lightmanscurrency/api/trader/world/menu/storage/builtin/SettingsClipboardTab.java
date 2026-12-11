@@ -21,13 +21,13 @@ import io.github.lightman314.lightmanscurrency.api.trader.settings_storage.*;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageMenu;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageTab;
 import io.github.lightman314.lightmanscurrency.api.world.menu.slots.EasyResourceSlot;
+import io.github.lightman314.lightmanscurrency.api.world.menu.slots.ISlotBuilder;
 import io.github.lightman314.lightmanscurrency.core.LCDataComponents;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -38,7 +38,6 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 
 public class SettingsClipboardTab extends TraderStorageTab {
 
@@ -58,8 +57,8 @@ public class SettingsClipboardTab extends TraderStorageTab {
     public Identifier getKey() { return KEY; }
 
     @Override
-    public void addMenuSlots(Consumer<Slot> builder) {
-        builder.accept(this.slot);
+    public void addMenuSlots(ISlotBuilder builder) {
+        builder.addSlot(this.slot);
         this.slot.setActive(false);
     }
 

@@ -46,7 +46,7 @@ import javax.annotation.OverridingMethodsMustInvokeSuper;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class AbstractTabbedCustomerMenu extends TabbedMenu.Validated<AbstractTabbedCustomerMenu, TraderCustomerTab> implements TraderCustomerMenu {
+public abstract class AbstractTabbedCustomerMenu extends TabbedMenu.Validated<AbstractTabbedCustomerMenu,TraderCustomerTab> implements TraderCustomerMenu {
 
     public static final int SLOT_OFFSET = 17;
 

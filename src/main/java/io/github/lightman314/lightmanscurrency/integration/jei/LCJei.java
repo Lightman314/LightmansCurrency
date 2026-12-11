@@ -7,6 +7,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.stor
 import io.github.lightman314.lightmanscurrency.client.LCClientRecipeCache;
 import io.github.lightman314.lightmanscurrency.client.features.atm.ATMScreen;
 import io.github.lightman314.lightmanscurrency.client.features.player_data.PlayerDataScreen;
+import io.github.lightman314.lightmanscurrency.client.features.teams.menu.TeamManagerScreen;
 import io.github.lightman314.lightmanscurrency.core.LCBlocks;
 import io.github.lightman314.lightmanscurrency.core.LCItems;
 import io.github.lightman314.lightmanscurrency.core.LCRecipeTypes;
@@ -31,7 +32,7 @@ public class LCJei implements IModPlugin {
         registration.addRecipes(CoinMintCategory.TYPE,List.copyOf(LCClientRecipeCache.getRecipes(LCRecipeTypes.COIN_MINT.get())));
         registration.addRecipes(TicketStationCategory.TYPE,List.copyOf(LCClientRecipeCache.getRecipes(LCRecipeTypes.TICKET_STATION.get())));
         //Ticket Stub Info
-        registration.addItemStackInfo(List.of(new ItemStack(LCItems.TICKET_STUB.asItem())),LCText.Jei.TICKET_STUB.get());
+        registration.addItemStackInfo(List.of(new ItemStack(LCItems.TICKET_STUB.asItem()),new ItemStack(LCItems.GOLDEN_TICKET_STUB.asItem())),LCText.Jei.TICKET_STUB.get());
     }
 
     @Override
@@ -53,6 +54,7 @@ public class LCJei implements IModPlugin {
         registration.addGenericGuiContainerHandler(ATMScreen.class,FancyGuiHandlerArea.INSTANCE);
         registration.addGenericGuiContainerHandler(PlayerDataScreen.class,FancyGuiHandlerArea.INSTANCE);
         registration.addGhostIngredientHandler(TraderStorageScreen.class,new FancyGhostIngredientHandler<>());
+        registration.addGhostIngredientHandler(TeamManagerScreen.class,new FancyGhostIngredientHandler<>());
     }
 
 }

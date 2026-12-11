@@ -132,7 +132,7 @@ public abstract class TraderEvent extends Event implements ISidedContext {
 
         private final TradeContext.Builder builder;
         @ApiStatus.Internal
-        public TraderResourceWrapperEvent(TraderData trader,TradeContext.Builder builder) {
+        public TraderResourceWrapperEvent(@Nullable TraderData trader,TradeContext.Builder builder) {
             super(trader,builder);
             this.builder = builder;
         }

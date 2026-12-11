@@ -1,0 +1,7 @@
+{
+  "type": "lightmanscurrency:master_ticket",
+  "ingredient": "#lightmanscurrency:ticket_material/gold",
+  "result": {
+    "id": "lightmanscurrency:golden_master_ticket"
+  }
+}

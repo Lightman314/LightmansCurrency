@@ -8,4 +8,5 @@ public record PlayerEntry(PlayerReference player,int color) {
     public PlayerEntry(PlayerReference player) { this(player,-1); }
     public String getName() { return this.player.getName(ISidedContext.LOGICAL_CLIENT); }
     public ItemStack getSkull() { return this.player.getSkull().create(); }
+
 }

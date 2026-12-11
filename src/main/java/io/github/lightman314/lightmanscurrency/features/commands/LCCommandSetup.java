@@ -13,6 +13,7 @@ public final class LCCommandSetup {
         LCAdminCommand.register(event.getDispatcher(),event.getBuildContext());
         LCDebugCommand.register(event.getDispatcher(),event.getBuildContext());
         LCConfigCommand.register(event.getDispatcher(),event.getBuildContext());
+        LCBankCommand.register(event.getDispatcher(),event.getBuildContext());
     }
 
 }

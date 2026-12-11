@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 
 public abstract class ATMClientTab<T extends ATMTab> extends ClientMenuTab<ATMMenu,T,ATMTab,ATMScreen> {
 
-    protected ATMClientTab(ATMMenu menu, T commonTab, ATMScreen screen) { super(menu, commonTab, screen); }
+    protected ATMClientTab(T commonTab,ATMScreen screen) { super(commonTab,screen); }
 
     public BankReference getSelectedAccount() { return this.getMenu().getSelectedAccount(); }
     @Nullable

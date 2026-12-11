@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.config.client.screen.widgets.builtin.list;
 
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.TextDisplayWidget;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.IconButton;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.IPositionalWidgetHolder;
@@ -8,7 +7,7 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.interfaces.
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.scrolling.ScrollingWidgetBuilder;
 import io.github.lightman314.lightmanscurrency.api.config.client.screen.builtin.subscreens.list.ListScreenSettings;
 import io.github.lightman314.lightmanscurrency.api.config.options.ConfigOption;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.text.LCText;
 
 public abstract class AbstractListOption implements ScrollingWidgetBuilder {
@@ -34,7 +33,7 @@ public abstract class AbstractListOption implements ScrollingWidgetBuilder {
                         .tooltip(TooltipSource.deferredList(this.option::getCommentTooltips).withAutoWrap())
                         .build());
         holder.addChild(halfWidth + 130,yPos, IconButton.builder()
-                .withIcon(SpriteIcon.of(LCApi.id("icon/sign_x")))
+                .withIcon(CommonIcons.X)
                 .onPress(this::removeValue)
                 .tooltip(TooltipSource.simple(LCText.Config.CONFIG_OPTION_LIST_REMOVE))
                 .visible(this.settings::canRemoveEntry)

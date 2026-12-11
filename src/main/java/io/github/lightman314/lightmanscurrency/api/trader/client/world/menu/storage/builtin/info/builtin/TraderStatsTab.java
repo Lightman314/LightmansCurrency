@@ -33,7 +33,7 @@ public class TraderStatsTab extends InfoClientSubTab {
     public Component getName() { return TraderStatsNode.TOOLTIP_TRADER_STATS.get(); }
 
     @Override
-    protected void initialize(ScreenArea area,FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
         //Clear Stats Listener
         this.addChild(TextButton.builder()
                 .atPos( area.pos.offset(10,10))

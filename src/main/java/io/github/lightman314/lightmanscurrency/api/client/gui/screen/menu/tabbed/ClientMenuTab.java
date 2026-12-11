@@ -4,7 +4,9 @@ import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.client.events.RegisterClientMenuTabEvent;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.screen.interfaces.IWidgetHolder;
+import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.IRegistryAccess;
+import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
@@ -25,9 +27,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public abstract class ClientMenuTab<X extends TabbedMenu<X,T>,C extends T,T extends MenuTab<X>,S extends TabbedMenuScreen<X,T,?>> implements IWidgetHolder, IRegistryAccess {
+public abstract class ClientMenuTab<X extends TabbedMenu<X,T>,C extends T,T extends MenuTab<X>,S extends TabbedMenuScreen<X,T,?>> implements IWidgetHolder, IRegistryAccess, ISidedContext {
 
     private static final Map<Identifier,Map<Identifier,TabBuilder<?,?,?,?>>> registry = new HashMap<>();
+
+    @Override
+    public final boolean isClient() { return true; }
+    @Override
+    public final boolean isServer() { return false; }
 
     public final ScreenArea getArea() { return this.screen.getArea(); }
     public final ScreenPosition getCorner() { return this.screen.getCorner(); }
@@ -47,6 +54,7 @@ public abstract class ClientMenuTab<X extends TabbedMenu<X,T>,C extends T,T exte
     }
 
     public final Player getPlayer() { return this.getMenu().getPlayer(); }
+    public final PlayerReference getPlayerReference() { return this.getMenu().getPlayerReference(); }
     @Override
     public final HolderLookup.Provider registryAccess() { return this.menu.registryAccess(); }
 
@@ -59,9 +67,9 @@ public abstract class ClientMenuTab<X extends TabbedMenu<X,T>,C extends T,T exte
     private final C commonTab;
     public final C getCommonTab() { return this.commonTab; }
 
-    protected ClientMenuTab(X menu,C commonTab,S screen)
+    protected ClientMenuTab(C commonTab,S screen)
     {
-        this.menu = menu;
+        this.menu = commonTab.getMenu();
         this.commonTab = commonTab;
         this.screen = screen;
     }
@@ -113,14 +121,14 @@ public abstract class ClientMenuTab<X extends TabbedMenu<X,T>,C extends T,T exte
 
     public interface TabBuilder<X extends TabbedMenu<X,T>,C extends T,T extends MenuTab<X>,S extends TabbedMenuScreen<X,T,?>>
     {
-        ClientMenuTab<?,?,?,?> build(X menu,C commonTab,S screen);
+        ClientMenuTab<?,?,?,?> build(C commonTab,S screen);
         @Nullable
         default ClientMenuTab<?,?,?,?> forceBuild(TabbedMenu<?,?> menu, MenuTab<?> commonTab, TabbedMenuScreen<?,?,?> screen)
         {
             try {
-                return this.build((X)menu,(C)commonTab,(S)screen);
+                return this.build((C)commonTab,(S)screen);
             } catch (ClassCastException exception) {
-                LightmansCurrency.LogError("Error buildinc client menu tab:",exception);
+                LightmansCurrency.LogError("Error buildin client menu tab:",exception);
                 return null;
             }
         }

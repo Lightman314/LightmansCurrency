@@ -23,8 +23,8 @@ public class AccountLogsClientTab extends ATMClientTab<AccountLogsTab> {
 
     public static final TabBuilder<ATMMenu,AccountLogsTab,ATMTab,ATMScreen> BUILDER = AccountLogsClientTab::new;
 
-    protected AccountLogsClientTab(ATMMenu menu, AccountLogsTab commonTab, ATMScreen screen) {
-        super(menu, commonTab, screen);
+    protected AccountLogsClientTab(AccountLogsTab commonTab,ATMScreen screen) {
+        super(commonTab, screen);
     }
 
     private NotificationDisplayWidget displayWidget;

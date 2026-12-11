@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public record KeybindTooltipAppender(Predicate<ItemStack> filter, TextEntry text, KeyMapping key) implements TooltipAppender {
+public record KeybindTooltipAppender(Predicate<ItemStack> filter,TextEntry text,KeyMapping key) implements TooltipAppender {
     public KeybindTooltipAppender(Class<? extends Item> item,TextEntry text,KeyMapping key) { this(s -> item.isInstance(s.getItem()),text,key); }
 
     @Override

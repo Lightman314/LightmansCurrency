@@ -32,7 +32,7 @@ public class SettingsClipboardClientTab extends TraderStorageClientTab<SettingsC
 
     public static final TabBuilder<TraderStorageMenu,SettingsClipboardTab,TraderStorageTab,TraderStorageScreen> BUILDER = SettingsClipboardClientTab::new;
 
-    protected SettingsClipboardClientTab(TraderStorageMenu menu,SettingsClipboardTab commonTab,TraderStorageScreen screen) { super(menu, commonTab, screen); }
+    protected SettingsClipboardClientTab(SettingsClipboardTab commonTab,TraderStorageScreen screen) { super(commonTab,screen); }
 
     private SettingsSelection selection = null;
     private WidgetScrollingArea area = null;

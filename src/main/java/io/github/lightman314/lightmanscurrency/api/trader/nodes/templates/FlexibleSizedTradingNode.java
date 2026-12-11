@@ -1,11 +1,14 @@
 package io.github.lightman314.lightmanscurrency.api.trader.nodes.templates;
 
 import io.github.lightman314.lightmanscurrency.api.LCApi;
+import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
+import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderArguments;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IDisplayNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IFlexibleTradingNode;
 import io.github.lightman314.lightmanscurrency.api.trader.settings_storage.SettingsDisplayOutput;
 import io.github.lightman314.lightmanscurrency.api.trader.settings_storage.SettingsLoadContext;
+import io.github.lightman314.lightmanscurrency.api.trader.tracking.ISyncingContext;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeData;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import net.minecraft.network.chat.Component;
@@ -23,11 +26,22 @@ import java.util.function.Consumer;
 public abstract class FlexibleSizedTradingNode<T extends TradeData> extends TradingNode<T> implements IFlexibleTradingNode, IDisplayNode {
 
     private final List<T> trades = new ArrayList<>();
+    private int maxTradeOffers;
 
-    protected FlexibleSizedTradingNode() {}
-    protected FlexibleSizedTradingNode(List<T> trades) {
+    protected FlexibleSizedTradingNode() { this(1); }
+    protected FlexibleSizedTradingNode(int maxTradeOffers) { this.maxTradeOffers = maxTradeOffers; }
+    protected FlexibleSizedTradingNode(List<T> trades) { this(1,trades); }
+    protected FlexibleSizedTradingNode(int maxTradeOffers,List<T> trades) {
+        this(maxTradeOffers);
         this.trades.addAll(trades);
         this.attachTrades();
+    }
+
+    @Override
+    public void updateArgument(TraderArguments arguments) {
+        Optional<Number> arg = arguments.tryGet(this.getType(),Number.class);
+        if(arg.isPresent())
+            this.maxTradeOffers = Math.max(1,arg.get().intValue());
     }
 
     @Override
@@ -81,9 +95,24 @@ public abstract class FlexibleSizedTradingNode<T extends TradeData> extends Trad
     }
 
     @Override
+    @OverridingMethodsMustInvokeSuper
+    public void createSyncPacket(FancyPacketMap.Mutable builder, ISyncingContext context) {
+        super.createSyncPacket(builder, context);
+        builder.setInt("maxTradeOffers",this.maxTradeOffers);
+    }
+
+    @Override
+    @OverridingMethodsMustInvokeSuper
+    public void onDataSync(FancyPacketMap data) {
+        super.onDataSync(data);
+        if(data.contains("maxTradeOffers"))
+            this.maxTradeOffers = data.getInt("maxTradeOffers");
+    }
+
+    @Override
     public Optional<Integer> getNameColor() { return this.getTerminalTradeColor(); }
 
-    public abstract int getMaxTradeCount();
+    public int getMaxTradeCount() { return this.maxTradeOffers; }
 
     @Override
     public void appendTerminalText(@Nullable Player player, Consumer<Component> builder) {

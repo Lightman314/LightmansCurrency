@@ -25,7 +25,7 @@ public class MoneyValueArgument implements ArgumentType<MoneyValue> {
 
     public static MoneyValueArgument argument(CommandBuildContext context) { return new MoneyValueArgument(context.lookupOrThrow(Registries.ITEM)); }
 
-    public static MoneyValue getMoneyValue(CommandContext<CommandSourceStack> commandContext,String name) throws CommandSyntaxException {
+    public static MoneyValue getMoneyValue(CommandContext<CommandSourceStack> commandContext,String name) {
         return commandContext.getArgument(name,MoneyValue.class);
     }
 
@@ -33,7 +33,7 @@ public class MoneyValueArgument implements ArgumentType<MoneyValue> {
     public MoneyValue parse(StringReader reader) throws CommandSyntaxException { return MoneyValueParser.parse(reader,false,false); }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context,SuggestionsBuilder builder) {
         String arg = builder.getRemaining();
         if(arg.contains(";"))
         {

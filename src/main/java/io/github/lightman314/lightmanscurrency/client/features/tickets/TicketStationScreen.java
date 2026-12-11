@@ -12,10 +12,10 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.text.parser
 import io.github.lightman314.lightmanscurrency.api.helpers.ListHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
+import io.github.lightman314.lightmanscurrency.features.tickets.TicketHelper;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketStationMenu;
 import io.github.lightman314.lightmanscurrency.features.tickets.recipe.TicketRecipeData;
 import io.github.lightman314.lightmanscurrency.features.tickets.recipe.TicketStationRecipe;
-import io.github.lightman314.lightmanscurrency.features.tickets.recipe.TicketStationRecipeInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -57,11 +57,11 @@ public class TicketStationScreen extends MessageMenuScreen<TicketStationMenu> im
         this.codeInput = this.addChild(TextBoxWrapper.stringBuilder()
                 .atPos(area.pos.offset(9,60))
                 .ofWidth(82)
-                .withMaxLength(TicketStationRecipeInput.MAX_CODE_LENGTH)
+                .withMaxLength(TicketHelper.MAX_CODE_LENGTH)
                 .withOldWidget(this.codeInput)
                 .withStartingValue(recipeData.code())
                 .visible(this.menu::usesCodeInput)
-                .allowedString(TicketStationRecipeInput::isValidCode)
+                .allowedString(TicketHelper::isValidCouponCode)
                 .withHandler(this.menu::setCode)
                 .noBorder()
                 .build());

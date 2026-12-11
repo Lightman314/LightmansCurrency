@@ -26,10 +26,10 @@ public final class ListHelper {
     /**
      * Obtains a time-based cycling item from the list, moving on to the next entry every 2 seconds
      */
-    public static <T> T cyclingValueFromList(List<T> list, Supplier<T> emptyEntry) {
+    public static <T> T cyclingValueFromList(List<T> list,Supplier<T> emptyEntry) {
         if(list.isEmpty())
             return emptyEntry.get();
-        int displayIndex = (int)(System.currentTimeMillis() / 2000 % list.size());
+        int displayIndex = (int)((System.currentTimeMillis() / 2000) % list.size());
         return list.get(displayIndex);
     }
 

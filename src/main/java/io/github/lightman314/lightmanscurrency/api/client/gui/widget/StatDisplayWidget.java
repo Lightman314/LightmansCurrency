@@ -41,7 +41,7 @@ public class StatDisplayWidget extends FancyWidget implements IScrollable, IScro
         int mouseX = gui.getMousePos().x - area.x;
         int mouseY = gui.getMousePos().y - area.y;
 
-        List<StatKey<?,?>> allKeys = stats == null ? List.of() : stats.getSortedKeys();
+        List<StatKey<?,?>> allKeys = stats == null ? List.of() : stats.getSortedStatKeys();
         //Recalculate the scrollable height based on the number of stats that should be displayed
         this.scrollableHeight = Math.max((allKeys.size() * SPACING) - 2 - area.height,0);
         //Validate the current scroll to ensure everything is rendered at the correct position

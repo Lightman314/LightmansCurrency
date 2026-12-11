@@ -22,28 +22,33 @@ public interface TabBuilder<X extends TabbedMenu<X,T>,T extends MenuTab<X>> {
 
     final class Impl<X extends TabbedMenu<X,T>,T extends MenuTab<X>> implements TabBuilder<X,T>
     {
+        private int nextIndex = 0;
         private final Map<Integer,T> tabs;
         private Impl(Map<Integer,T> tabs) { this.tabs = tabs; }
         @Override
-        public void setTab(int slot,T tab) { this.tabs.put(slot,tab); }
+        public void setTab(int slot,T tab) {
+            this.tabs.put(slot,tab);
+            tab.slot = slot;
+        }
         @Override
         public void removeTab(int slot) { this.tabs.remove(slot);}
         @Override
         public void addTab(T tab) {
-            int index = 0;
+            int index = this.nextIndex;
             while(true)
             {
                 if(!this.tabs.containsKey(index))
                 {
                     this.setTab(index,tab);
+                    tab.slot = index;
+                    this.nextIndex = index + 1;
                     return;
                 }
                 index++;
             }
         }
-
         @Override
-        public Map<Integer, T> previewTabs() { return Collections.unmodifiableMap(this.tabs); }
+        public Map<Integer,T> previewTabs() { return Collections.unmodifiableMap(this.tabs); }
     }
 
 }

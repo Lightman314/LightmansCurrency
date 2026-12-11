@@ -31,7 +31,7 @@ public sealed class CustomerMenuTabsEvent extends Event permits CustomerMenuTabs
         this.menu = menu;
     }
 
-    public final void safeAddTab(Function<AbstractTabbedCustomerMenu, TraderCustomerTab> factory) { this.safeAddTab(factory.apply(this.menu)); }
+    public final void safeAddTab(Function<AbstractTabbedCustomerMenu,TraderCustomerTab> factory) { this.safeAddTab(factory.apply(this.menu)); }
 
     public final void safeAddTab(TraderCustomerTab tab) { this.builder.safeAddTab(tab); }
 

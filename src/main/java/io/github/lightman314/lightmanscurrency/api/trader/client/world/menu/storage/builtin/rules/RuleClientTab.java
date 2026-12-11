@@ -1,7 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.rules;
 
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.client.ClientPairedRegistry;
+import io.github.lightman314.lightmanscurrency.api.client.PairedRegistry;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.trader.rules.TradeRule;
@@ -12,7 +12,7 @@ import java.util.function.Function;
 
 public abstract class RuleClientTab<T extends TradeRule> extends TradeRuleClientSubTab {
 
-    public static final ClientPairedRegistry<TradeRuleType<?>,RuleTabBuilder> TAB_BUILDERS = ClientPairedRegistry.builder(LCRegistries.Trader.TRADE_RULE_TYPE,RuleTabBuilder.class)
+    public static final PairedRegistry<TradeRuleType<?>,RuleTabBuilder> TAB_BUILDERS = PairedRegistry.builder(LCRegistries.Trader.TRADE_RULE_TYPE,RuleTabBuilder.class)
             .defaultValue(t -> null).build();
 
     public RuleClientTab(TradeRulesClientTab tab) { super(tab); }

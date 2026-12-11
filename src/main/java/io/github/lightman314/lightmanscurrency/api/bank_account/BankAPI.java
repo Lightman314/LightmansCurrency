@@ -18,4 +18,6 @@ public interface BankAPI {
 
     BankReference getPlayersSelectedAccount(Player player);
 
+    void setAccountsAdvancedDataChanged(BankReference account);
+
 }

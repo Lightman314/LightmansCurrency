@@ -30,7 +30,7 @@ public class AlliesListTab extends SettingsSubTab.ForNode<AlliesNode> {
     @Override
     public boolean isVisible() { return this.getPermission(LCPermissions.ADD_REMOVE_ALLIES); }
     @Override
-    protected void initialize(ScreenArea area, FancyPacketMap message) {
+    protected void initialize(ScreenArea area) {
 
         this.addChild(PlayerListWidget.builder()
                 .atPos(area.pos.offset(20,16))

@@ -88,6 +88,7 @@ public final class TradeContext implements AutoCloseable,INodeAccess,ISidedConte
     public TradeCustomer getCustomer() { return this.customer; }
     public PlayerReference getPlayer() { return this.customer.asReference(); }
     public boolean isEditingView() { return this.customer.isEditing(); }
+    public boolean isPreview() { return this.customer.isPreview(); }
 
     private final boolean networkAccess;
     public boolean isNetworkAccess() { return this.networkAccess; }
@@ -156,10 +157,9 @@ public final class TradeContext implements AutoCloseable,INodeAccess,ISidedConte
         return Map.copyOf(builder);
     }
 
-    private <T> void addResource(Map<ResourceType<?,?>,List<?>> datamap, Object originalResult, ResourceWrapper<?,T> wrapper) {
+    private <T> void addResource(Map<ResourceType<?,?>,List<?>> datamap,Object originalResult,ResourceWrapper<?,T> wrapper) {
         Builder.addResource(datamap,wrapper.getResultingResource(),wrapper.wrapResourceUnsafe(this,originalResult));
     }
-
 
     public static Builder dummyBuilder(Level level,HolderLookup.Provider registryAccess) { return builder(null,level,registryAccess,TradeCustomer.EDITING,RandomSource.create(-1),false); }
     public static Builder builder(TraderData trader,@Nullable Level level) { return builder(Objects.requireNonNull(trader),level,trader.registryAccess(),TradeCustomer.EDITING,RandomSource.create(-1),false); }
@@ -201,11 +201,10 @@ public final class TradeContext implements AutoCloseable,INodeAccess,ISidedConte
             this.random = random;
             this.networkAccess = networkAccess;
             //Post-init collections
-            if(this.trader != null) {
+            if(this.trader != null)
                 this.trader.collectResources(this::addTraderResource);
-                //Post the Resource Wrapper event
-                NeoForge.EVENT_BUS.post(new TraderEvent.TraderResourceWrapperEvent(this.trader,this));
-            }
+            //Post the Resource Wrapper event
+            NeoForge.EVENT_BUS.post(new TraderEvent.TraderResourceWrapperEvent(this.trader,this));
         }
 
         @Override

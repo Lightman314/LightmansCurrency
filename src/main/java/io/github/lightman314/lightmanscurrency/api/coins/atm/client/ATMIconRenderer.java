@@ -2,7 +2,7 @@ package io.github.lightman314.lightmanscurrency.api.coins.atm.client;
 
 import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
-import io.github.lightman314.lightmanscurrency.api.client.ClientPairedRegistry;
+import io.github.lightman314.lightmanscurrency.api.client.PairedRegistry;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.coins.atm.icons.ATMIconData;
 import io.github.lightman314.lightmanscurrency.api.coins.atm.icons.ATMIconType;
@@ -13,7 +13,7 @@ import java.util.Set;
 
 public abstract class ATMIconRenderer {
 
-    public static final ClientPairedRegistry<ATMIconType,ATMIconRenderer> REGISTRY = ClientPairedRegistry.builder(LCRegistries.Coins.ATM_ICON_TYPE,ATMIconRenderer.class).build();
+    public static final PairedRegistry<ATMIconType,ATMIconRenderer> REGISTRY = PairedRegistry.builder(LCRegistries.Coins.ATM_ICON_TYPE,ATMIconRenderer.class).build();
 
     private static final Set<ATMIconType> warned = new HashSet<>();
 
