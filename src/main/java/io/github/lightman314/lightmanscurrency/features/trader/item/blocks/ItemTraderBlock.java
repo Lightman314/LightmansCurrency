@@ -15,6 +15,7 @@ public interface ItemTraderBlock extends TraderEntityBlock {
 
     MultiLineTextEntry TOOLTIP = MultiLineTextEntry.tooltip(LCApi.MODID,"trader.item");
     MultiLineTextEntry ARMOR_TOOLTIP = MultiLineTextEntry.tooltip(LCApi.MODID,"trader.item.armor");
+    MultiLineTextEntry TICKET_TOOLTIP = MultiLineTextEntry.tooltip(LCApi.MODID,"trader.item.ticket");
 
     int defaultTradeCount();
 

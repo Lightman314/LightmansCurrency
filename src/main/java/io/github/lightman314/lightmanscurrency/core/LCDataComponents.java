@@ -2,7 +2,6 @@ package io.github.lightman314.lightmanscurrency.core;
 
 import com.mojang.serialization.Codec;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
-import io.github.lightman314.lightmanscurrency.api.helpers.data.BonusTooltip;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.ItemContents;
 import io.github.lightman314.lightmanscurrency.features.tickets.data.EncryptedCodeEntry;
 import io.github.lightman314.lightmanscurrency.features.tickets.data.TicketUses;
@@ -33,7 +32,6 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.List;
-import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 public final class LCDataComponents {
@@ -70,7 +68,7 @@ public final class LCDataComponents {
 
     //Item Attributes
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<Integer>> WALLET_CAPACITY = registerIntRange("wallet_capacity",1, WalletItem.MAX_WALLET_SLOTS);
-    public static final DeferredHolder<DataComponentType<?>,DataComponentType<WalletUpgradeData>> WALLET_UPGRADE_DATA = register("wallet_upgrade_data",() -> WalletUpgradeData.CODEC,() -> WalletUpgradeData.STREAM_CODEC);
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<WalletUpgradeData>> WALLET_UPGRADE_DATA = register("wallet_upgrade_data",WalletUpgradeData.CODEC,WalletUpgradeData.STREAM_CODEC);
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<Identifier>> WALLET_MODEL = registerID("wallet_model");
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<Unit>> WALLET_INVULNERABLE = registerUnit("wallet_invulnerable");
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<Integer>> WALLET_MAGNET_BONUS = registerIntRange("wallet_magnet_bonus",1,255);
@@ -82,11 +80,8 @@ public final class LCDataComponents {
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<Float>> CHOCOLATE_HEALING = registerFloat("chocolate_coin_healing");
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<List<MobEffectInstance>>> CHOCOLATE_EFFECTS = register("chocolate_coin_effects",MobEffectInstance.CODEC.listOf(),MobEffectInstance.STREAM_CODEC.apply(ByteBufCodecs.list()));
 
-    public static final DeferredHolder<DataComponentType<?>,DataComponentType<BonusTooltip>> BONUS_TOOLTIP = register("bonus_tooltip",BonusTooltip.CODEC,BonusTooltip.STREAM_CODEC);
-
-    private static <T> DeferredHolder<DataComponentType<?>,DataComponentType<T>> register(String name, UnaryOperator<DataComponentType.Builder<T>> builder) { return REGISTER.registerComponentType(name,builder); }
-    private static <T> DeferredHolder<DataComponentType<?>,DataComponentType<T>> register(String name, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf,T> streamCodec) { return register(name,builder -> builder.persistent(codec).networkSynchronized(streamCodec)); }
-    private static <T> DeferredHolder<DataComponentType<?>,DataComponentType<T>> register(String name, Supplier<Codec<T>> codec, Supplier<StreamCodec<? super RegistryFriendlyByteBuf,T>> streamCodec) { return register(name, builder -> builder.persistent(codec.get()).networkSynchronized(streamCodec.get())); }
+    private static <T> DeferredHolder<DataComponentType<?>,DataComponentType<T>> register(String name,UnaryOperator<DataComponentType.Builder<T>> builder) { return REGISTER.registerComponentType(name,builder); }
+    private static <T> DeferredHolder<DataComponentType<?>,DataComponentType<T>> register(String name,Codec<T> codec,StreamCodec<? super RegistryFriendlyByteBuf,T> streamCodec) { return register(name,builder -> builder.persistent(codec).networkSynchronized(streamCodec)); }
     private static DeferredHolder<DataComponentType<?>,DataComponentType<Unit>> registerUnit(String name) { return register(name, builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)); }
     private static DeferredHolder<DataComponentType<?>,DataComponentType<Boolean>> registerBool(String name) { return register(name, builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)); }
     private static DeferredHolder<DataComponentType<?>,DataComponentType<Integer>> registerInt(String name) { return register(name,builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT)); }

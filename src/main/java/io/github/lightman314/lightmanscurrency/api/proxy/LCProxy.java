@@ -21,10 +21,12 @@ public class LCProxy {
     protected static void setProxy(LCProxy proxy) { instance = Objects.requireNonNull(proxy); }
 
     @Nullable
-    public Level getDummyLevel() {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if(server != null)
-            return server.overworld();
+    public Level getDummyLevel(ISidedContext context) {
+        if(context.isServer()) {
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if(server != null)
+                return server.overworld();
+        }
         return null;
     }
 

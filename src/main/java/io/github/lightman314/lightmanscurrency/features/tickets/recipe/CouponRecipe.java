@@ -107,8 +107,9 @@ public class CouponRecipe extends TicketStationRecipe {
     }
 
     @Override
+    public boolean allowIgnoreKioskRecipe() { return true; }
+    @Override
     public boolean matchesTicketKioskSellItem(ItemStack sellItem) { return this.validIngredient(sellItem) && !TicketHelper.isMasterTicket(sellItem); }
-
     @Override
     public boolean requiredCodeInput() { return true; }
 

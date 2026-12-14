@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "c": "#c:chests/wooden",
+    "i": "#c:ingots/iron",
+    "s": "lightmanscurrency:ticket_station",
+    "x": "lightmanscurrency:trading_mechanism"
+  },
+  "pattern": [
+    " c ",
+    "isi",
+    " x "
+  ],
+  "result": {
+    "id": "lightmanscurrency:ticket_kiosk"
+  }
+}

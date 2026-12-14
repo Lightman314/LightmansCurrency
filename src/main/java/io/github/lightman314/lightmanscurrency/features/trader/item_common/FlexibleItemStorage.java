@@ -1,6 +1,7 @@
 package io.github.lightman314.lightmanscurrency.features.trader.item_common;
 
 import com.mojang.serialization.Codec;
+import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.codecs.CodecHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.ItemHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
@@ -45,9 +46,10 @@ public class FlexibleItemStorage extends ListBackedItemStorage {
         return ItemStack.isSameItemSameComponents(stack,resource.toStack());
     }
 
-    //Pretend we have more slots than we do so that other machines can acknowledge that we have space to insert more items
+    //Shouldn't need to exagerate the size since the slotless insert method is now present for inserting items into storage without needing direct confirmation
+    //If they don't attempt to use the slotless insert, and simply check the existing slots for space I'm gonna call that a "them problem"
     @Override
-    public int size() { return super.size() + 16; }
+    public int size() { return super.size(); }
 
     @Override
     public int insert(ItemResource resource, int amount, TransactionContext transaction) {

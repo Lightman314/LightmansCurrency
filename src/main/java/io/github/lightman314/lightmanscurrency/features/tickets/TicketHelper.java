@@ -24,7 +24,7 @@ public final class TicketHelper {
     public static final String VALID_CODE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ ";
 
     public static boolean isValidCouponCode(String code) {
-        if(code.isEmpty())
+        if(code.isBlank())
             return false;
         if(code.length() > MAX_CODE_LENGTH)
             return false;

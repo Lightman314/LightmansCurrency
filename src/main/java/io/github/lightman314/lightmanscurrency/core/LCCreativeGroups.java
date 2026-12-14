@@ -123,6 +123,7 @@ public final class LCCreativeGroups {
                         ezPop(p,LCBlocks.LARGE_VENDING_MACHINE);
                         ezPop(p,LCBlocks.ITEM_NETWORK_TRADER);
                         p.accept(LCBlocks.ARMOR_DISPLAY);
+                        p.accept(LCBlocks.TICKET_KIOSK);
                         p.accept(LCBlocks.PAYGATE);
                     })));
 

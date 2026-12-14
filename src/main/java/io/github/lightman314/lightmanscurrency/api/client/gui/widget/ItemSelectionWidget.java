@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.client.gui.widget;
 
-import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.ScreenHelper;

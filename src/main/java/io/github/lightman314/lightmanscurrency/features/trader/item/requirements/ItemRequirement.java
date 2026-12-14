@@ -81,6 +81,7 @@ public abstract class ItemRequirement implements Predicate<ItemResource> {
             results = ItemHelper.combineStacks(results);
             return results.stream().map(s -> new ResourceStack<>(ItemResource.of(s),s.count())).toList();
         }
+        public RequirementWithBlacklist withBlacklist(ItemRequirement blacklist) { return new RequirementWithBlacklist(this,blacklist); }
     }
 
     public final List<ResourceStack<ItemResource>> extractFromUnlimitedResources(ResourceHandler<ItemResource> potentialStorage, RandomSource random, @Nullable TransactionContext transaction) {

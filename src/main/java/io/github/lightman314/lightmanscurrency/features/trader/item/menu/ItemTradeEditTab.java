@@ -7,7 +7,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.Tra
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.builtin.AdvancedTradeEditTab;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import io.github.lightman314.lightmanscurrency.features.trader.item.TradeItem;
-import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ItemTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.AbstractItemTradeData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,8 +23,8 @@ public class ItemTradeEditTab extends AdvancedTradeEditTab {
     public void setDirection(TradeDirection direction) {
         if(direction.isOther())
             return;
-        if(this.getPermission(LCPermissions.EDIT_TRADES) && this.getSelectedTrade() instanceof ItemTradeData trade) {
-            if(trade.setType(direction)) {
+        if(this.getPermission(LCPermissions.EDIT_TRADES) && this.getSelectedTrade() instanceof AbstractItemTradeData<?> trade) {
+            if(trade.setDirection(direction)) {
                 this.changeSelection(this.getSelectedSlot().flipped());
                 //Validate the price after changing the trades direction
                 this.validatePriceType();
@@ -35,11 +35,10 @@ public class ItemTradeEditTab extends AdvancedTradeEditTab {
     }
 
     public void setItem(int slot,ItemStack stack) {
-        if(this.getPermission(LCPermissions.EDIT_TRADES) && this.getSelectedTrade() instanceof ItemTradeData trade)
+        if(this.getPermission(LCPermissions.EDIT_TRADES) && this.getSelectedTrade() instanceof AbstractItemTradeData<?> trade)
         {
             TradeItem item = trade.getItem(slot);
             item.setStack(stack);
-            trade.setItemChanged(slot);
             if(this.isClient()) {
                 this.send(FancyPacketMap.map()
                         .setMap("itemEdit",FancyPacketMap.map()
@@ -50,11 +49,10 @@ public class ItemTradeEditTab extends AdvancedTradeEditTab {
     }
 
     public void setCustomName(int slot,String customName) {
-        if(this.getPermission(LCPermissions.EDIT_TRADES) && this.getSelectedTrade() instanceof ItemTradeData trade)
+        if(this.getPermission(LCPermissions.EDIT_TRADES) && this.getSelectedTrade() instanceof AbstractItemTradeData<?> trade)
         {
             TradeItem item = trade.getItem(slot);
             item.setNameChange(customName);
-            trade.setItemChanged(slot);
             if(this.isClient()) {
                 this.send(FancyPacketMap.map()
                         .setMap("customName",FancyPacketMap.map()
@@ -65,11 +63,10 @@ public class ItemTradeEditTab extends AdvancedTradeEditTab {
     }
 
     public void setStrict(int slot,boolean strict) {
-        if(this.getPermission(LCPermissions.EDIT_TRADES) && this.getSelectedTrade() instanceof ItemTradeData trade)
+        if(this.getPermission(LCPermissions.EDIT_TRADES) && this.getSelectedTrade() instanceof AbstractItemTradeData<?> trade)
         {
             TradeItem item = trade.getItem(slot);
             item.setStrict(strict);
-            trade.setItemChanged(slot);
             if(this.isClient()) {
                 this.send(FancyPacketMap.map()
                         .setMap("strictItem",FancyPacketMap.map()

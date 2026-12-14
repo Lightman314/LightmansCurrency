@@ -42,6 +42,7 @@ public class LCBlockTagProvider extends BlockTagsProvider {
                 .addTag(LCTags.BlocksAndItems.GROUP_LARGE_VENDING_MACHINE.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_ITEM_NETWORK_TRADERS.block())
                 .add(LCBlocks.ARMOR_DISPLAY)
+                .add(LCBlocks.TICKET_KIOSK)
                 .add(LCBlocks.PAYGATE);
 
         this.tag(BlockTags.MINEABLE_WITH_AXE)
@@ -59,6 +60,8 @@ public class LCBlockTagProvider extends BlockTagsProvider {
         this.tag(LCTags.Blocks.MULTI_BLOCK)
                 .addBundle(LCBlocks.VENDING_MACHINE)
                 .addBundle(LCBlocks.LARGE_VENDING_MACHINE)
+                .add(LCBlocks.ARMOR_DISPLAY)
+                .add(LCBlocks.TICKET_KIOSK)
                 .add(LCBlocks.ATM);
 
         this.tag(LCTags.Blocks.OWNER_PROTECTED)
@@ -68,7 +71,9 @@ public class LCBlockTagProvider extends BlockTagsProvider {
                 .addTag(LCTags.BlocksAndItems.GROUP_CARD_DISPLAY.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_VENDING_MACHINE.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_LARGE_VENDING_MACHINE.block())
-                .addTag(LCTags.BlocksAndItems.GROUP_ITEM_NETWORK_TRADERS.block());
+                .addTag(LCTags.BlocksAndItems.GROUP_ITEM_NETWORK_TRADERS.block())
+                .add(LCBlocks.ARMOR_DISPLAY)
+                .add(LCBlocks.TICKET_KIOSK);
 
         this.tag(LCTags.Blocks.SAFE_INTERACTABLE)
                 .add(LCBlocks.TRADING_TERMINAL)

@@ -29,6 +29,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.random.Weighted;
@@ -75,16 +76,9 @@ public class WalletItem extends Item {
 
     public static Identifier model(String walletID) { return model(LCApi.id(walletID)); }
     public static Identifier model(Identifier walletID) { return walletID.withPrefix("wallet_hip/"); }
+    public static Identifier model(ResourceKey<Item> walletID) { return model(walletID.identifier()); }
 
-    public WalletItem(Properties properties) { super(properties.stacksTo(1).enchantable(10)); }
-    public WalletItem(Properties properties,Identifier model,int capacity,WalletUpgradeData upgradeData) {
-        this(properties
-                .component(LCDataComponents.WALLET_MODEL,model)
-                .component(LCDataComponents.WALLET_CAPACITY,capacity)
-                .component(LCDataComponents.WALLET_UPGRADE_DATA,upgradeData)
-                .component(LCDataComponents.WALLET_CONTENTS,ItemContents.EMPTY)
-        );
-    }
+    public WalletItem(Properties properties) { super(properties.stacksTo(1)); }
 
     private static boolean isNotEnchanted(DataComponentGetter item) {
         return !item.has(DataComponents.ENCHANTMENTS) || item.get(DataComponents.ENCHANTMENTS).isEmpty();

@@ -71,6 +71,7 @@ public abstract class FancyScreen extends Screen implements IFancyScreen {
     protected final void init() {
         this.recalculateCorner();
         this.initialize(this.area);
+        super.init();
     }
 
     protected abstract void initialize(ScreenArea area);

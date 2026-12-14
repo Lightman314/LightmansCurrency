@@ -15,7 +15,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeData;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.ITradeInteractionHandler;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.TradeSlotType;
 import io.github.lightman314.lightmanscurrency.features.trader.item.TradeItem;
-import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ItemTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.AbstractItemTradeData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -47,7 +47,7 @@ public class ItemTradeButtonDisplay extends TradeButtonDisplay {
         //Always show the arrow
         if(section.isArrow())
             return arrowWithMessages(hovered,trade,context,this);
-        if(trade instanceof ItemTradeData it) {
+        if(trade instanceof AbstractItemTradeData<?> it) {
             if(section.isPriceSlot(trade.getDirection()))
                 return forPrice(trade,context,33,handler);
             else if(section.isInput() || section.isOutput())
@@ -66,7 +66,7 @@ public class ItemTradeButtonDisplay extends TradeButtonDisplay {
         return List.of();
     }
 
-    public static Identifier getBackgroundSprite(ItemTradeData trade) {
+    public static Identifier getBackgroundSprite(AbstractItemTradeData<?> trade) {
         Identifier background = trade.getBackgroundOverride();
         return background == null ? EMPTY_ITEM : background;
     }
@@ -85,7 +85,7 @@ public class ItemTradeButtonDisplay extends TradeButtonDisplay {
         return (list,infoBuilder) -> {
             Component originalName = null;
             String nameChange = item.getNameChange();
-            if(nameChange != null)
+            if(nameChange != null && item.displayNameChange())
                 originalName = list.set(0,Component.literal(nameChange).withStyle(ChatFormatting.GOLD));
             //Check if we should add the "hold shift to select" text
             if(context.isEditingView())
@@ -109,7 +109,7 @@ public class ItemTradeButtonDisplay extends TradeButtonDisplay {
     public void appendTooltips(TradeTooltipBuilder builder, TradeData trade, TradeContext context, ScreenPosition mousePos, ITradeInteractionHandler handler) {
         //Add trade stock, etc.
         Component stockCount;
-        if(IAdminSettingProvider.hasInfiniteStock(context.getTrader()))
+        if(context.getAdminSettings().hasInfiniteStock())
             stockCount = TradeData.TOOLTIP_TRADE_INFO_STOCK_INFINITE.get();
         else
             stockCount = Component.literal(NumberHelper.prettyInteger(trade.getStock(context)));

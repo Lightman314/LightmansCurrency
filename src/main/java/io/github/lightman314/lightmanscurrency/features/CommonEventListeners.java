@@ -175,8 +175,6 @@ public final class CommonEventListeners {
         beforeAll(event,LCDataComponents.TICKET_USES);
         //Coupon Code at the bottom since it debug info
         afterAll(event,LCDataComponents.COUPON_CODE);
-        //Bonus Tooltip Last so that it is always truly "before all"
-        beforeAll(event,LCDataComponents.BONUS_TOOLTIP);
 
     }
 
@@ -197,6 +195,7 @@ public final class CommonEventListeners {
         //Item Storage Capabilities
         TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.ITEM_TRADER,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
         TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.ARMOR_TRADER,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
+        TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.TICKET_KIOSK,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
         //TODO same for gacha machine/slot machine
 
     }

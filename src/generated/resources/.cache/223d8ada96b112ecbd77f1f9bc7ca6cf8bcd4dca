@@ -1,4 +1,4 @@
-// 26.1.2	2026-11-13T05:12:23.2287039	Tags for minecraft:block mod id lightmanscurrency
+// 26.1.2	2026-12-13T15:38:43.6121448	Tags for minecraft:block mod id lightmanscurrency
 05931946dc2be1fae77bbafbd9c1ad2e7dcc03c6 data/lightmanscurrency/tags/block/groups/card_display.json
 1723bc0183c181697067e639bf42ba46ba64ec2a data/lightmanscurrency/tags/block/groups/display_case.json
 df5c56756562e6d789328835082cea3ad5348c4e data/lightmanscurrency/tags/block/groups/double_shelf.json
@@ -6,10 +6,10 @@ e35d49b719c10679008585c719bd99dc668e5a4f data/lightmanscurrency/tags/block/group
 1236263a8db4e30cdc94c4c1206a2ce32d985f70 data/lightmanscurrency/tags/block/groups/large_vending_machine.json
 0315504845a35bf60eb32b439598e49b4afa8298 data/lightmanscurrency/tags/block/groups/single_shelf.json
 a5dd8728b93113d247ac4c0a6b69cd0e38bbe63b data/lightmanscurrency/tags/block/groups/vending_machine.json
-529352a054ae0ae8d48a01606193340cec244f8f data/lightmanscurrency/tags/block/multi_block.json
-f79be6fce699a9e679084c52dfcb4bed8d0f8494 data/lightmanscurrency/tags/block/owner_protected.json
+8ab6a938333723c513d68e77cda83411f46db1e5 data/lightmanscurrency/tags/block/multi_block.json
+d598e04b46698af2228996e3602837199e966b02 data/lightmanscurrency/tags/block/owner_protected.json
 1cb6ea5fc30baf209009add8e5c8f12b6b06fa29 data/lightmanscurrency/tags/block/safe_interactable.json
 27bc4507858a13ca7a75e1cc74b1c0afc70939d8 data/minecraft/tags/block/dragon_immune.json
 ca8f54dbf286ccf8a1a3d4e8c4588069bbcc9afa data/minecraft/tags/block/mineable/axe.json
-caac31859ce034c2fe1c3f932eddb2f2a628859f data/minecraft/tags/block/mineable/pickaxe.json
+b21706b9ce3f2f82abc27ddf5104fb9f4fbf80f1 data/minecraft/tags/block/mineable/pickaxe.json
 27bc4507858a13ca7a75e1cc74b1c0afc70939d8 data/minecraft/tags/block/wither_immune.json

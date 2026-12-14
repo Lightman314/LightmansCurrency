@@ -495,7 +495,10 @@ public final class TraderData extends IRegistryAccess.WithHolder implements ISid
                 return TradeResult.FAIL_EVENT_DENIAL;
             //If the trade is not cancelled by the event, tell the node to attempt the trade
             return node.executeTrade(context,tradeIndex);
-        } catch (TradeFailedException e) { return e.result; }
+        } catch (TradeFailedException e) {
+            LightmansCurrency.LogDebug("Trade Failed at point:",e);
+            return e.result;
+        }
         catch (Exception error) {
             LightmansCurrency.LogError("An error occurred while executing the trade.",error);
             return TradeResult.FAIL_NULL;

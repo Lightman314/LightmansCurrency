@@ -1,6 +1,11 @@
 package io.github.lightman314.lightmanscurrency.api.helpers.debug;
 
+import com.google.gson.Gson;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
+import io.github.lightman314.lightmanscurrency.api.helpers.JsonHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
+import io.github.lightman314.lightmanscurrency.api.proxy.LCProxy;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
@@ -46,6 +51,14 @@ public final class DebugHelper {
         return builder.toString();
     }
 
-
+    public static <T> String debugObject(T object, Codec<T> codec) { return debugObject(object,codec,JsonHelper.SINGLE_LINE_GSON); }
+    public static <T> String debugObject(T object, Codec<T> codec, Gson gson) {
+        Level dummy = LCProxy.get().getDummyLevel(ISidedContext.LOGICAL_CLIENT);
+        if(dummy == null)
+            dummy = LCProxy.get().getDummyLevel(ISidedContext.LOGICAL_SERVER);
+        if(dummy == null)
+            return "???";
+        return gson.toJson(codec.encodeStart(dummy.registryAccess().createSerializationContext(JsonOps.INSTANCE),object).getOrThrow());
+    }
 
 }

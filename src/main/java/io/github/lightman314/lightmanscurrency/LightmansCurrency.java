@@ -66,6 +66,7 @@ public class LightmansCurrency {
             //Bank Sources
             LCApi.getBankAPI().registerBankAccountSource(PlayerBankSource.INSTANCE);
             LCApi.getBankAPI().registerBankAccountSource(TeamBankSource.INSTANCE);
+
         });
     }
 

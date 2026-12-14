@@ -32,6 +32,8 @@
     "lightmanscurrency:large_vending_machine_purple",
     "lightmanscurrency:large_vending_machine_magenta",
     "lightmanscurrency:large_vending_machine_pink",
+    "lightmanscurrency:armor_display",
+    "lightmanscurrency:ticket_kiosk",
     "lightmanscurrency:atm"
   ]
 }

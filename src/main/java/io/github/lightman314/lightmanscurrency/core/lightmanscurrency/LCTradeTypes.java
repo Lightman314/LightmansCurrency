@@ -4,7 +4,9 @@ import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeDataType;
 import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ArmorTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.AbstractItemTradeData;
 import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ItemTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ticket.TicketTradeData;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.trade.PaygateTradeData;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -16,6 +18,7 @@ public final class LCTradeTypes {
     static {
         register("item",ItemTradeData.TYPE);
         register("armor",ArmorTradeData.TYPE);
+        register("ticket",TicketTradeData.TYPE);
         register("paygate",PaygateTradeData.TYPE);
     }
 

@@ -47,9 +47,10 @@ public final class ItemSelectionHelper {
         return List.of();
     }
 
-    public static void registerFilter(Identifier key, Predicate<ItemStack> filter) { registerFilter(new ItemSelectionFilter(key,filter)); }
-    public static void registerFilter(ItemSelectionFilter filter) {
+    public static void registerFilter(Identifier key,Predicate<ItemStack> filter) { registerFilter(new ItemSelectionFilter(key,filter)); }
+    public static ItemSelectionFilter registerFilter(ItemSelectionFilter filter) {
         registeredFilters.put(filter.key(),filter);
+        return filter;
     }
 
     public static void blacklistCreativeTab(CreativeModeTab... tabs) {

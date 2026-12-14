@@ -24,7 +24,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.resources.BuiltI
 import io.github.lightman314.lightmanscurrency.features.trader.item.menu.ItemTradeEditTab;
 import io.github.lightman314.lightmanscurrency.features.trader.item.notifications.ItemTradeNotification;
 import io.github.lightman314.lightmanscurrency.features.trader.item.requirements.ItemRequirement;
-import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ItemTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.AbstractItemTradeData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
@@ -42,7 +42,7 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
 
-public abstract class AbstractItemTradesNode<T extends ItemTradeData> extends UpgradeableTradingNode<T> implements IInteractionSlotProvider, IPersistentNode {
+public abstract class AbstractItemTradesNode<T extends AbstractItemTradeData<?>> extends UpgradeableTradingNode<T> implements IInteractionSlotProvider, IPersistentNode {
 
     public static final Identifier TRADE_COUNT_ARG = LCApi.id("item_trade_count");
 
@@ -101,39 +101,41 @@ public abstract class AbstractItemTradesNode<T extends ItemTradeData> extends Up
         if(requirements.isEmpty())
             throw new TradeFailedException(TradeResult.FAIL_INVALID_TRADE);
         List<ItemStack> product = new ArrayList<>();
-        TraderAdminSettings settings = context.getAdminSettings();
         for(ItemRequirement item : requirements)
-        {
-            //Extract the items from the trader
-            try(Transaction extractTransaction = Transaction.open(context.getTransaction())) {
-                ExtractionResults<ItemResource> transferResult = ResourceHelper.extractRandomToTarget(traderStorage,item,item.getCount(),context.getRandom(),extractTransaction);
-                //Special handling of the storage extraction if the trader has infinite stock,
-                // and doesn't have enough items in storage to randomize the "normal" way
-                if(transferResult.totalCount() != item.getCount() && settings.hasInfiniteStock()) {
-                    transferResult = new ExtractionResults<>(item.extractFromUnlimitedResources(traderStorage,context.getRandom(),extractTransaction));
-                }
-                //Cancel the trader item extract **only if** the trader has infinite stock
-                if(settings.hasInfiniteStock())
-                    extractTransaction.close();
-                else
-                    extractTransaction.commit();
-                if(transferResult.totalCount() == item.getCount())
-                {
-                    //Now give the items to the customer
-                    for(ResourceStack<ItemResource> taken : transferResult.extracted())
-                    {
-                        int inserted = ResourceHandlerUtil.insertStacking(customerStorage,taken.resource(),taken.amount(),context.getTransaction());
-                        if(inserted != taken.amount())
-                            throw new TradeFailedException(TradeResult.FAIL_NO_OUTPUT_SPACE);
-                        //If the product was successfully transferred, update the product context
-                        product.add(taken.resource().toStack(taken.amount()));
-                    }
-                }
-                else
-                    throw new TradeFailedException(TradeResult.FAIL_OUT_OF_STOCK);
-            }
-        }
+            transferItemFromTraderToCustomerNormally(product,item,traderStorage,customerStorage,context);
         return product;
+    }
+
+    protected void transferItemFromTraderToCustomerNormally(List<ItemStack> productList,ItemRequirement item,ResourceHandler<ItemResource> traderStorage,ResourceHandler<ItemResource> customerStorage,TradeContext context) throws TradeFailedException {
+        TraderAdminSettings settings = context.getAdminSettings();
+        //Extract the items from the trader
+        try(Transaction extractTransaction = Transaction.open(context.getTransaction())) {
+            ExtractionResults<ItemResource> transferResult = ResourceHelper.extractRandomToTarget(traderStorage,item,item.getCount(),context.getRandom(),extractTransaction);
+            //Special handling of the storage extraction if the trader has infinite stock,
+            // and doesn't have enough items in storage to randomize the "normal" way
+            if(transferResult.totalCount() != item.getCount() && settings.hasInfiniteStock()) {
+                transferResult = new ExtractionResults<>(item.extractFromUnlimitedResources(traderStorage,context.getRandom(),extractTransaction));
+            }
+            //Cancel the trader item extract **only if** the trader has infinite stock
+            if(settings.hasInfiniteStock())
+                extractTransaction.close();
+            else
+                extractTransaction.commit();
+            if(transferResult.totalCount() == item.getCount())
+            {
+                //Now give the items to the customer
+                for(ResourceStack<ItemResource> taken : transferResult.extracted())
+                {
+                    int inserted = ResourceHandlerUtil.insertStacking(customerStorage,taken.resource(),taken.amount(),context.getTransaction());
+                    if(inserted != taken.amount())
+                        throw new TradeFailedException(TradeResult.FAIL_NO_OUTPUT_SPACE);
+                    //If the product was successfully transferred, update the product context
+                    productList.add(taken.resource().toStack(taken.amount()));
+                }
+            }
+            else
+                throw new TradeFailedException(TradeResult.FAIL_OUT_OF_STOCK);
+        }
     }
 
     //Item Transfer for purchase trades

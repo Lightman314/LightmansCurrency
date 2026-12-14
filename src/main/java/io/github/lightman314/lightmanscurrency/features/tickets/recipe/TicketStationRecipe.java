@@ -9,6 +9,7 @@ import io.github.lightman314.lightmanscurrency.core.LCRecipeTypes;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketHelper;
 import io.github.lightman314.lightmanscurrency.features.trader.item.requirements.IngredientRequirement;
 import io.github.lightman314.lightmanscurrency.features.trader.item.requirements.ItemRequirement;
+import io.github.lightman314.lightmanscurrency.features.trader.item.requirements.MasterTicketRequirement;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -97,6 +98,12 @@ public abstract class TicketStationRecipe implements Recipe<TicketStationRecipeI
     public boolean matchesTicketKioskSellItem(ItemStack sellItem) { return !this.consumeModifier() && this.validModifier(sellItem); }
     public boolean allowIgnoreKioskRecipe() { return false; }
     public abstract ItemStack assembledWithKiosk(ItemStack sellItem,ISidedContext context,TicketRecipeData data);
+    public final ItemRequirement getSafeKioskStorageRequirement(ItemStack sellItem) {
+        ItemRequirement r = this.getKioskStorageRequirement(sellItem);
+        if(r instanceof ItemRequirement.MultiResult multi) //Blacklist master tickets from the valid requirement list
+            return multi.withBlacklist(MasterTicketRequirement.DEFAULT);
+        return r;
+    }
     public ItemRequirement getKioskStorageRequirement(ItemStack sellItem) { return new IngredientRequirement(this.getIngredient(),sellItem.getCount()); }
 
     protected static SlotDisplay exampleDyeList() {

@@ -19,22 +19,22 @@ import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.Tra
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageTab;
 import io.github.lightman314.lightmanscurrency.features.trader.item.TradeItem;
 import io.github.lightman314.lightmanscurrency.features.trader.item.menu.ItemTradeEditTab;
-import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ItemTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.AbstractItemTradeData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 
-public class ItemTradeEditClientTab extends AdvancedTradeEditClientTab<ItemTradeEditTab> {
+public class ItemTradeEditClientTab<T extends ItemTradeEditTab> extends AdvancedTradeEditClientTab<T> {
 
-    public static final TabBuilder<TraderStorageMenu, ItemTradeEditTab,TraderStorageTab,TraderStorageScreen> BUILDER = ItemTradeEditClientTab::new;
+    public static final TabBuilder<TraderStorageMenu,ItemTradeEditTab,TraderStorageTab,TraderStorageScreen> BUILDER = ItemTradeEditClientTab::new;
 
     public static final ScreenPosition STRICT_BUTTON_POS = ScreenPosition.of(15,59);
 
     private ItemSelectionWidget itemSelection = null;
     private TextBoxWrapper<String> customNameInput;
 
-    protected ItemTradeEditClientTab(ItemTradeEditTab commonTab,TraderStorageScreen screen) {
+    protected ItemTradeEditClientTab(T commonTab,TraderStorageScreen screen) {
         super(commonTab,screen);
     }
 
@@ -51,7 +51,7 @@ public class ItemTradeEditClientTab extends AdvancedTradeEditClientTab<ItemTrade
                 .withFilter(this.getTradeFilter())
                 .withOldWidget(this.itemSelection)
                 .withListener(this::setTradeItem)
-                .visible(this::isItemSelected)
+                .visible(this::showItemSelection)
                 .build());
 
         int labelWidth = this.getFont().width(LCText.GENERIC_CUSTOM_NAME.get());
@@ -70,7 +70,7 @@ public class ItemTradeEditClientTab extends AdvancedTradeEditClientTab<ItemTrade
                 .ofWidth(80)
                 .withOption(TradeDirection.SALE.getName())
                 .withOption(TradeDirection.PURCHASE.getName())
-                .withCurrentlySelected(trade == null ? 0 : trade.isSale() ? 0 : 1)
+                .withCurrentlySelected(trade == null || trade.isSale() ? 0 : 1)
                 .withHandler(this::changeTradeType)
                 .build());
 
@@ -97,15 +97,17 @@ public class ItemTradeEditClientTab extends AdvancedTradeEditClientTab<ItemTrade
 
     @Nullable
     private Identifier getTradeFilter() {
-        if(this.getTrade() instanceof ItemTradeData t)
+        if(this.getTrade() instanceof AbstractItemTradeData<?> t)
             return t.getItemSelectionFilter();
         return null;
     }
 
+    protected boolean showItemSelection() { return this.isItemSelected(); }
+
     protected boolean isItemSelected() { return this.getItemSelection() >= 0; }
 
     protected int getItemSelection() {
-        if(this.getTrade() instanceof ItemTradeData trade) {
+        if(this.getTrade() instanceof AbstractItemTradeData<?> trade) {
             TradeSlot slot = this.getSelectedSlot();
             if(slot.isInputOrOutput() && !slot.isPriceSlot(trade.getDirection())) {
                 return slot.slot();
@@ -116,7 +118,7 @@ public class ItemTradeEditClientTab extends AdvancedTradeEditClientTab<ItemTrade
 
     protected String getCurrentCustomName() {
         int slot = this.getItemSelection();
-        if(slot >= 0 && this.getTrade() instanceof ItemTradeData trade)
+        if(slot >= 0 && this.getTrade() instanceof AbstractItemTradeData<?> trade)
             return trade.getItem(slot).getOptionalNameChange().orElse("");
         return "";
     }
@@ -139,21 +141,21 @@ public class ItemTradeEditClientTab extends AdvancedTradeEditClientTab<ItemTrade
 
     protected boolean isStrictToggleVisible() {
         int slot = this.getItemSelection();
-        if(slot >= 0 && this.getTrade() instanceof ItemTradeData trade)
+        if(slot >= 0 && this.getTrade() instanceof AbstractItemTradeData<?> trade)
             return !trade.getItem(slot).isFilter() && !trade.alwayStrictItem(slot);
         return false;
     }
 
     protected boolean isStrictFilter() {
         int slot = this.getItemSelection();
-        if(slot >= 0 && this.getTrade() instanceof ItemTradeData trade)
+        if(slot >= 0 && this.getTrade() instanceof AbstractItemTradeData<?> trade)
             return trade.getItem(slot).isStrict();
         return false;
     }
 
     private void toggleStrictItem() {
         int slot = this.getItemSelection();
-        if(slot >= 0 && this.getTrade() instanceof ItemTradeData trade) {
+        if(slot >= 0 && this.getTrade() instanceof AbstractItemTradeData<?> trade) {
             this.getCommonTab().setStrict(slot,!trade.getItem(slot).isStrict());
         }
     }

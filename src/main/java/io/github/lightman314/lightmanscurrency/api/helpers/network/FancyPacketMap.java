@@ -76,6 +76,8 @@ public sealed class FancyPacketMap implements IIndentStringable permits FancyPac
             return (T)entry.value;
         return defaultValue;
     }
+    public <T> Optional<T> getOptional(String key,Supplier<FancyPacketType<T>> type) { return this.getOptional(key,type.get()); }
+    public <T> Optional<T> getOptional(String key,FancyPacketType<T> type) { return Optional.ofNullable(this.get(key,type,null)); }
 
     public boolean getBoolean(String key) { return this.getBoolean(key,false); }
     public boolean getBoolean(String key,boolean defaultValue) { return this.get(key,LCFancyPacketTypes.BOOLEAN,defaultValue); }
@@ -111,7 +113,7 @@ public sealed class FancyPacketMap implements IIndentStringable permits FancyPac
 
     @Nullable
     public Identifier getIdentifier(String key) { return this.getIdentifier(key,null); }
-    public Identifier getIdentifier(String key,Identifier defaultValue) { return this.get(key, LCFancyPacketTypes.ID,defaultValue); }
+    public Identifier getIdentifier(String key,Identifier defaultValue) { return this.get(key,LCFancyPacketTypes.ID,defaultValue); }
 
     @Nullable
     public <T> ResourceKey<T> getResourceKey(String key,ResourceKey<? extends Registry<T>> registry) {
@@ -217,7 +219,7 @@ public sealed class FancyPacketMap implements IIndentStringable permits FancyPac
         @Override
         public Mutable mutable() { return this; }
 
-        public <T> Mutable set(String key, Supplier<FancyPacketType<T>> type, T value) { return this.set(key,type.get(),value); }
+        public <T> Mutable set(String key,Supplier<FancyPacketType<T>> type, T value) { return this.set(key,type.get(),value); }
         public <T> Mutable set(String key,FancyPacketType<T> type,T value) { this.dataMap.put(key,new Entry<>(type,Objects.requireNonNull(value))); return this; }
         public Mutable setFlag(String key) { this.dataMap.put(key,Entry.NULL); return this; }
         public Mutable setOptionalFlag(String key,boolean value) { if(value) this.setFlag(key); return this; }
@@ -302,6 +304,14 @@ public sealed class FancyPacketMap implements IIndentStringable permits FancyPac
 
         public Mutable merge(FancyPacketMap map) {
             this.dataMap.putAll(map.dataMap);
+            return this;
+        }
+
+        public <T> Mutable setOptional(String key,Supplier<FancyPacketType<T>> type,Optional<T> value) { return this.setOptional(key,type.get(),value); }
+        public <T> Mutable setOptional(String key,FancyPacketType<T> type,Optional<T> value) {
+            value.ifPresentOrElse(
+                    val -> this.set(key,type,val),
+                    () -> this.setFlag(key));
             return this;
         }
 

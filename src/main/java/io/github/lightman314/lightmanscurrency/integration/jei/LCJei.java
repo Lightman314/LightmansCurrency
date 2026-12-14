@@ -1,7 +1,10 @@
 package io.github.lightman314.lightmanscurrency.integration.jei;
 
 import io.github.lightman314.lightmanscurrency.api.LCApi;
+import io.github.lightman314.lightmanscurrency.api.helpers.registry.DeferredHolderBundle;
+import io.github.lightman314.lightmanscurrency.api.helpers.registry.DeferredHolderBundle2;
 import io.github.lightman314.lightmanscurrency.api.text.LCText;
+import io.github.lightman314.lightmanscurrency.api.text.MultiLineTextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.customer.TraderCustomerScreen;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.TraderStorageScreen;
 import io.github.lightman314.lightmanscurrency.client.LCClientRecipeCache;
@@ -11,12 +14,16 @@ import io.github.lightman314.lightmanscurrency.client.features.teams.menu.TeamMa
 import io.github.lightman314.lightmanscurrency.core.LCBlocks;
 import io.github.lightman314.lightmanscurrency.core.LCItems;
 import io.github.lightman314.lightmanscurrency.core.LCRecipeTypes;
+import io.github.lightman314.lightmanscurrency.features.cash_register.CashRegisterBlock;
+import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.ItemTraderBlock;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @JeiPlugin
@@ -33,6 +40,29 @@ public class LCJei implements IModPlugin {
         registration.addRecipes(TicketStationCategory.TYPE,List.copyOf(LCClientRecipeCache.getRecipes(LCRecipeTypes.TICKET_STATION.get())));
         //Ticket Stub Info
         registration.addItemStackInfo(List.of(new ItemStack(LCItems.TICKET_STUB.asItem()),new ItemStack(LCItems.GOLDEN_TICKET_STUB.asItem())),LCText.Jei.TICKET_STUB.get());
+        registerInfo(registration,LCBlocks.DISPLAY_CASE,ItemTraderBlock.TOOLTIP,1);
+        registerInfo(registration,LCBlocks.SINGLE_SHELF,ItemTraderBlock.TOOLTIP,1);
+        registerInfo(registration,LCBlocks.DOUBLE_SHELF,ItemTraderBlock.TOOLTIP,4);
+        registerInfo(registration,LCBlocks.CARD_DISPLAY,ItemTraderBlock.TOOLTIP,4);
+        registerInfo(registration,LCBlocks.VENDING_MACHINE,ItemTraderBlock.TOOLTIP,6);
+        registerInfo(registration,LCBlocks.LARGE_VENDING_MACHINE,ItemTraderBlock.TOOLTIP,12);
+        for(int tier = 1; tier <= 4; ++tier)
+            registration.addIngredientInfo(LCBlocks.ITEM_NETWORK_TRADER.get(tier),ItemTraderBlock.TOOLTIP.getArray(tier * 4));
+        registration.addIngredientInfo(LCBlocks.ARMOR_DISPLAY,ItemTraderBlock.ARMOR_TOOLTIP.getArray(4));
+        registration.addIngredientInfo(LCBlocks.TICKET_KIOSK,ItemTraderBlock.TICKET_TOOLTIP.getArray(8));
+        registration.addIngredientInfo(LCBlocks.CASH_REGISTER,CashRegisterBlock.TOOLTIP.getArray());
+    }
+    private static void registerInfo(IRecipeRegistration registration,DeferredHolderBundle<?,?,? extends ItemLike> bundle,MultiLineTextEntry entry,Object... args) {
+        List<ItemStack> list = new ArrayList<>();
+        for(ItemLike value : bundle.getAllSorted())
+            list.add(new ItemStack(value));
+        registration.addItemStackInfo(list,entry.getArray(args));
+    }
+    private static void registerInfo(IRecipeRegistration registration,DeferredHolderBundle2<?,?,?,? extends ItemLike> bundle, MultiLineTextEntry entry, Object... args) {
+        List<ItemStack> list = new ArrayList<>();
+        for(ItemLike value : bundle.getAllSorted())
+            list.add(new ItemStack(value));
+        registration.addItemStackInfo(list,entry.getArray(args));
     }
 
     @Override

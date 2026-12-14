@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.helpers.ColorHelper;
-import io.github.lightman314.lightmanscurrency.api.helpers.data.BonusTooltip;
 import io.github.lightman314.lightmanscurrency.api.helpers.registry.DeferredHolderBundle;
 import io.github.lightman314.lightmanscurrency.api.helpers.registry.DeferredHolderBundle2;
 import io.github.lightman314.lightmanscurrency.api.helpers.registry.types.VanillaColor;
@@ -19,8 +18,8 @@ import io.github.lightman314.lightmanscurrency.features.coins.FallingCoinPile;
 import io.github.lightman314.lightmanscurrency.features.colors.ColorDisplay;
 import io.github.lightman314.lightmanscurrency.features.network_terminal.TradingTerminalBlock;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketStationBlock;
-import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.ItemTraderBlock;
-import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.armor.ArmorTraderBlock;
+import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.special.ArmorTraderBlock;
+import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.special.TicketKioskBlock;
 import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.specific.*;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.blocks.PaygateBlock;
 import net.minecraft.util.Util;
@@ -164,8 +163,7 @@ public final class LCBlocks {
             p.mapColor(MapColor.COLOR_GRAY)
                     .strength(3f,6f)
                     .sound(SoundType.METAL),
-            CashRegisterItem::new,p -> p.component(LCDataComponents.BONUS_TOOLTIP,new BonusTooltip(CashRegisterBlock.TOOLTIP))
-                    .component(LCDataComponents.TRADER_POSITIONS,TraderPositionSet.EMPTY));
+            CashRegisterItem::new,p -> p.component(LCDataComponents.TRADER_POSITIONS,TraderPositionSet.EMPTY));
 
     public static final DeferredBlock<TicketStationBlock> TICKET_STATION = register("ticket_station",TicketStationBlock::new,p ->
             p.mapColor(MapColor.METAL)
@@ -182,27 +180,21 @@ public final class LCBlocks {
             p.mapColor(color.color)
                     .strength(2.0f,Float.POSITIVE_INFINITY)
                     .sound(SoundType.GLASS)
-                    .noOcclusion(),
-            (b,p,c) -> new BlockItem(b,p),
-            (p,c) -> p.component(LCDataComponents.BONUS_TOOLTIP,ItemTraderBlock.TOOLTIP.asTooltip(1)));
+                    .noOcclusion());
 
     public static final DeferredHolderBundle<WoodType,Block, SingleShelfBlock> SINGLE_SHELF = registerWooden("single_shelf", SingleShelfBlock::new,(p, type) ->
             p.mapColor(type.mapColor)
                     .strength(2f,Float.POSITIVE_INFINITY)
                     .sound(SoundType.WOOD)
                     .noOcclusion(),
-            WoodType.Attributes.NEEDS_SLAB,
-            (b,p,w) -> new BlockItem(b,p),
-            (p,w) -> p.component(LCDataComponents.BONUS_TOOLTIP,ItemTraderBlock.TOOLTIP.asTooltip(1)));
+            WoodType.Attributes.NEEDS_SLAB);
 
     public static final DeferredHolderBundle<WoodType,Block,DoubleShelfBlock> DOUBLE_SHELF = registerWooden("double_shelf",DoubleShelfBlock::new,(p, type) ->
                 p.mapColor(type.mapColor)
                             .strength(2f,Float.POSITIVE_INFINITY)
                             .sound(SoundType.WOOD)
                             .noOcclusion(),
-            WoodType.Attributes.NEEDS_SLAB,
-            (b,p,w) -> new BlockItem(b,p),
-            (p,w) -> p.component(LCDataComponents.BONUS_TOOLTIP,ItemTraderBlock.TOOLTIP.asTooltip(4)));
+            WoodType.Attributes.NEEDS_SLAB);
 
     public static final DeferredHolderBundle2<WoodType,VanillaColor,Block,CardDisplayBlock> CARD_DISPLAY = registerWoodenAndColored("card_display",CardDisplayBlock::new,(p,t,c) ->
             p.mapColor(t.mapColor)
@@ -213,42 +205,37 @@ public final class LCBlocks {
             ,WoodType.Attributes.NEEDS_LOG_AND_PLANKS,
             (b,p,t,c) -> new BlockItem(b,p),
             (p,type,c) -> p.overrideDescription(Util.makeDescriptionId("block",LCApi.id(type.generateID("card_display"))))
-                    .component(LCDataComponents.COLOR_DISPLAY.get(),ColorDisplay.of(c))
-                    .component(LCDataComponents.BONUS_TOOLTIP,ItemTraderBlock.TOOLTIP.asTooltip(4)));
+                    .component(LCDataComponents.COLOR_DISPLAY.get(),ColorDisplay.of(c)));
 
     public static final DeferredHolderBundle<VanillaColor,Block,VendingMachineBlock> VENDING_MACHINE = registerColored("vending_machine",VendingMachineBlock::new,(p,color) ->
             p.mapColor(color.color)
                     .strength(5f,Float.POSITIVE_INFINITY)
                     .sound(SoundType.METAL)
-                    .noOcclusion(),
-            (b,p,c) -> new BlockItem(b,p),
-            (p,c) -> p.component(LCDataComponents.BONUS_TOOLTIP,ItemTraderBlock.TOOLTIP.asTooltip(6)));
+                    .noOcclusion());
 
     public static final DeferredHolderBundle<VanillaColor,Block,LargeVendingMachineBlock> LARGE_VENDING_MACHINE = registerColored("large_vending_machine",LargeVendingMachineBlock::new,(p,color) ->
             p.mapColor(color.color)
                     .strength(5f,Float.POSITIVE_INFINITY)
                     .sound(SoundType.METAL)
-                    .noOcclusion(),
-            (b,p,c) -> new BlockItem(b,p),
-            (p,c) -> p.component(LCDataComponents.BONUS_TOOLTIP,ItemTraderBlock.TOOLTIP.asTooltip(12)));
+                    .noOcclusion());
 
     public static final DeferredHolderBundle<Integer,Block,ItemNetworkTraderBlock> ITEM_NETWORK_TRADER = registerTieredBlock("item_network_trader", ItemNetworkTraderBlock::new,(p,t) ->
             p.mapColor(MapColor.METAL)
                     .strength(5f,Float.POSITIVE_INFINITY)
                     .sound(SoundType.METAL)
                     .noOcclusion(),
-            4,
-            (b,p,t) -> new BlockItem(b,p),
-            (p,t) -> p.component(LCDataComponents.BONUS_TOOLTIP,ItemTraderBlock.TOOLTIP.asTooltip(t * 4)));
+            4);
 
     //Special Traders
     public static final DeferredBlock<ArmorTraderBlock> ARMOR_DISPLAY = register("armor_display",ArmorTraderBlock::new,p ->
             p.mapColor(MapColor.METAL)
                     .strength(5f,Float.POSITIVE_INFINITY)
                     .sound(SoundType.METAL)
-                    .noOcclusion(),
-            BlockItem::new,p -> p.component(LCDataComponents.BONUS_TOOLTIP,ItemTraderBlock.ARMOR_TOOLTIP.asTooltip(4)));
-
+                    .noOcclusion());
+    public static final DeferredBlock<TicketKioskBlock> TICKET_KIOSK = register("ticket_kiosk",TicketKioskBlock::new,p ->
+            p.mapColor(MapColor.METAL)
+                    .strength(3f,Float.POSITIVE_INFINITY)
+                    .sound(SoundType.METAL));
 
     //Paygate
     public static final DeferredBlock<PaygateBlock> PAYGATE = register("paygate",PaygateBlock::new,p ->

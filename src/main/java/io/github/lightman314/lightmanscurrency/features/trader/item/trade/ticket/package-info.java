@@ -1,6 +1,6 @@
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-package io.github.lightman314.lightmanscurrency.features.trader.item.blocks.armor;
+package io.github.lightman314.lightmanscurrency.features.trader.item.trade.ticket;
 
 import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
 

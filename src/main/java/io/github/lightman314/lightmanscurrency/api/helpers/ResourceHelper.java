@@ -21,13 +21,14 @@ public final class ResourceHelper {
     public static <T extends Resource> long getResourceCount(ResourceHandler<T> handler,Predicate<T> filter,@Nullable TransactionContext transaction)
     {
         long count = 0;
-        try(Transaction tx = Transaction.open(transaction)) {
-            for(int i = 0; i < handler.size(); ++i)
-            {
-                T resource = handler.getResource(i);
-                boolean result = filter.test(resource);
-                if(filter.test(resource))
-                    count += handler.extract(i,resource,Integer.MAX_VALUE,tx);
+        for(int i = 0; i < handler.size(); ++i)
+        {
+            T resource = handler.getResource(i);
+            if(!resource.isEmpty() && filter.test(resource)) {
+                //Have a new dummy transaction for each slot extraction to avoid accidentally moving items from items being removed
+                try(Transaction tx = Transaction.open(transaction)) {
+                    count += handler.extract(i,resource,Integer.MAX_VALUE,tx);;
+                }
             }
         }
         return count;

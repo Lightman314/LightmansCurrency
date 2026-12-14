@@ -23,7 +23,7 @@ import io.github.lightman314.lightmanscurrency.api.upgrades.UpgradeType;
 import io.github.lightman314.lightmanscurrency.api.upgrades.world.UpgradeStorage;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCUpgrades;
-import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ItemTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.AbstractItemTradeData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -53,7 +53,7 @@ public abstract class UpgradeableTradingNode<T extends TradeData> extends Tradin
                 Codec.INT.optionalFieldOf("upgradeCount",0).forGetter(n -> n.upgradeCount)
         );
     }
-    public static <N extends UpgradeableTradingNode<T>,T extends ItemTradeData> MapCodec<N> buildCodec(Codec<T> tradeCodec, Function3<Integer,Integer,List<T>,N> factory) {
+    public static <N extends UpgradeableTradingNode<T>,T extends AbstractItemTradeData> MapCodec<N> buildCodec(Codec<T> tradeCodec, Function3<Integer,Integer,List<T>,N> factory) {
         return RecordCodecBuilder.mapCodec(builder -> baseFields(builder)
                 .and(tradeCodec.listOf().fieldOf("trades").forGetter(TradingNode::getMutableTrades))
                 .apply(builder,factory));

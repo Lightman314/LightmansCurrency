@@ -24,6 +24,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.permissions.Permission
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.TradePrice;
 import io.github.lightman314.lightmanscurrency.api.world.data.WorldPosition;
 import io.github.lightman314.lightmanscurrency.features.trader.item.TradeItem;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ticket.TicketTradeItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -75,6 +76,7 @@ public final class LCFancyPacketTypes {
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<MoneyValue>> MONEY = register("money",MoneyValue.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<TradePrice>> TRADE_PRICE = register("trade_price",TradePrice.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<TradeItem>> TRADE_ITEM = register("trade_item",TradeItem.STREAM_CODEC);
+    public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<TicketTradeItem>> TICKET_TRADE_ITEM = register("ticket_trade_item",TicketTradeItem.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<Notification>> NOTIFICATION = register("notification",Notification.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<NotificationStack>> NOTIFICATION_STACK = register("notification_stack",NotificationStack.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<NotificationCategory>> NOTIFICATION_CATEGORY = register("notification_category",NotificationCategory.STREAM_CODEC);

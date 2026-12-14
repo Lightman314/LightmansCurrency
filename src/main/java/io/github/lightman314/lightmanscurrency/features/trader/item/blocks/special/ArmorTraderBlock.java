@@ -1,4 +1,4 @@
-package io.github.lightman314.lightmanscurrency.features.trader.item.blocks.armor;
+package io.github.lightman314.lightmanscurrency.features.trader.item.blocks.special;
 
 import io.github.lightman314.lightmanscurrency.api.trader.world.block.TallRotatableTraderBlock;
 import io.github.lightman314.lightmanscurrency.api.trader.world.block_entity.TraderBlockEntity;

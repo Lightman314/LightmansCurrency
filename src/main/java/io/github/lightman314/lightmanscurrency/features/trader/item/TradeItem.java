@@ -1,10 +1,12 @@
 package io.github.lightman314.lightmanscurrency.features.trader.item;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.codecs.CodecHelper;
+import io.github.lightman314.lightmanscurrency.api.codecs.partial.SPart4;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeContext;
 import io.github.lightman314.lightmanscurrency.features.trader.item.requirements.ItemMatchRequirement;
@@ -23,28 +25,38 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 public class TradeItem {
 
-    public static final Codec<TradeItem> CODEC = RecordCodecBuilder.create(builder -> builder.group(
-            ItemResource.OPTIONAL_CODEC.fieldOf("item").forGetter(r -> r.item),
-            Codec.intRange(0,Integer.MAX_VALUE).fieldOf("count").forGetter(TradeItem::getCount),
-            Codec.STRING.optionalFieldOf("name").forGetter(TradeItem::getOptionalNameChange),
-            Codec.BOOL.fieldOf("strict").forGetter(TradeItem::isStrict)
-    ).apply(builder, TradeItem::new));
-    public static final Codec<TradeItem> LENIENT_CODEC = Codec.withAlternative(CODEC,ItemStack.CODEC.xmap(stack -> {
-        TradeItem ti = TradeItem.create();
+    public static final Codec<TradeItem> CODEC = RecordCodecBuilder.create(builder -> baseFields(builder).apply(builder, TradeItem::new));
+    public static final Codec<TradeItem> LENIENT_CODEC = lenientCodec(CODEC,TradeItem::new);
+    public static final Codec<List<TradeItem>> LENIENT_LIST_CODEC = CodecHelper.lenientListCodec(LENIENT_CODEC);
+
+    public static <T extends TradeItem> Products.P4<RecordCodecBuilder.Mu<T>,ItemResource,Integer,Optional<String>,Boolean> baseFields(RecordCodecBuilder.Instance<T> builder) {
+        return builder.group(ItemResource.OPTIONAL_CODEC.optionalFieldOf("item",ItemResource.EMPTY).forGetter(r -> r.item),
+                Codec.intRange(0,Integer.MAX_VALUE).optionalFieldOf("count",0).forGetter(TradeItem::getCount),
+                Codec.STRING.optionalFieldOf("name").forGetter(TradeItem::getOptionalNameChange),
+                Codec.BOOL.optionalFieldOf("strict",true).forGetter(TradeItem::isStrict));
+    }
+    public static <T extends TradeItem> Codec<T> lenientCodec(Codec<T> strictCodec,Supplier<T> factory) { return Codec.withAlternative(strictCodec,ItemStack.CODEC.xmap(stack -> {
+        T ti = factory.get();
         ti.setStack(stack);
         return ti;
-    },TradeItem::getStack));
-    public static final Codec<List<TradeItem>> LENIENT_LIST_CODEC = CodecHelper.lenientListCodec(LENIENT_CODEC);
-    public static final StreamCodec<RegistryFriendlyByteBuf, TradeItem> STREAM_CODEC = StreamCodec.composite(
-            ItemResource.STREAM_CODEC,r -> r.item,
-            ByteBufCodecs.INT,TradeItem::getCount,
-            ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8),TradeItem::getOptionalNameChange,
-            ByteBufCodecs.BOOL,TradeItem::isStrict,
-            TradeItem::new);
+    },TradeItem::getStack)); }
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, TradeItem> STREAM_CODEC = baseStream().assemble(TradeItem::new);
+
+    public static <T extends TradeItem> SPart4<RegistryFriendlyByteBuf,T,ItemResource,Integer,Optional<String>,Boolean> baseStream(Class<T> clazz) { return baseStream(); }
+    public static <T extends TradeItem> SPart4<RegistryFriendlyByteBuf,T,ItemResource,Integer,Optional<String>,Boolean> baseStream() {
+        return new SPart4<>(
+                ItemResource.STREAM_CODEC,r -> r.item,
+                ByteBufCodecs.INT,TradeItem::getCount,
+                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8),TradeItem::getOptionalNameChange,
+                ByteBufCodecs.BOOL,TradeItem::isStrict);
+    }
 
     public static final int MAX_NAME_LENGTH = 32;
 
@@ -57,11 +69,15 @@ public class TradeItem {
     public static final TextEntry GUI_ITEM_EDIT_SEARCH = TextEntry.gui(LCApi.MODID,"item_edit.search");
     public static final TextEntry TOOLTIP_ITEM_EDIT_SCROLL = TextEntry.tooltip(LCApi.MODID,"item_edit.scroll");
 
+    private Runnable listener = () -> {};
     private UnaryOperator<ItemResource> filter = UnaryOperator.identity();
     public final TradeItem withFilter(UnaryOperator<ItemResource> filter) { this.filter = filter; return this; }
-    public static <T extends List<TradeItem>> T withFilter(T list,UnaryOperator<ItemResource> filter) { list.forEach(i -> i.withFilter(filter)); return list; }
+    public final TradeItem withListener(Runnable listener) { this.listener = listener; return this; }
 
-    private ItemResource item;
+    protected final void setChanged() { this.listener.run(); }
+
+    ItemResource item;
+    protected ItemResource getItem() { return this.item; }
 
     public ItemStack getStack() { return this.item.toStack(this.count); }
     public ItemStack getDisplayStack(TradeContext context) {
@@ -80,20 +96,31 @@ public class TradeItem {
     }
 
     public void setResource(ItemResource resource) {
-        this.item = this.filter.apply(resource);
+        ItemResource newItem = this.filter.apply(resource);
+        if(this.item.equals(newItem))
+            return;
+        this.item = newItem;
         if(this.count > this.item.getMaxStackSize())
             this.count = this.item.getMaxStackSize();
+        this.onItemChanged(this.item);
+        this.setChanged();
     }
+    protected void onItemChanged(ItemResource newItem) {}
     public void setStack(ItemStack stack) { this.setResource(ItemResource.of(stack)); this.setCount(stack.getCount()); }
 
     private int count;
     public int getCount() { return this.count; }
-    public void setCount(int count) { this.count = Math.clamp(count,0,this.item.getMaxStackSize()); }
+    public void setCount(int count) {
+        int newCount = Math.clamp(count,0,this.item.getMaxStackSize());
+        if(this.count != newCount) {
+            this.count = newCount;
+            this.setChanged();
+        }
+    }
     public boolean grow(int amount) {
-        ItemStack stack = this.item.toStack();
-        if(this.count < stack.getMaxStackSize())
+        if(this.count < this.item.getMaxStackSize())
         {
-            this.count = Math.min(stack.getMaxStackSize(),this.count + amount);
+            this.setCount(this.count + amount);
             return true;
         }
         return false;
@@ -102,7 +129,7 @@ public class TradeItem {
         ItemStack stack = this.item.toStack();
         if(this.count > 0)
         {
-            this.count = Math.max(0,this.count - amount);
+            this.setCount(Math.max(0,this.count - amount));
             if(this.count == 0)
                 this.item = ItemResource.EMPTY;
             return true;
@@ -116,39 +143,48 @@ public class TradeItem {
     private Optional<String> nameChange;
     public boolean hasNameChange() { return this.nameChange.isPresent(); }
     public Optional<String> getOptionalNameChange() { return this.nameChange; }
+    public boolean displayNameChange() { return true; }
     @Nullable
     public String getNameChange() { return this.nameChange.orElse(null); }
     public void setNameChange(String name) {
-        if(name.isBlank())
-            this.nameChange = Optional.empty();
-        else
-            this.nameChange = Optional.of(name);
+        Optional<String> newOptional = name.isBlank() ? Optional.empty() : Optional.of(name);
+        if(!newOptional.equals(this.nameChange)) {
+            this.nameChange = newOptional;
+            this.setChanged();
+        }
     }
 
     private boolean strict;
     public boolean isStrict() { return this.strict && !this.isFilter(); }
-    public void setStrict(boolean strict) { this.strict = strict; }
+    public void setStrict(boolean strict) {
+        if(this.strict != strict) {
+            this.strict = strict;
+            this.setChanged();
+        }
+    }
 
     public boolean allowStrictToggle() { return !this.isFilter(); }
 
-    public boolean isFilter() { return false; }
+    public boolean isFilter() {
+        //TODO filter impl
+        return false;
+    }
 
-    public static TradeItem create() { return new TradeItem(ItemResource.EMPTY,0,Optional.empty(),true); }
-    public static ImmutableList<TradeItem> createList(int size) {
-        ImmutableList.Builder<TradeItem> builder = ImmutableList.builderWithExpectedSize(size);
-        for(int i = 0; i < size; ++i)
-            builder.add(create());
-        return builder.build();
-    }
-    public static ImmutableList<TradeItem> createList(int size,UnaryOperator<ItemResource> filter) {
-        return withFilter(createList(size),filter);
-    }
-    public static void loadList(List<TradeItem> list,List<TradeItem> data) {
+    public static <T extends TradeItem> void loadList(List<T> list,List<T> data) {
         for(int i = 0; i < list.size() && i < data.size(); ++i)
             list.get(i).copyFrom(data.get(i));
     }
 
-    private TradeItem(ItemResource item,int count,Optional<String> nameChange,boolean strict) {
+    public static <T extends TradeItem> ImmutableList<T> createList(int size,Supplier<T> factory) { return createList(size,i -> factory.get()); }
+    public static <T extends TradeItem> ImmutableList<T> createList(int size,Function<Integer,T> factory) {
+        ImmutableList.Builder<T> builder = ImmutableList.builderWithExpectedSize(size);
+        for(int i = 0; i < size; ++i)
+            builder.add(factory.apply(i));
+        return builder.build();
+    }
+
+    public TradeItem() { this(ItemResource.EMPTY,0,Optional.empty(),true); }
+    protected TradeItem(ItemResource item,int count,Optional<String> nameChange,boolean strict) {
         this.item = item;
         this.count = count;
         this.nameChange = nameChange;
@@ -165,10 +201,12 @@ public class TradeItem {
     }
 
     public final TradeItem copy() {
-        TradeItem copy = create();
+        TradeItem copy = this.createEmpty();
         copy.copyFrom(this);
         return copy;
     }
+
+    protected TradeItem createEmpty() { return new TradeItem(); }
 
     public ItemRequirement asRequirement() {
         if(this.isFilter()) {
@@ -184,21 +222,23 @@ public class TradeItem {
 
     @Override
     public boolean equals(Object obj) {
+        if(obj == this)
+            return true;
         if(obj instanceof TradeItem other)
             return this.item.equals(other.item) && this.count == other.count && this.nameChange.equals(other.nameChange) && this.strict == other.strict;
         return false;
     }
 
-    public static List<ItemRequirement> asRequirements(List<TradeItem> items) {
+    public static List<ItemRequirement> asRequirements(List<? extends TradeItem> items) {
         return ItemRequirement.combine(items.stream().map(TradeItem::asRequirement).toList());
     }
 
-    public static List<TradeItem> combineMatching(List<TradeItem> items) {
-        List<TradeItem> list = new ArrayList<>();
+    public static <T extends TradeItem> List<T> combineMatching(List<T> items) {
+        List<T> list = new ArrayList<>();
         for(TradeItem item : items)
         {
-            //Ignore empty requirements
-            if(item.isEmpty())
+            //Ignore invalid requirements
+            if(!item.isValid())
                 continue;
             boolean add = true;
             for(TradeItem r : list)
@@ -211,12 +251,12 @@ public class TradeItem {
                 }
             }
             if(add)
-                list.add(item.copy());
+                list.add((T)item.copy());
         }
         return list;
     }
 
-    public static boolean allowedInStorage(List<TradeItem> tradeItems,ItemResource item) {
+    public static boolean allowedInStorage(List<? extends TradeItem> tradeItems,ItemResource item) {
         return tradeItems.stream().map(TradeItem::asRequirement).anyMatch(ti -> ti.test(item));
     }
 

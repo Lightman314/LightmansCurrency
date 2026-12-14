@@ -23,6 +23,7 @@
     "#lightmanscurrency:groups/large_vending_machine",
     "#lightmanscurrency:groups/item_network_trader",
     "lightmanscurrency:armor_display",
+    "lightmanscurrency:ticket_kiosk",
     "lightmanscurrency:paygate"
   ]
 }

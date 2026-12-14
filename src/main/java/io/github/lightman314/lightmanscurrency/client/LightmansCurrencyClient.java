@@ -54,6 +54,7 @@ import io.github.lightman314.lightmanscurrency.client.features.tickets.ClientTic
 import io.github.lightman314.lightmanscurrency.client.features.tickets.CouponCodeInputClientTab;
 import io.github.lightman314.lightmanscurrency.client.features.tickets.TicketPriceClient;
 import io.github.lightman314.lightmanscurrency.client.features.trader.item.ItemTradeEditClientTab;
+import io.github.lightman314.lightmanscurrency.client.features.trader.item.TicketTradeEditClientTab;
 import io.github.lightman314.lightmanscurrency.client.features.trader.item.block_entity.*;
 import io.github.lightman314.lightmanscurrency.client.features.trader.item.nodes.ClientItemStorageNode;
 import io.github.lightman314.lightmanscurrency.client.features.trader.paygate.PaygateTradeEditClientTab;
@@ -72,8 +73,10 @@ import io.github.lightman314.lightmanscurrency.features.tickets.trader.CouponCod
 import io.github.lightman314.lightmanscurrency.features.tickets.trader.TicketPrice;
 import io.github.lightman314.lightmanscurrency.features.trader.gacha.nodes.GachaStorageNode;
 import io.github.lightman314.lightmanscurrency.features.trader.item.menu.ItemTradeEditTab;
+import io.github.lightman314.lightmanscurrency.features.trader.item.menu.TicketTradeEditTab;
 import io.github.lightman314.lightmanscurrency.features.trader.item.trade.*;
 import io.github.lightman314.lightmanscurrency.features.trader.item.trade.client.ItemTradeButtonDisplay;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ticket.TicketTradeData;
 import io.github.lightman314.lightmanscurrency.features.trader.item_common.*;
 import io.github.lightman314.lightmanscurrency.client.features.trader.item_common.ItemStorageClientTab;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.menu.PaygateTradeEditTab;
@@ -144,6 +147,7 @@ public class LightmansCurrencyClient {
         //Register Trade Displays
         TradeButtonDisplay.REGISTRY.register(ItemTradeData.TYPE,ItemTradeButtonDisplay.INSTANCE);
         TradeButtonDisplay.REGISTRY.register(ArmorTradeData.TYPE,ItemTradeButtonDisplay.INSTANCE);
+        TradeButtonDisplay.REGISTRY.register(TicketTradeData.TYPE,ItemTradeButtonDisplay.INSTANCE);
         TradeButtonDisplay.REGISTRY.register(PaygateTradeData.TYPE,PaygateTradeButtonDisplay.INSTANCE);
 
         //Register Trade Price Displays
@@ -206,6 +210,7 @@ public class LightmansCurrencyClient {
                 .register(SimpleTradeEditTab.KEY,SimpleTradeEditClientTab.BUILDER)
                 .register(ItemStorageTab.KEY,ItemStorageClientTab.BUILDER)
                 .register(ItemTradeEditTab.KEY,ItemTradeEditClientTab.BUILDER)
+                .register(TicketTradeEditTab.KEY,TicketTradeEditClientTab.BUILDER)
                 .register(MoneyStorageTab.KEY,MoneyStorageClientTab.BUILDER)
                 .register(SettingsTab.KEY,SettingsClientTab.BUILDER)
                 .register(SettingsClipboardTab.KEY,SettingsClipboardClientTab.BUILDER)

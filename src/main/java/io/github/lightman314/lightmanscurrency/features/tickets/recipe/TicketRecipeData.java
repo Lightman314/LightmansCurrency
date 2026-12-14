@@ -2,7 +2,7 @@ package io.github.lightman314.lightmanscurrency.features.tickets.recipe;
 
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 
-public record TicketRecipeData(String code, int durability) implements FancyPacketMap.FancyPacketWriter {
+public record TicketRecipeData(String code,int durability) implements FancyPacketMap.FancyPacketWriter {
 
     public static final TicketRecipeData DEFAULT = new TicketRecipeData("",1);
 

@@ -1,7 +1,6 @@
 package io.github.lightman314.lightmanscurrency.api.text;
 
 import com.mojang.serialization.Codec;
-import io.github.lightman314.lightmanscurrency.api.helpers.data.BonusTooltip;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -47,13 +46,7 @@ public final class MultiLineTextEntry {
         }
         return result;
     }
-
-    public BonusTooltip asTooltip(Object... args) {
-        List<String> result = new ArrayList<>();
-        for(Object o : args)
-            result.add(o.toString());
-        return new BonusTooltip(this,List.copyOf(result));
-    }
+    public Component[] getArray(Object... objects) { return this.get(objects).toArray(Component[]::new); }
 
     public static MultiLineTextEntry tooltip(String modid, String key) { return new MultiLineTextEntry("tooltip." + modid + "." + key); }
 

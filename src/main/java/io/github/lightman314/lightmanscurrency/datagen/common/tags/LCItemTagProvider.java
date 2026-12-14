@@ -146,6 +146,7 @@ public class LCItemTagProvider extends ItemTagsProvider {
                 .addTag(LCTags.Items.TRADERS_NETWORK);
 
         this.ezTag(LCTags.Items.TRADERS_ITEM)
+                .addTag(LCTags.Items.TRADERS_ITEM_SPECIALTY)
                 .addTag(LCTags.BlocksAndItems.GROUP_DISPLAY_CASE.item())
                 .addTag(LCTags.BlocksAndItems.GROUP_SINGLE_SHELF.item())
                 .addTag(LCTags.BlocksAndItems.GROUP_DOUBLE_SHELF.item())
@@ -153,6 +154,10 @@ public class LCItemTagProvider extends ItemTagsProvider {
                 .addTag(LCTags.BlocksAndItems.GROUP_VENDING_MACHINE.item())
                 .addTag(LCTags.BlocksAndItems.GROUP_LARGE_VENDING_MACHINE.item())
                 .addTag(LCTags.BlocksAndItems.GROUP_ITEM_NETWORK_TRADERS.item());
+
+        this.ezTag(LCTags.Items.TRADERS_ITEM_SPECIALTY)
+                .add(LCBlocks.ARMOR_DISPLAY)
+                .add(LCBlocks.TICKET_KIOSK);
 
         this.tag(LCTags.Items.TRADERS_NETWORK)
                 .addTag(LCTags.BlocksAndItems.GROUP_ITEM_NETWORK_TRADERS.item());

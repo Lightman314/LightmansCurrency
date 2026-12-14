@@ -8,6 +8,7 @@ import io.github.lightman314.lightmanscurrency.features.tickets.nodes.TicketStub
 import io.github.lightman314.lightmanscurrency.features.trader.gacha.nodes.GachaStorageNode;
 import io.github.lightman314.lightmanscurrency.features.trader.item.nodes.ArmorTradesNode;
 import io.github.lightman314.lightmanscurrency.features.trader.item.nodes.ItemTradesNode;
+import io.github.lightman314.lightmanscurrency.features.trader.item.nodes.TicketTradesNode;
 import io.github.lightman314.lightmanscurrency.features.trader.item_common.ItemStorageNode;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.nodes.PaygateTradesNode;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -44,6 +45,7 @@ public final class LCTraderNodeTypes {
         register("item_storage",ItemStorageNode.TYPE);
         register("item_trades",ItemTradesNode.TYPE);
         register("armor_trades",ArmorTradesNode.TYPE);
+        register("ticket_trades",TicketTradesNode.TYPE);
         register("gacha_storage",GachaStorageNode.TYPE);
         //Paygate
         register("paygate_trades",PaygateTradesNode.TYPE);

@@ -26,13 +26,24 @@
         ]
       },
       "trigger": "minecraft:inventory_changed"
+    },
+    "ticket_trader": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lightmanscurrency:ticket_station"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "requirements": [
     [
       "has_the_recipe",
       "money",
-      "ticket_material"
+      "ticket_material",
+      "ticket_trader"
     ]
   ],
   "rewards": {

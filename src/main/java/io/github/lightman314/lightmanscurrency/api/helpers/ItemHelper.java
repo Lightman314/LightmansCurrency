@@ -85,11 +85,8 @@ public final class ItemHelper {
         return results;
     }
 
-    public static ItemStack safeGetStack(List<ItemStack> list,int index)
-    {
-        if(index < 0 || index >= list.size())
-            return ItemStack.EMPTY;
-        return list.get(index);
+    public static ItemStack safeGetStack(List<ItemStack> list,int index) {
+        return ListHelper.getOrDefault(list,index,ItemStack.EMPTY);
     }
 
     public static boolean listsMatch(List<ItemStack> list1,List<ItemStack> list2)

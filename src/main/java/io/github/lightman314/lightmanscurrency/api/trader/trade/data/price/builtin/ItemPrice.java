@@ -28,7 +28,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.resources.BuiltI
 import io.github.lightman314.lightmanscurrency.features.trader.item.TradeItem;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IItemStorageFilter;
 import io.github.lightman314.lightmanscurrency.features.trader.item.requirements.ItemRequirement;
-import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ItemTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.AbstractItemTradeData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -55,16 +55,18 @@ public class ItemPrice extends TradePrice implements IItemStorageFilter, ISearch
 
     public static final TextEntry OPTION_NAME = TextEntry.priceOption(TYPE);
 
-    private final ImmutableList<TradeItem> items = TradeItem.createList(2);
+    private final ImmutableList<TradeItem> items = TradeItem.createList(2,this::createTradeItem);
     private boolean invalidSlot(int slot) { return slot < 0 || slot >= 2; }
     public TradeItem getItem(int slot) {
         if(this.invalidSlot(slot))
-            return TradeItem.create();
+            return new TradeItem();
         return this.items.get(slot);
     }
 
     private ItemPrice() {}
     private ItemPrice(List<TradeItem> items) { TradeItem.loadList(this.items,items); }
+
+    private TradeItem createTradeItem() { return new TradeItem().withListener(this::setChanged); }
 
     @Override
     public TradePriceType<?> getType() { return TYPE; }
@@ -82,7 +84,7 @@ public class ItemPrice extends TradePrice implements IItemStorageFilter, ISearch
     protected boolean isValid() { return this.items.stream().anyMatch(item -> !item.isEmpty()); }
 
     /**
-     * @see io.github.lightman314.lightmanscurrency.features.trader.item.nodes.AbstractItemTradesNode#transferItemsFromCustomerToTrader(ItemTradeData, ResourceHandler, ResourceHandler, TradeContext) Item Trade Equivalent
+     * @see io.github.lightman314.lightmanscurrency.features.trader.item.nodes.AbstractItemTradesNode#transferItemsFromCustomerToTrader(AbstractItemTradeData, ResourceHandler, ResourceHandler, TradeContext) Item Trade Equivalent
      */
     @Override
     protected TransferResult transferFromCustomerToTrader(TradeContext context) throws TradeFailedException {

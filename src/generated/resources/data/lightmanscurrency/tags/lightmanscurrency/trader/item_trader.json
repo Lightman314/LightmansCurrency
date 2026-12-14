@@ -1,6 +1,7 @@
 {
   "values": [
     "lightmanscurrency:item_trader",
-    "lightmanscurrency:armor_display"
+    "lightmanscurrency:armor_display",
+    "lightmanscurrency:ticket_kiosk"
   ]
 }

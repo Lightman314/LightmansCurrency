@@ -170,6 +170,8 @@ public class LCModelProvider extends ModelProvider {
 
         //Armor Display
         this.tallRotatableBlockWithItem(blockModels,itemModels,LCBlocks.ARMOR_DISPLAY,this.getBlockModelID(LCBlocks.ARMOR_DISPLAY.get()));
+        //Ticket Kiosk
+        this.tallRotatableBlockWithItem(blockModels,itemModels,LCBlocks.TICKET_KIOSK);
 
         //Paygate
         this.paygateBlock(blockModels,itemModels,LCBlocks.PAYGATE);

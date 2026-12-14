@@ -124,6 +124,7 @@ public class LCRecipeProvider extends RecipeProvider {
         ShapedRecipeBuilder.shaped(this.itemHolderGetter(),RecipeCategory.MISC,LCBlocks.TICKET_STATION)
                 .unlockedBy("money",this.moneyKnowledge())
                 .unlockedBy("ticket_material",this.simpleRequirement(LCTags.Items.TICKET_MATERIAL))
+                .unlockedBy("ticket_trader",this.simpleRequirement(LCBlocks.TICKET_STATION))
                 .pattern("igi").pattern("igi").pattern("rrr")
                 .define('i',Tags.Items.INGOTS_IRON)
                 .define('g',Items.INK_SAC)
@@ -386,6 +387,19 @@ public class LCRecipeProvider extends RecipeProvider {
                 .define('i',Tags.Items.INGOTS_IRON)
                 .define('a',Items.ARMOR_STAND)
                 .save(this.output,this.id("traders/",LCBlocks.ARMOR_DISPLAY));
+
+        //Ticket Station
+        ShapedRecipeBuilder.shaped(this.itemHolderGetter(),RecipeCategory.MISC,LCBlocks.TICKET_KIOSK)
+                .unlockedBy("money",this.moneyKnowledge())
+                .unlockedBy("trader",this.traderKnowledge())
+                .unlockedBy("ticket",this.simpleRequirement(LCTags.Items.TICKET_MATERIAL))
+                .unlockedBy("ticket_station",this.simpleRequirement(LCBlocks.TICKET_STATION))
+                .pattern(" c ").pattern("isi").pattern(" x ")
+                .define('c',Tags.Items.CHESTS_WOODEN)
+                .define('i',Tags.Items.INGOTS_IRON)
+                .define('s',LCBlocks.TICKET_STATION)
+                .define('x',LCItems.TRADING_MECHANISM)
+                .save(this.output,this.id("traders/",LCBlocks.TICKET_STATION));
 
         //Paygate
         ShapedRecipeBuilder.shaped(this.itemHolderGetter(),RecipeCategory.MISC,LCBlocks.PAYGATE)

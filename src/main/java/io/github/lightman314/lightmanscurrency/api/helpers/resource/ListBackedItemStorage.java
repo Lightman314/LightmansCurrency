@@ -1,9 +1,12 @@
 package io.github.lightman314.lightmanscurrency.api.helpers.resource;
 
 import com.mojang.serialization.Codec;
+import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.codecs.CodecHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.ItemHelper;
+import io.github.lightman314.lightmanscurrency.api.helpers.ListHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.NumberHelper;
+import io.github.lightman314.lightmanscurrency.api.helpers.debug.DebugHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
@@ -57,7 +60,6 @@ public abstract class ListBackedItemStorage implements ResourceHandler<ItemResou
 
     public final boolean isEmpty() { return this.storage.stream().allMatch(ItemStack::isEmpty); }
 
-    //Shouldn't need to exagerate the size since the slotless insert method is now present for inserting items into
     @Override
     public int size() { return this.storage.size(); }
 

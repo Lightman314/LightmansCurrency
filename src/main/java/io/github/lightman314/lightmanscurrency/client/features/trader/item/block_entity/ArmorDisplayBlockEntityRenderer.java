@@ -5,7 +5,7 @@ import io.github.lightman314.lightmanscurrency.api.helpers.MathHelper;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeContext;
 import io.github.lightman314.lightmanscurrency.api.world.block.interfaces.IRotatableBlock;
-import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.armor.ArmorDisplayTraderBlockEntity;
+import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.special.ArmorDisplayTraderBlockEntity;
 import io.github.lightman314.lightmanscurrency.features.trader.item.nodes.ArmorTradesNode;
 import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ArmorTradeData;
 import net.minecraft.client.Minecraft;

@@ -2,6 +2,8 @@ package io.github.lightman314.lightmanscurrency.core;
 
 import io.github.lightman314.lightmanscurrency.LCConfig;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
+import io.github.lightman314.lightmanscurrency.api.LCTags;
+import io.github.lightman314.lightmanscurrency.api.helpers.data.ItemContents;
 import io.github.lightman314.lightmanscurrency.api.text.LCText;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketDurabilityItem;
 import io.github.lightman314.lightmanscurrency.api.upgrades.CapacityUpgradeType;
@@ -27,7 +29,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
@@ -72,8 +73,9 @@ public final class LCItems {
             p.fireResistant()
                     .component(LCDataComponents.WALLET_MAGNET_BONUS,1)
                     .component(LCDataComponents.WALLET_INVULNERABLE,Unit.INSTANCE));
-    public static final DeferredItem<WalletItem> WALLET_ENDER_DRAGON = registerWallet("wallet_ender_dragon",36,p ->
+    public static final DeferredItem<WalletItem> WALLET_ENDER_DRAGON = registerWallet("wallet_ender_dragon",42,p ->
             p.fireResistant()
+                    .delayedComponent(LCDataComponents.WALLET_UPGRADE_DATA.get(),WalletUpgradeData.buildData(LCTags.Items.WALLET_UPGRADE_MATERIAL,6,6))
                     .component(LCDataComponents.WALLET_MAGNET_BONUS,3)
                     .component(LCDataComponents.WALLET_PICKUP_SOUND,new WeightedList.Builder<Identifier>()
                             .add(WalletItem.DEFAULT_SOUND,51)
@@ -140,10 +142,14 @@ public final class LCItems {
     public static DeferredItem<Item> registerBasic(String id,UnaryOperator<Item.Properties> propertyBuilder) { return register(id,Item::new,propertyBuilder); }
 
     public static DeferredItem<WalletItem> registerWallet(String id,int capacity) { return registerWallet(id,capacity,UnaryOperator.identity()); }
-    public static DeferredItem<WalletItem> registerWallet(String id,int capacity,UnaryOperator<Item.Properties> propertyBuilder) { return registerWallet(id,(model,p) -> new WalletItem(p,model,capacity,WalletUpgradeData.DEFAULT),propertyBuilder); }
-    public static DeferredItem<WalletItem> registerWallet(String id, BiFunction<Identifier,Item.Properties,WalletItem> factory) { return registerWallet(id,factory,UnaryOperator.identity()); }
-    public static DeferredItem<WalletItem> registerWallet(String id, BiFunction<Identifier,Item.Properties,WalletItem> factory,UnaryOperator<Item.Properties> propertyBuilder) {
-        return register(id,p -> factory.apply(WalletItem.model(id),p),propertyBuilder);
+    public static DeferredItem<WalletItem> registerWallet(String id,int capacity,UnaryOperator<Item.Properties> propertyBuilder) { return register(id,WalletItem::new,p ->
+            propertyBuilder.apply(p
+                    .enchantable(10)
+                    .component(LCDataComponents.WALLET_MODEL,WalletItem.model(id))
+                    .component(LCDataComponents.WALLET_CAPACITY,capacity)
+                    .delayedComponent(LCDataComponents.WALLET_UPGRADE_DATA.get(),WalletUpgradeData.DEFAULT)
+                    .component(LCDataComponents.WALLET_CONTENTS,ItemContents.EMPTY)
+            ));
     }
 
     public static <T extends Item> DeferredItem<T> register(String id, Function<Item.Properties,T> factory) { return register(id,factory,UnaryOperator.identity()); }

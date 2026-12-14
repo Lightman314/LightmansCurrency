@@ -50,6 +50,7 @@ public final class LCTags {
         //Trader Tags
         public static final TagKey<Item> TRADERS = key("traders");
         public static final TagKey<Item> TRADERS_ITEM = key("traders/item");
+        public static final TagKey<Item> TRADERS_ITEM_SPECIALTY = key("traders/item/specialty");
         public static final TagKey<Item> TRADERS_NETWORK = key("traders/network");
 
 

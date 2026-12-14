@@ -14,7 +14,6 @@ import io.github.lightman314.lightmanscurrency.api.config.ConfigFile;
 import io.github.lightman314.lightmanscurrency.api.config.options.ConfigOption;
 import io.github.lightman314.lightmanscurrency.api.helpers.EnumHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.ItemHelper;
-import io.github.lightman314.lightmanscurrency.api.helpers.data.BonusTooltip;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.registry.DeferredHolderBundle;
 import io.github.lightman314.lightmanscurrency.api.helpers.registry.DeferredHolderBundle2;
@@ -282,6 +281,8 @@ public class LCEnglishProvider extends LanguageProvider {
         this.block(LCBlocks.ITEM_NETWORK_TRADER.getHolder(4),"Item Network Trader T4");
         //Armor Display
         this.block(LCBlocks.ARMOR_DISPLAY,"Armor Display");
+        //Ticket Kiosk
+        this.block(LCBlocks.TICKET_KIOSK,"Ticket Kiosk");
         //Paygate
         this.block(LCBlocks.PAYGATE,"Paygate");
 
@@ -351,9 +352,9 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(LCText.Upgrades.TOOLTIP_UPGRADE_TARGET_TRADER_ITEM,"Item Traders");
 
         //Bonus Tooltips
-        this.text(BonusTooltip.TOOLTIP_INFO_BLURB,"Hold SHIFT for more information.");
         this.text(ItemTraderBlock.TOOLTIP,"Item Trader:","Trades Offers: %s","Can be used to Sell, Purchase, or Barter items with other players");
         this.text(ItemTraderBlock.ARMOR_TOOLTIP,"Armor Trader:","Trades Offers: %s","Can be used to Sell, Purchase, or Barter armor pieces with other players");
+        this.text(ItemTraderBlock.TICKET_TOOLTIP,"Ticket Trader:","Trades Offers: %s","Can be used to Sell, Purchase, or Barter ticket materials with other players","Can also craft most Ticket Station recipes using the ticket materials in storage");
 
         //Cash Register Text
         this.text(CashRegisterBlockEntity.MESSAGE_NOT_LINKED,"Cash Register is not linked to any traders");

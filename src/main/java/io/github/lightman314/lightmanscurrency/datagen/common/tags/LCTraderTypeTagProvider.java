@@ -20,11 +20,10 @@ public class LCTraderTypeTagProvider extends IntrinsicHolderTagsProvider<TraderT
 
     @Override
     protected void addTags(HolderLookup.Provider registries) {
-
         this.tag(LCTags.TraderTypes.ITEM_TRADER)
                 .add(LCTraderTypes.ITEM_TRADER.get())
-                .add(LCTraderTypes.ARMOR_DISPLAY.get());
-
+                .add(LCTraderTypes.ARMOR_DISPLAY.get())
+                .add(LCTraderTypes.TICKET_KIOSK.get());
     }
 
 }

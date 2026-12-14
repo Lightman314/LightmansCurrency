@@ -17,21 +17,19 @@ public final class LCClientProxy extends LCProxy {
     public static void initialize() { setProxy(new LCClientProxy()); }
 
     private long timeDesync = 0;
-    private final Minecraft mc;
 
-    private LCClientProxy() { this.mc = Minecraft.getInstance(); }
+    private LCClientProxy() {}
 
     @Nullable
     @Override
-    public Level getDummyLevel() {
-        Level level = this.mc.level;
-        if(level == null)
-            return super.getDummyLevel();
-        return level;
+    public Level getDummyLevel(ISidedContext context) {
+        if(context.isClient())
+            return Minecraft.getInstance().level;
+        return super.getDummyLevel(context);
     }
 
     @Override
-    public boolean isSelf(Player player) { return player == this.mc.player; }
+    public boolean isSelf(Player player) { return player == Minecraft.getInstance().player; }
 
     @Override
     public List<GameProfile> getPlayerList(ISidedContext context) {
@@ -46,7 +44,7 @@ public final class LCClientProxy extends LCProxy {
 
     @Nullable
     @Override
-    public Player getLocalPlayer() { return this.mc.player; }
+    public Player getLocalPlayer() { return Minecraft.getInstance().player; }
 
     @Override
     public void setTimeDesync(long offset) { this.timeDesync = offset; }

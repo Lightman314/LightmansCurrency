@@ -1,5 +1,7 @@
 package io.github.lightman314.lightmanscurrency.features.trader.item.requirements;
 
+import io.github.lightman314.lightmanscurrency.LightmansCurrency;
+import io.github.lightman314.lightmanscurrency.api.helpers.debug.DebugHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -28,7 +30,9 @@ public class IngredientRequirement extends ItemRequirement.MultiResult {
     }
 
     @Override
-    public boolean test(ItemResource resource) { return this.ingredient.test(resource.toStack()); }
+    public boolean test(ItemResource resource) {
+        return this.ingredient.test(resource.toStack());
+    }
 
     @Override
     public boolean canMerge(ItemRequirement other) { return other instanceof IngredientRequirement ir && ir.ingredient.equals(this.ingredient); }

@@ -9,7 +9,7 @@ import io.github.lightman314.lightmanscurrency.client.features.resources.data.it
 import io.github.lightman314.lightmanscurrency.features.trader.item.TradeItem;
 import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.ItemTraderBlockEntity;
 import io.github.lightman314.lightmanscurrency.features.trader.item.nodes.AbstractItemTradesNode;
-import io.github.lightman314.lightmanscurrency.features.trader.item.trade.ItemTradeData;
+import io.github.lightman314.lightmanscurrency.features.trader.item.trade.AbstractItemTradeData;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -63,7 +63,7 @@ public class ItemTraderRenderState extends BlockEntityRenderState {
         if(node == null)
             return;
         try(TradeContext context = TradeContext.builder(trader,be.getLevel()).build()) {
-            for (ItemTradeData trade : node.getTrades()) {
+            for (AbstractItemTradeData<?> trade : node.getTrades()) {
                 TradeItemDisplay display = new TradeItemDisplay();
                 display.stock = Ints.saturatedCast(trade.getStock(context));
                 if(display.stock > 0) {
