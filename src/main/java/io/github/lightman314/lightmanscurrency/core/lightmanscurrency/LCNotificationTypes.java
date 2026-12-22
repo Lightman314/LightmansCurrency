@@ -34,6 +34,7 @@ public final class LCNotificationTypes {
         register("add_ally",ChangeAllyNotification.AddAlly.TYPE);
         register("remove_ally",ChangeAllyNotification.RemoveAlly.TYPE);
         register("edit_ally_permissions",ChangeAllyPermissionNotification.TYPE);
+        register("edit_machine_access",ChangeMachineAccessNotification.TYPE);
     }
 
     private static void register(String name,NotificationType<?> type) {

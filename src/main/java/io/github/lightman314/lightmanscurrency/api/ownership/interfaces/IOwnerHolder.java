@@ -1,6 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.ownership.interfaces;
 
 import io.github.lightman314.lightmanscurrency.api.LCApi;
+import io.github.lightman314.lightmanscurrency.api.bank_account.reference.BankReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
 import io.github.lightman314.lightmanscurrency.api.ownership.Owner;
@@ -22,6 +23,7 @@ public interface IOwnerHolder extends ISidedContext {
     default boolean isMember(PlayerReference player) { return this.getValidOwner().isMember(player); }
 
     default Component getName() { return this.getValidOwner().getName(); }
+    default BankReference asBankReference() { return this.getValidOwner().asBankReference(); }
 
     default boolean hasMemberLevels() { return this.getValidOwner().hasMemberLevels(); }
 

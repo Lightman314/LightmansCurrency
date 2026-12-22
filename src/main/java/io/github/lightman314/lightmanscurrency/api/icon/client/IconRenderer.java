@@ -8,14 +8,18 @@ import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.IconType;
 import io.github.lightman314.lightmanscurrency.api.icon.client.builtin.EmptyIconRenderer;
 
+import javax.annotation.Nullable;
+
 public abstract class IconRenderer {
 
     public static final PairedRegistry<IconType<?>,IconRenderer> REGISTRY = PairedRegistry.builder(LCRegistries.Misc.ICON_TYPE,IconRenderer.class)
             .defaultValueBuilder(IconRenderer::getEmpty).build();
     private static IconRenderer getEmpty() { return EmptyIconRenderer.INSTANCE; }
 
-    public static void extractState(FancyGuiExtractor gui,IconData icon,ScreenPosition position) { extractState(gui,icon,position.x,position.y); }
-    public static void extractState(FancyGuiExtractor gui,IconData icon,int x,int y) {
+    public static void extractState(FancyGuiExtractor gui,@Nullable IconData icon,ScreenPosition position) { extractState(gui,icon,position.x,position.y); }
+    public static void extractState(FancyGuiExtractor gui,@Nullable IconData icon, int x, int y) {
+        if(icon == null)
+            return;
         IconRenderer r = REGISTRY.getValue(icon.getType());
         r.extractRenderState(gui,icon,x,y);
     }

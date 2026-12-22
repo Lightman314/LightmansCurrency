@@ -5,6 +5,7 @@ import io.github.lightman314.lightmanscurrency.datagen.client.LCEnglishProvider;
 import io.github.lightman314.lightmanscurrency.datagen.client.LCItemPositionProvider;
 import io.github.lightman314.lightmanscurrency.datagen.client.LCModelProvider;
 import io.github.lightman314.lightmanscurrency.datagen.common.*;
+import io.github.lightman314.lightmanscurrency.datagen.common.computercraft.LCComputercraftProvider;
 import io.github.lightman314.lightmanscurrency.datagen.common.curios.LCCuriosDataProvider;
 import io.github.lightman314.lightmanscurrency.datagen.common.loot.LCLootTableProvider;
 import io.github.lightman314.lightmanscurrency.datagen.common.tags.*;
@@ -30,7 +31,8 @@ public final class LCDatagenEntry {
     {
 
         //Datapack Registries before getting the registry future
-        event.createDatapackRegistryObjects(new RegistrySetBuilder()
+        event.createDatapackRegistryObjects(
+                LCComputercraftProvider.Launcher.safeAdd(new RegistrySetBuilder())
                 .add(Registries.ENCHANTMENT,LCEnchantmentProvider::bootstrap)
                 .add(Registries.VILLAGER_TRADE,LCVillagerTradeProvider::bootstrap)
                 .add(Registries.TRADE_SET,LCTradeSetProvider::bootstrap)

@@ -11,7 +11,6 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.trad
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.TradeDisplayEntry;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
 import io.github.lightman314.lightmanscurrency.api.trader.event.TradeEvent;
-import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IAdminSettingProvider;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.templates.TradingNode;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeContext;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeData;
@@ -73,21 +72,15 @@ public abstract class TradeButtonDisplay {
 
     public void addAdditionalMessages(TradeData trade,TradeContext context,TradeEvent.Pre event) {
         TradePrice price = trade.getPrice(context);
-        if(!IAdminSettingProvider.hasInfiniteStock(context)) {
-            //Check Stock
-            if(trade.outOfStock(context))
-                event.addWarning(TradeData.TOOLTIP_OUT_OF_STOCK.get());
-
-            //Check Space (Purchase)
-            if(trade.isPurchase() && trade.showOutOfSpaceWarning(context))
-                event.addWarning(TradeData.TOOLTIP_OUT_OF_SPACE.get());
-        }
-        //Check Price Space
-        if(trade.isSale() && IAdminSettingProvider.shouldStorePrice(context) && price.showOutOfSpaceWarning(context))
-            event.addWarning(TradeData.TOOLTIP_OUT_OF_SPACE.get());
-        //Check whether they can afford this trade
-        if(trade.isSale() && price.showCannotAffordWarning(context))
-            event.addWarning(TradeData.TOOLTIP_CANNOT_AFFORD.get());
+        //Check if the trader has enough stock to fulfill the trade
+        if(trade.showOutOfStockWarning(price,context))
+            event.addWarning(TradeData.TOOLTIP_OUT_OF_STOCK);
+        //Check if the trader has enough space to store the intake
+        if(trade.showOutOfSpaceWarning(price,context))
+            event.addWarning(TradeData.TOOLTIP_OUT_OF_SPACE);
+        //Check if the customer can afford the trade
+        if(trade.showCannotAffordWarning(price,context))
+            event.addWarning(TradeData.TOOLTIP_CANNOT_AFFORD);
     }
 
     public static List<TradeDisplayEntry> single(TradeDisplayEntry entry) { return Lists.newArrayList(entry); }

@@ -28,11 +28,14 @@ public final class LCTexturedModels {
     public static final TexturedModel.Provider CARD_DISPLAY = TexturedModel.createDefault(LCTexturedModels::woolLogPlankMapping,LCModelTemplates.CARD_DISPLAY);
 
     public static final TallModelTemplate.TexturedModelProvider VENDING_MACHINE = LCModelTemplates.VENDING_MACHINE.asTexturedModelProvider(template -> TexturedModel.createDefault(LCTexturedModels::coloredInteriorExteriorMapping,template));
-
     public static final TallWideModelTemplate.TexturedModelProvider LARGE_VENDING_MACHINE = LCModelTemplates.LARGE_VENDING_MACHINE.asTexturedModelProvider(template -> TexturedModel.createDefault(LCTexturedModels::coloredInteriorExteriorMapping,template));
+
+    public static final TallModelTemplate.TexturedModelProvider FREEZER = LCModelTemplates.FREEZER.asTexturedModelProvider(template -> TexturedModel.createDefault(LCTexturedModels::concreteMapping,template));
+    public static final TexturedModel.Provider FREEZER_DOOR = TexturedModel.createDefault(LCTexturedModels::concreteMapping,LCModelTemplates.FREEZER_DOOR);
 
     public static TextureMapping mainMapping(Block block) { return TextureMapping.singleSlot(LCTextureSlots.MAIN,TextureMapping.getBlockTexture(block)); }
     public static TextureMapping woolMapping(Block block) { return TextureMapping.singleSlot(LCTextureSlots.WOOL,getWoolTexture(block)); }
+    public static TextureMapping concreteMapping(Block block) { return TextureMapping.singleSlot(LCTextureSlots.CONCRETE,getConcreteTexture(block)); }
     public static TextureMapping plankMapping(Block block) { return TextureMapping.singleSlot(LCTextureSlots.PLANK,getPlankTexture(block)); }
 
     public static TextureMapping woolLogPlankMapping(Block block) {
@@ -51,6 +54,9 @@ public final class LCTexturedModels {
 
     public static Material getWoolTexture(Block block) {
         return TextureMapping.getBlockTexture(ColorHelper.getWoolBlock(currentColor));
+    }
+    public static Material getConcreteTexture(Block block) {
+        return TextureMapping.getBlockTexture(ColorHelper.getConcreteBlock(currentColor));
     }
     public static Material getLogSideTexture(Block block) {
         return new Material(WoodHelper.getLogSideTexture(currentWood));

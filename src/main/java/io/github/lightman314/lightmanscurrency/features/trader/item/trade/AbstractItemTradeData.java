@@ -6,7 +6,6 @@ import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.codecs.CodecHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.ExtractionResults;
 import io.github.lightman314.lightmanscurrency.api.helpers.ResourceHelper;
@@ -153,7 +152,9 @@ public abstract class AbstractItemTradeData<T extends TradeItem> extends TradeDa
     }
 
     @Override
-    public boolean showOutOfSpaceWarning(TradeContext context) {
+    public boolean showOtherOutOfSpaceWarning(TradeContext context) {
+        if(!this.isPurchase())
+            return false;
         List<ItemRequirement> requirements = this.getCombinedRequirements();
         if(requirements.isEmpty())
             return false;
@@ -174,6 +175,22 @@ public abstract class AbstractItemTradeData<T extends TradeItem> extends TradeDa
             for(ResourceStack<ItemResource> stack : queryItems) {
                 int inserted = traderItems.insert(stack.resource(),stack.amount(),tx);
                 if(inserted != stack.amount())
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean showOtherCannotAffordWarning(TradeContext context) {
+        List<ItemRequirement> requirements = this.getCombinedRequirements();
+        if(requirements.isEmpty())
+            return false;
+        try(Transaction tx = Transaction.open(context.getTransaction())) {
+            ResourceHandler<ItemResource> customerItems = context.getCustomerResource(BuiltInResourceTypes.ITEM);
+            for(ItemRequirement requirement : requirements) {
+                ExtractionResults<ItemResource> results = ResourceHelper.extractFirstToTarget(customerItems,requirement,requirement.getCount(),tx);
+                if(results.totalCount() != requirement.getCount())
                     return true;
             }
         }

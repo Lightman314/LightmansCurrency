@@ -83,6 +83,8 @@ public class LCPacketHandler {
         //Player Menu Buttons
         registerC2S(CPacketViewPlayerData.TYPE,CPacketViewPlayerData.STREAM_CODEC);
         registerC2S(CPacketOpenTeamManagement.TYPE,CPacketOpenTeamManagement.STREAM_CODEC);
+        registerC2S(CPacketOpenEjectionManagement.TYPE,CPacketOpenEjectionManagement.STREAM_CODEC);
+        registerS2C(SPacketSetEjectionFlag.TYPE,SPacketSetEjectionFlag.STREAM_CODEC);
 
         //Trader Packets
         registerC2S(CPacketCollectTicketStubs.TYPE,CPacketCollectTicketStubs.STREAM_CODEC);

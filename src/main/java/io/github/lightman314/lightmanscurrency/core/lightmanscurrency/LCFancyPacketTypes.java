@@ -5,7 +5,6 @@ import io.github.lightman314.lightmanscurrency.api.LCRegistries;
 import io.github.lightman314.lightmanscurrency.api.bank_account.reference.BankReference;
 import io.github.lightman314.lightmanscurrency.api.bank_account.salary.SalaryData;
 import io.github.lightman314.lightmanscurrency.api.coins.atm.commands.ATMCommand;
-import io.github.lightman314.lightmanscurrency.api.ejection.EjectionEntry;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.keys.DualKey;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
@@ -84,7 +83,6 @@ public final class LCFancyPacketTypes {
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<SalaryData>> BANK_SALARY = register("bank_salary",SalaryData.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<ATMCommand>> ATM_COMMAND = register("atm_command",ATMCommand.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<IconData>> ICON = register("icon",IconData.STREAM_CODEC);
-    public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<EjectionEntry>> EJECTION_DATA = register("ejection_entry",EjectionEntry.STREAM_CODEC);
     public static final DeferredHolder<FancyPacketType<?>,FancyPacketType<StatEntry<?,?>>> STAT_ENTRY = register("stat_entry",StatEntry.STREAM_CODEC);
 
     private static <T> DeferredHolder<FancyPacketType<?>,FancyPacketType<T>> register(String name, StreamCodec<? super RegistryFriendlyByteBuf,T> codec) { return REGISTER.register(name,() -> new FancyPacketType<>(codec)); }

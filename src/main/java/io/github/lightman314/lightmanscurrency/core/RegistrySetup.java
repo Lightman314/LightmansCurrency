@@ -72,6 +72,7 @@ public final class RegistrySetup {
         //Misc
         LCMenuValidators.REGISTER.register(bus);
         LCIconTypes.REGISTER.register(bus);
+        LCEjectionValidators.REGISTER.register(bus);
         //Data
         LCFancyDataTypes.REGISTER.register(bus);
         LCStatTypes.REGISTER.register(bus);

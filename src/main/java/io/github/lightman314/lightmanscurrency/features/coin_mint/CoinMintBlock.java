@@ -13,13 +13,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 
 import javax.annotation.Nullable;
 
 public class CoinMintBlock extends RotatableBlock implements EntityBlock {
 
-    public CoinMintBlock(Properties properties) { super(properties); }
+    public static final VoxelShape SHAPE = box(1d,0d,1d,15d,15d,15d);
+
+    public CoinMintBlock(Properties properties) { super(properties,SHAPE); }
 
     @Override
     @Nullable

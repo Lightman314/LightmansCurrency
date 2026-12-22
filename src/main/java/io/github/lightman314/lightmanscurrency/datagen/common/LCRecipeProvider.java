@@ -36,8 +36,8 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.registries.DeferredItem;
-import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -326,6 +326,20 @@ public class LCRecipeProvider extends RecipeProvider {
                 .define('c',Tags.Items.CHESTS_WOODEN)
                 .save(this.output,this.id("traders/large_vending_machine/create"));
         this.generateColoredDyeAndWashRecipes(LCBlocks.LARGE_VENDING_MACHINE,"large_vending_machine_dyes","traders/large_vending_machine/",Pair.of("money",moneyKnowledge()),Pair.of("trader",traderKnowledge()));
+
+        //Freezer
+        for(VanillaColor color : VanillaColor.values()) {
+            ShapedRecipeBuilder.shaped(this.itemHolderGetter(),RecipeCategory.MISC,LCBlocks.FREEZER.get(color))
+                    .group("freezer_crafting")
+                    .unlockedBy("money",this.moneyKnowledge())
+                    .unlockedBy("trader",this.traderKnowledge())
+                    .pattern("igi").pattern("igi").pattern("cxc")
+                    .define('x',LCItems.TRADING_MECHANISM)
+                    .define('g',Tags.Items.GLASS_BLOCKS_COLORLESS)
+                    .define('i',ColorHelper.getConcreteBlock(color))
+                    .define('c',Tags.Items.CHESTS_WOODEN)
+                    .save(this.output,this.id("traders/freezer/" + color.getResourceSafeName()));
+        }
 
         //Item Network Traders
         ICondition networkTraderCondition = ConfigCraftingCondition.of(LCConfig.COMMON.canCraftNetworkTraders);

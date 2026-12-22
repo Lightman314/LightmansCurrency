@@ -26,12 +26,14 @@ public final class LCTraderNodeTypes {
         register("display",DisplayNode.TYPE);
         register("allies",AlliesNode.TYPE);
         register("money_storage",MoneyStorageNode.TYPE);
+        register("bank_linking",BankLinkingNode.TYPE);
         register("upgrades",UpgradeNode.TYPE);
         register("notifications",NotificationNode.TYPE);
         register("statistics",TraderStatsNode.TYPE);
         register("trade_rules",TradeRulesNode.TYPE);
         register("settings",SettingsNode.TYPE);
         register("admin_settings",AdminSettingsNode.TYPE);
+        register("customer_tracking",CustomerTrackingNode.TYPE);
         //Network Trader Nodes
         register("network",NetworkNode.TYPE);
 
@@ -40,6 +42,7 @@ public final class LCTraderNodeTypes {
 
         //Input Trader Nodes
         register("external_interactions",ExternalInteractionsNode.TYPE);
+        register("machine_access",MachineAccessNode.TYPE);
 
         //Item Traders
         register("item_storage",ItemStorageNode.TYPE);

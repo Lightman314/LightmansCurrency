@@ -40,6 +40,7 @@ public class LCBlockTagProvider extends BlockTagsProvider {
                 .addTag(LCTags.BlocksAndItems.GROUP_DISPLAY_CASE.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_VENDING_MACHINE.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_LARGE_VENDING_MACHINE.block())
+                .addTag(LCTags.BlocksAndItems.GROUP_FREEZER.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_ITEM_NETWORK_TRADERS.block())
                 .add(LCBlocks.ARMOR_DISPLAY)
                 .add(LCBlocks.TICKET_KIOSK)
@@ -58,8 +59,9 @@ public class LCBlockTagProvider extends BlockTagsProvider {
 
         //LC Tags
         this.tag(LCTags.Blocks.MULTI_BLOCK)
-                .addBundle(LCBlocks.VENDING_MACHINE)
-                .addBundle(LCBlocks.LARGE_VENDING_MACHINE)
+                .addTag(LCTags.BlocksAndItems.GROUP_VENDING_MACHINE.block())
+                .addTag(LCTags.BlocksAndItems.GROUP_LARGE_VENDING_MACHINE.block())
+                .addTag(LCTags.BlocksAndItems.GROUP_FREEZER.block())
                 .add(LCBlocks.ARMOR_DISPLAY)
                 .add(LCBlocks.TICKET_KIOSK)
                 .add(LCBlocks.ATM);
@@ -71,6 +73,7 @@ public class LCBlockTagProvider extends BlockTagsProvider {
                 .addTag(LCTags.BlocksAndItems.GROUP_CARD_DISPLAY.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_VENDING_MACHINE.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_LARGE_VENDING_MACHINE.block())
+                .addTag(LCTags.BlocksAndItems.GROUP_FREEZER.block())
                 .addTag(LCTags.BlocksAndItems.GROUP_ITEM_NETWORK_TRADERS.block())
                 .add(LCBlocks.ARMOR_DISPLAY)
                 .add(LCBlocks.TICKET_KIOSK);

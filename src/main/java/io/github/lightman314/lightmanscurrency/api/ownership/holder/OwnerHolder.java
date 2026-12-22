@@ -1,6 +1,7 @@
 package io.github.lightman314.lightmanscurrency.api.ownership.holder;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import com.mojang.serialization.Codec;
@@ -9,22 +10,24 @@ import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedCont
 import io.github.lightman314.lightmanscurrency.api.ownership.Owner;
 import io.github.lightman314.lightmanscurrency.api.ownership.interfaces.IOwnerHolder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 
 public final class OwnerHolder implements IOwnerHolder, ISidedContext.Mutable<OwnerHolder> {
 
     public static final Codec<OwnerHolder> CODEC = RecordCodecBuilder.create(builder -> builder.group(
-                    Owner.CODEC.fieldOf("backup").forGetter(o -> o.backupOwner),
+                    Owner.CODEC.optionalFieldOf("backup").forGetter(OwnerHolder::getBackup),
                     Owner.CODEC.fieldOf("owner").forGetter(o -> o.currentOwner)
             ).apply(builder,OwnerHolder::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf,OwnerHolder> STREAM_CODEC = StreamCodec.composite(
-            Owner.STREAM_CODEC,o -> o.backupOwner,
+            ByteBufCodecs.optional(Owner.STREAM_CODEC),OwnerHolder::getBackup,
             Owner.STREAM_CODEC,o -> o.currentOwner,
             OwnerHolder::new);
 
     private Owner backupOwner = Owner.getNull(this);
+    private Optional<Owner> getBackup() { return this.backupOwner.equals(this.currentOwner) ? Optional.empty() : Optional.of(this.backupOwner); }
     private Owner currentOwner = Owner.getNull(this);
 
     @Override
@@ -36,10 +39,10 @@ public final class OwnerHolder implements IOwnerHolder, ISidedContext.Mutable<Ow
     @Override
     public OwnerHolder setSidedContext(ISidedContext context) { this.parent = context; return this; }
 
-    private OwnerHolder(Owner backupOwner,Owner currentOwner) {
+    private OwnerHolder(Optional<Owner> backupOwner,Owner currentOwner) {
         this();
-        this.backupOwner = backupOwner.setSidedContext(this);
         this.currentOwner = currentOwner.setSidedContext(this);
+        this.backupOwner = backupOwner.map(o -> o.setSidedContext(this)).orElse(this.currentOwner);
     }
     public OwnerHolder() { this(ISidedContext.LOGICAL_CLIENT,() -> {});}
     public OwnerHolder(ISidedContext parent) { this(parent,o -> {}); }
@@ -69,7 +72,7 @@ public final class OwnerHolder implements IOwnerHolder, ISidedContext.Mutable<Ow
             return;
         this.currentOwner = newOwner.copyWithContext(this);
         if(this.currentOwner.alwaysValid())
-            this.backupOwner = this.currentOwner.copyWithContext(this);
+            this.backupOwner = this.currentOwner;
         this.setChanged();
     }
 
@@ -86,6 +89,10 @@ public final class OwnerHolder implements IOwnerHolder, ISidedContext.Mutable<Ow
     public int hashCode() { return Objects.hash(this.currentOwner,this.backupOwner); }
 
     @Override
-    public String toString() { return "OwnerHolder[" + this.backupOwner.toString() + ";" + this.currentOwner.toString() + "]"; }
+    public String toString() {
+        if(this.backupOwner.equals(this.currentOwner))
+            return "OwnerHolder[" + this.currentOwner + "]";
+        return "OwnerHolder[" + this.backupOwner + ";" + this.currentOwner + "]";
+    }
 
 }

@@ -11,12 +11,16 @@ import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNodeType;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageMenu;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageTab;
 import io.github.lightman314.lightmanscurrency.api.trader.TraderAPI;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.Event;
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.Nullable;
 import java.util.Iterator;
 import java.util.function.Function;
 
@@ -128,6 +132,56 @@ public abstract class TraderEvent extends Event implements ISidedContext {
         public TraderDeletedEvent(TraderData trader) { super(trader); }
     }
 
+
+    /**
+     * @see BlockMined
+     */
+    public static abstract class CreateTraderDrop extends NullableDirect {
+
+        private final Level level;
+        public Level getLevel() { return this.level; }
+
+        private final BlockPos pos;
+        public BlockPos getPos() { return this.pos; }
+
+        private final BlockState state;
+        public BlockState getState() { return this.state; }
+
+        private final ItemStack stack;
+        public ItemStack getStack() { return this.stack; }
+
+        public CreateTraderDrop(@Nullable TraderData trader,Level level,BlockPos pos,BlockState state,ItemStack stack) {
+            super(trader,level::isClientSide);
+            this.level = level;
+            this.pos = pos;
+            this.state = state;
+            this.stack = stack;
+        }
+
+        /**
+         * Posted when a traders block is broken either legally by its player or illegally by a machine/command<br>
+         * The resulting ItemStack is then either given to the player or safely ejected to be retrieved later<br>
+         * Listen if you need to copy additional data components to the item stack when a trader is returned to its item form in this situation
+         */
+        public static class BlockMined extends CreateTraderDrop {
+            public BlockMined(@Nullable TraderData trader, Level level, BlockPos pos, BlockState state, ItemStack stack) {
+                super(trader, level, pos, state, stack);
+            }
+        }
+
+        /**
+         * Posted when a traders block is deleted and the traders normal item is given back to the player who deleted it<br>
+         * At this point the trader is not yet deleted, but it will be very soon
+         * Listen if you need to copy additional data components to the item stack when a trader is returned to its item form in this situation
+         */
+        public static class TraderDeleted extends CreateTraderDrop {
+            public TraderDeleted(@Nullable TraderData trader, Level level, BlockPos pos, BlockState state, ItemStack stack) {
+                super(trader, level, pos, state, stack);
+            }
+        }
+
+    }
+
     public static class TraderResourceWrapperEvent extends NullableDirect {
 
         private final TradeContext.Builder builder;
@@ -138,7 +192,6 @@ public abstract class TraderEvent extends Event implements ISidedContext {
         }
 
         public void addResourceWrapper(ResourceWrapper<?,?> wrapper) { this.builder.withResourceWrapper(wrapper); }
-
     }
 
 }

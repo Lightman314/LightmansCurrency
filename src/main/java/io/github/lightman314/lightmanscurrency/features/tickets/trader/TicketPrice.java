@@ -10,6 +10,7 @@ import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IItemStorageFilter;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.ITradeInteractionHandler;
+import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.SaleOnlyTradePrice;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketHelper;
 import io.github.lightman314.lightmanscurrency.features.tickets.resources.ticket.TicketResourceHandler;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketTradeResources;
@@ -20,7 +21,6 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeContext;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeFailedException;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeResult;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeData;
-import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeDirection;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.TradeEditContext;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.TradeSlot;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.TradePrice;
@@ -42,9 +42,8 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.Optional;
-import java.util.Set;
 
-public class TicketPrice extends TradePrice implements IItemStorageFilter {
+public class TicketPrice extends SaleOnlyTradePrice implements IItemStorageFilter {
 
     private static final MapCodec<TicketPrice> MAP_CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
             CodecHelper.dualFieldCodec(BuiltInRegistries.ITEM.byNameCodec(),"display","master").forGetter(p -> p.displayTicket),
@@ -117,9 +116,6 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
     }
 
     @Override
-    public Set<TradeDirection> supportedTradeTypes() { return SALE_ONLY_SET; }
-
-    @Override
     public boolean maySupportTrade(TraderData trader,TradeData trade) { return true; }
 
     @Override
@@ -137,19 +133,8 @@ public class TicketPrice extends TradePrice implements IItemStorageFilter {
         return TransferResult.success(new TicketPriceReceipt(this.ticketID,this.count));
     }
 
-    @Override
-    protected TransferResult transferFromTraderToCustomer(TradeContext context) { return TransferResult.FAILED_TO_TAKE; }
-
     private static TicketStubCollector getTraderStubCollector(TradeContext context) {
         return context.hasTraderResource(TicketTradeResources.STUB_COLLECTOR) ? context.getTraderResource(TicketTradeResources.STUB_COLLECTOR) : context.getTraderResource(TicketTradeResources.TICKET_HANDLER);
-    }
-
-    @Override
-    public long getAvailableStock(TradeContext context) {
-        if(!this.isValid())
-            return 0;
-        TicketResourceHandler ticketHandler = context.getCustomerResource(TicketTradeResources.TICKET_HANDLER);
-        return ticketHandler.getCount(this.ticketID) / this.count;
     }
 
     @Override

@@ -11,6 +11,7 @@ import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.helpers.time.TimeUnit;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.TraderStorageScreen;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.builtin.AdvancedTradeEditClientTab;
+import io.github.lightman314.lightmanscurrency.api.trader.trade.data.DescriptionData;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.IDescriptionTrade;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.TradeSlot;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageMenu;
@@ -84,7 +85,7 @@ public class PaygateTradeEditClientTab extends AdvancedTradeEditClientTab<Paygat
                 .ofWidth(area.width - 30)
                 .withStartingValue(trade == null ? "" : trade.getDescription())
                 .withHandler(this.getCommonTab()::setDescription)
-                .withMaxLength(32)
+                .withMaxLength(DescriptionData.MAX_DESCRIPTION_LENGTH)
                 .visible(this::descriptionEditMode)
                 .withOldWidget(this.descriptionInput)
                 .build());
@@ -93,7 +94,7 @@ public class PaygateTradeEditClientTab extends AdvancedTradeEditClientTab<Paygat
                 .atPos(area.pos.offset(15,110))
                 .ofWidth(area.width - 30)
                 .withStartingValue(trade == null ? "" : trade.getTooltip())
-                .withMaxLength(256)
+                .withMaxLength(DescriptionData.MAX_TOOLTIP_LENGTH)
                 .withHandler(this.getCommonTab()::setTooltip)
                 .visible(this::tooltipEditMode)
                 .withOldWidget(this.tooltipInput)

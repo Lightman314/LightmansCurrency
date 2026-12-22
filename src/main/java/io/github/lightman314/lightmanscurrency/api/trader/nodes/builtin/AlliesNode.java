@@ -97,6 +97,8 @@ public class AlliesNode extends SimpleSyncedNode implements IPermissionSource, I
 
     public final <T> T getAllyPermissionValue(Permission<T> permission)
     {
+        if(this.getTrader().isPermissionBlocked(permission))
+            return permission.getEmpty();
         PermissionValue<T> value = (PermissionValue<T>)this.permissions.get(permission);
         if(value != null)
             return value.get();

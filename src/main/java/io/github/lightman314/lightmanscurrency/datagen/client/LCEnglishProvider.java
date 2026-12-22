@@ -41,6 +41,7 @@ import io.github.lightman314.lightmanscurrency.api.teams.data.TeamOwner;
 import io.github.lightman314.lightmanscurrency.api.text.*;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.IDescriptionTrade;
 import io.github.lightman314.lightmanscurrency.features.commands.LCBankCommand;
+import io.github.lightman314.lightmanscurrency.features.ejection.EjectionManagerMenu;
 import io.github.lightman314.lightmanscurrency.features.teams.menu.TeamManagerMenu;
 import io.github.lightman314.lightmanscurrency.features.teams.menu.tabs.*;
 import io.github.lightman314.lightmanscurrency.features.tickets.data.EncryptedCodeEntry;
@@ -274,6 +275,8 @@ public class LCEnglishProvider extends LanguageProvider {
         this.coloredBlock(LCBlocks.VENDING_MACHINE,color -> color + " Vending Machine");
         //Large Vending Machine
         this.coloredBlock(LCBlocks.LARGE_VENDING_MACHINE,color -> "Large " + color + " Vending Machine");
+        //Freezer
+        this.coloredBlock(LCBlocks.FREEZER,color -> color + " Freezer");
         //Item Network Traders
         this.block(LCBlocks.ITEM_NETWORK_TRADER.getHolder(1),"Item Network Trader T1");
         this.block(LCBlocks.ITEM_NETWORK_TRADER.getHolder(2),"Item Network Trader T2");
@@ -451,6 +454,10 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(TeamOwnerTab.TOOLTIP_DISBAND,"WARNING: Cannot be undone!","All team-related data such as the Bank Account balance, statistics, and members will be lost!");
         this.text(TeamOwnerTab.GUI_ID,"Team ID: %s");
 
+        //Ejection
+        this.text(EjectionManagerMenu.NAME,"Ejected Items");
+        this.text(EjectionManagerMenu.TOOLTIP_OPEN,"Manage Ejected Items");
+
         //Bank Account
         this.text(BankAccount.GUI_BANK_ACCOUNT_NAME,"%s's Bank Account");
 
@@ -548,7 +555,6 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(DisplayNode.VALUE_TRADER_NAME,"Trader Name");
         this.text(DisplayNode.VALUE_CUSTOM_ICON,"Terminal Icon");
         this.text(DisplayNode.VALUE_SEARCH_BOX,"Search Box");
-
         this.text(DisplayNode.BUTTON_CHANGE_NAME,"Change Name");
         this.text(DisplayNode.BUTTON_RESET_NAME,"Reset Name");
         this.text(DisplayNode.GUI_ALWAYS_SHOW_SEARCH,"Enable Search Box");
@@ -560,6 +566,19 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(ExternalInteractionsNode.NAME,"External Interaction Settings");
         this.text(ExternalInteractionsNode.VALUE_SETTINGS_DUMB,"External Interaction States");
         this.text(ExternalInteractionsNode.VALUE_SETTINGS,"External Interaction Side: ");
+        //Machine Access Node
+        this.text(MachineAccessNode.NAME,"Machine Access Settings");
+        this.text(MachineAccessNode.VALUE_ACCESS_SETTINGS,"Access Entries: ");
+        this.text(MachineAccessNode.BUTTON_MACHINE_STATUS,"%1$s -> %2$s");
+        this.text(MachineAccessNode.TOOLTIP_SELECT_MACHINE,"Click to Change Access Level");
+        this.text(MachineAccessNode.AccessLevel.TEXT.get(MachineAccessNode.AccessLevel.NONE),"No Access");
+        this.text(MachineAccessNode.AccessLevel.TEXT.get(MachineAccessNode.AccessLevel.ALLY),"Ally Access");
+        this.text(MachineAccessNode.AccessLevel.TEXT.get(MachineAccessNode.AccessLevel.ADMIN),"Admin Access");
+
+        //Bank Link Node
+        this.text(BankLinkingNode.NAME,"Bank Link Settings");
+        this.text(BankLinkingNode.VALUE_BANK_LINK,"Account Linked");
+        this.text(BankLinkingNode.GUI_LINK_TO_ACCOUNT,"Link With Bank Account");
         //Owner Settings
         this.text(OwnerNode.NAME,"Trader Ownership");
         this.text(OwnerNode.VALUE_OWNER,"Trader Owner");
@@ -787,8 +806,11 @@ public class LCEnglishProvider extends LanguageProvider {
         this.permissionEntry(LCPermissions.BREAK_TRADER,TriStatePermission.HIGH,"Move & Delete");
         this.permission(LCPermissions.TRANSFER_OWNERSHIP,"Transfer Ownership","Allows the player to change the owner of this machine.");
         //TODO Trader Interface Permission
-        this.permission(LCPermissions.EXTERNAL_ACCESS_SETTINGS,"External Access Settings","Allows the player to change with physical sides of the machine can have product inserted or extracted through automation.");
-        //TODO CC Authorization Permission
+        this.permission(LCPermissions.EXTERNAL_ACCESS_SETTINGS,"External Access Settings","Allows the player to change which physical sides of the machine can have product inserted or extracted through automation.");
+        this.permission(LCPermissions.MACHINE_ACCESS_SETTINGS,"Machine Access Settings","Allows the player to grant machines like CC computers editing perimissions for this trader");
+        this.permissionEntry(LCPermissions.MACHINE_ACCESS_SETTINGS,TriStatePermission.NONE,"None");
+        this.permissionEntry(LCPermissions.MACHINE_ACCESS_SETTINGS,TriStatePermission.LOW,"Ally Level");
+        this.permissionEntry(LCPermissions.MACHINE_ACCESS_SETTINGS,TriStatePermission.HIGH,"Admin Level");
 
         //Notifications
         this.text(Notification.NOTIFICATION_FORMAT_GENERAL,"%1$s: %2$s");
@@ -822,6 +844,8 @@ public class LCEnglishProvider extends LanguageProvider {
         this.text(ChangeAllyNotification.RemoveAlly.TEXT,"%1$s removed %2$s from the list of allies");
 
         this.text(ChangeAllyPermissionNotification.TEXT,"%1$s changed allies %2$s permission to %3$s");
+
+        this.text(ChangeMachineAccessNotification.TEXT,"%1$s changed machine %2$s access level to %3$s");
 
         //Stats
         this.text(StatViewer.GUI_STAT_LABEL,"%s: ");
@@ -1329,6 +1353,7 @@ public class LCEnglishProvider extends LanguageProvider {
         this.jadeConfigEnum(TraderComponentProvider.CONFIG_TITLE_DISPLAY,TraderComponentProvider.TitleDisplayMode.NAME_ONLY,"Name Only");
         this.jadeConfigEnum(TraderComponentProvider.CONFIG_TITLE_DISPLAY,TraderComponentProvider.TitleDisplayMode.OWNER_ONLY,"Owner Only");
         this.jadeConfigEnum(TraderComponentProvider.CONFIG_TITLE_DISPLAY,TraderComponentProvider.TitleDisplayMode.NONE,"Nothing");
+        this.jadeConfig(TraderComponentProvider.CONFIG_TRADER_ID,"Show Trader ID");
         this.jadeConfig(TraderComponentProvider.CONFIG_SHOW_STORAGE,"Show Trader Storage");
         this.jadeConfig(TraderComponentProvider.CONFIG_TRADE_COUNT,"Trades to Display");
         this.jadeConfig(TraderComponentProvider.CONFIG_CYCLE_TIME,"Cycle Time in ms");

@@ -1,9 +1,9 @@
 package io.github.lightman314.lightmanscurrency.api.trader.world.block;
 
-import io.github.lightman314.lightmanscurrency.LCConfig;
 import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderState;
+import io.github.lightman314.lightmanscurrency.api.trader.event.TraderEvent;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.WorldNode;
 import io.github.lightman314.lightmanscurrency.api.trader.world.block_entity.TraderBlockEntity;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
@@ -32,6 +32,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 import javax.annotation.Nullable;
 import java.util.function.BiFunction;
@@ -96,7 +97,7 @@ public abstract class TraderBlock extends EasyBlock implements TraderEntityBlock
                 be.flagAsLegalBreak();
                 TraderData trader = be.getTrader();
                 //Give the trader to the player
-                ItemStack drop = createTraderDrop(state,trader,LCApi.isInAdminMode(player));
+                ItemStack drop = this.createTraderDrop(level,pos,state,trader,LCApi.isInAdminMode(player));
                 if(trader != null)
                 {
                     //Change the traders state to make it inaccessible to other players
@@ -111,10 +112,11 @@ public abstract class TraderBlock extends EasyBlock implements TraderEntityBlock
             return false;
     }
 
-    protected ItemStack createTraderDrop(BlockState state,@Nullable TraderData trader,boolean allowAccess) {
+    public ItemStack createTraderDrop(Level level,BlockPos pos,BlockState state,@Nullable TraderData trader,boolean allowAccess) {
         ItemStack drop = new ItemStack(state.getBlock());
         if(trader != null)
             drop.set(LCDataComponents.STORED_TRADER,new StoredTrader(trader,allowAccess));
+        NeoForge.EVENT_BUS.post(new TraderEvent.CreateTraderDrop.BlockMined(trader,level,pos,state,drop));
         return drop;
     }
 
@@ -122,35 +124,6 @@ public abstract class TraderBlock extends EasyBlock implements TraderEntityBlock
     protected void affectNeighborsAfterRemoval(BlockState state,ServerLevel level,BlockPos pos,boolean movedByPiston) {
         //Delete all other blocks
         this.removeOtherParts(level,pos,state);
-        //Only perform this check on the actual block entity
-        if(level.getBlockEntity(pos) instanceof TraderBlockEntity be)
-        {
-            //End the tracking regardless of whether the break is legal
-            be.tracking.clearAll();
-            //Do nothing else if the break is legal
-            if(be.isLegalBreak())
-                return;
-            //Eject the trader if the break wasn't legal
-            TraderData trader = be.getTrader();
-            if(trader != null)
-            {
-                ItemStack drop = createTraderDrop(state,trader,false);
-                TraderState newState;
-                if(LCConfig.SERVER.safelyEjectMachineContents.get()) {
-                    //Eject the trader
-                    LCApi.getEjectionAPI().ejectData(trader.getOwner(),drop);
-                    newState = TraderState.EJECTED;
-                }
-                else {
-                    Block.popResource(level,pos,drop);
-                    newState = TraderState.HELD_AS_ITEM;
-                }
-                //Update the world state
-                WorldNode node = trader.getNode(WorldNode.TYPE);
-                if(node != null)
-                    node.setState(newState);
-            }
-        }
     }
 
     protected void removeOtherParts(LevelAccessor level,BlockPos pos,BlockState state) { }
@@ -160,11 +133,9 @@ public abstract class TraderBlock extends EasyBlock implements TraderEntityBlock
             level.setBlock(pos,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
     }
 
-
-
-    public static <T,BE extends TraderBlockEntity> void registerCapability(RegisterCapabilitiesEvent event, BlockCapability<T, Direction> capability, Supplier<BlockEntityType<BE>> blockEntity, BiFunction<TraderData,Direction,T> getter) { registerCapability(event,capability,blockEntity.get(),getter); }
-    public static <T,BE extends TraderBlockEntity> void registerCapability(RegisterCapabilitiesEvent event, BlockCapability<T, Direction> capability,BlockEntityType<BE> blockEntity,BiFunction<TraderData,Direction,T> getter) {
-        //Register as block capability instead of BE capability so that it doesn't need t
+    public static <T> void registerCapability(RegisterCapabilitiesEvent event, BlockCapability<T,Direction> capability,Supplier<? extends BlockEntityType<? extends TraderBlockEntity>> blockEntity,BiFunction<TraderData,Direction,T> getter) { registerCapability(event,capability,blockEntity.get(),getter); }
+    public static <T> void registerCapability(RegisterCapabilitiesEvent event, BlockCapability<T,Direction> capability,BlockEntityType<? extends TraderBlockEntity> blockEntity,BiFunction<TraderData,Direction,T> getter) {
+        //Register as block capability instead of BE capability so that it still functions for multi-block traders that don't have a trader BE on all blocks
         event.registerBlock(capability,(level,pos,state,be,trueSide) -> {
             TraderBlockEntity tbe = null;
             if(be instanceof TraderBlockEntity t)

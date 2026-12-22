@@ -38,7 +38,8 @@ public class LCItemTagProvider extends ItemTagsProvider {
             this.ezTag(color.getDyedTag())
                     .addBundlePart2(LCBlocks.CARD_DISPLAY,color)
                     .add(LCBlocks.VENDING_MACHINE.get(color))
-                    .add(LCBlocks.LARGE_VENDING_MACHINE.get(color));
+                    .add(LCBlocks.LARGE_VENDING_MACHINE.get(color))
+                    .add(LCBlocks.FREEZER.get(color));
         }
 
         //Money Tags

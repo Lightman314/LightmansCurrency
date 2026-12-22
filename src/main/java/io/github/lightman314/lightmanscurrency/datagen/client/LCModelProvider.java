@@ -14,6 +14,7 @@ import io.github.lightman314.lightmanscurrency.datagen.client.models.LCTexturedM
 import io.github.lightman314.lightmanscurrency.datagen.client.models.multi.TallModelTemplate;
 import io.github.lightman314.lightmanscurrency.datagen.client.models.multi.TallWideModelTemplate;
 import io.github.lightman314.lightmanscurrency.client.features.colors.InvertedDyeColor;
+import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.special.FreezerBlock;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.blocks.PaygateBlock;
 import io.github.lightman314.lightmanscurrency.features.wallet.WalletItem;
 import net.minecraft.client.color.item.Constant;
@@ -161,6 +162,9 @@ public class LCModelProvider extends ModelProvider {
         this.tallRotatableColoredBlockWithItem(blockModels,itemModels,LCBlocks.VENDING_MACHINE,LCTexturedModels.VENDING_MACHINE);
         setCurrentDirectory(LCApi.id("large_vending_machine"));
         this.tallWideRotatableColoredBlockWithItem(blockModels,itemModels,LCBlocks.LARGE_VENDING_MACHINE,LCTexturedModels.LARGE_VENDING_MACHINE);
+        setCurrentDirectory(LCApi.id("freezer"));
+        this.freezerBlock(blockModels,itemModels,LCBlocks.FREEZER,LCTexturedModels.FREEZER,LCTexturedModels.FREEZER_DOOR);
+
 
         //Item Network Traders
         this.rotatableBlockWithItem(blockModels,itemModels,LCBlocks.ITEM_NETWORK_TRADER.get(1));
@@ -183,6 +187,10 @@ public class LCModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(i,ItemModelUtils.plainModel(this.getItemModelID(i)));
     }
 
+    protected final void createDummyItemFile(ItemModelGenerators itemModels,Identifier itemID,Identifier modelLocation) {
+        itemModels.itemModelOutput.register(itemID,new ClientItem(ItemModelUtils.plainModel(modelLocation),ClientItem.Properties.DEFAULT));
+    }
+
     protected final void simpleWallet(ItemModelGenerators itemModels,Supplier<? extends WalletItem> wallet) { this.simpleWallet(itemModels,wallet,true); }
     protected final void simpleWallet(ItemModelGenerators itemModels,Supplier<? extends WalletItem> wallet,boolean buildModel) {
         Identifier walletID = this.getItemID(wallet.get());
@@ -191,7 +199,7 @@ public class LCModelProvider extends ModelProvider {
         if(buildModel) //Build a basic hip model
             LCModelTemplates.WALLET_HIP.create(hipModel.withPrefix("item/"),TextureMapping.singleSlot(LCTextureSlots.MAIN,new Material(walletID.withPrefix("item/wallet_hip/"))),itemModels.modelOutput);
         itemModels.generateFlatItem(wallet.get(),ModelTemplates.FLAT_ITEM);
-        itemModels.itemModelOutput.register(hipModel,new ClientItem(ItemModelUtils.plainModel(hipModel.withPrefix("item/")),ClientItem.Properties.DEFAULT));
+        this.createDummyItemFile(itemModels,hipModel,hipModel.withPrefix("item/"));
     }
 
     protected final void normalItem(ItemModelGenerators itemModels,Supplier<? extends ItemLike> item) { this.normalItem(itemModels,item.get().asItem()); }
@@ -338,6 +346,19 @@ public class LCModelProvider extends ModelProvider {
             Variant bottom = new Variant(model.createBottom(b,blockModels.modelOutput));
             Variant item = new Variant(model.createItem(b,blockModels.modelOutput));
             this.tallRotatableBlockWithItem(blockModels,itemModels,b,top,bottom,item);
+        });
+    }
+
+    protected final <T extends FreezerBlock> void freezerBlock(BlockModelGenerators blockModels,ItemModelGenerators itemModels,DeferredHolderBundle<VanillaColor,Block,T> block,TallModelTemplate.TexturedModelProvider model,TexturedModel.Provider doorModel) {
+        forEachColor(color -> {
+            T b = block.get(color);
+            Variant top = new Variant(model.createTop(b,blockModels.modelOutput));
+            Variant bottom = new Variant(model.createBottom(b,blockModels.modelOutput));
+            Variant item = new Variant(model.createItem(b,blockModels.modelOutput));
+            Identifier doorID = b.getDoorModel();
+            Variant door = new Variant(doorModel.create(b,blockModels.modelOutput));
+            this.tallRotatableBlockWithItem(blockModels,itemModels,b,top,bottom,item);
+            this.createDummyItemFile(itemModels,b.getDoorModel(),door.modelLocation());
         });
     }
 

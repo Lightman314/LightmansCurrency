@@ -154,6 +154,8 @@ public class TradeItem {
         }
     }
 
+    public boolean isSimple() { return this.isStrict(); }
+
     private boolean strict;
     public boolean isStrict() { return this.strict && !this.isFilter(); }
     public void setStrict(boolean strict) {

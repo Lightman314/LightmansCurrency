@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.money.resource.builtin;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import io.github.lightman314.lightmanscurrency.api.money.resource.MoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.helpers.keys.DualKey;
@@ -50,7 +49,7 @@ public class UnlimitedMoneyStorage extends SnapshotJournal<Unit> implements Mone
     }
 
     @Override
-    public List<MoneyValue> getAllResources() { return ImmutableList.copyOf(this.storage.values()); }
+    public List<MoneyValue> getAllResources() { return List.copyOf(this.storage.values()); }
 
     @Override
     public MoneyValue getResource(DualKey key) { return this.storage.getOrDefault(key,MoneyValue.empty()); }

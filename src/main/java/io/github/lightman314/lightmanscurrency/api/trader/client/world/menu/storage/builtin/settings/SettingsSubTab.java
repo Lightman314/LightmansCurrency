@@ -36,6 +36,8 @@ public abstract class SettingsSubTab extends TraderStorageClientTabWithSubTabs.S
         @Nullable
         protected final T getNode() { return this.getNode(this.nodeType); }
 
+        @Nullable
+        protected final <X> X getNodeValue(Function<T,X> getter) { return this.getNodeValue(this.nodeType,getter); }
         protected final <X> X getNodeValue(Function<T,X> getter,X defaultValue) { return this.getNodeValue(this.nodeType,getter,defaultValue); }
 
         public final void sendSettingRequest(FancyPacketMap message) { this.sendSettingRequest(this.nodeType,message); }

@@ -12,6 +12,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.data.TraderSource;
 import io.github.lightman314.lightmanscurrency.api.trader.event.CustomerMenuTabsEvent;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.MoneyStorageNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.ICustomerMenuProvider;
+import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IMenuTrackingNode;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.managers.MenuTrackingManager;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.TrackingLevel;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeContext;
@@ -73,6 +74,7 @@ public abstract class AbstractTabbedCustomerMenu extends TabbedMenu.Validated<Ab
         super(menuType,containerId, player,validator);
         this.addCheck(this::isSourceValid);
         this.trackingManager = new MenuTrackingManager(this.source,player,TrackingLevel.CUSTOMER);
+        IMenuTrackingNode.onPlayerOpenMenu(this.source,player,validator);
     }
 
     @Override
@@ -116,6 +118,7 @@ public abstract class AbstractTabbedCustomerMenu extends TabbedMenu.Validated<Ab
     public void removed(Player player) {
         super.removed(player);
         this.trackingManager.onClose();
+        IMenuTrackingNode.onPlayerCloseMenu(this.source,player);
     }
 
     @Override

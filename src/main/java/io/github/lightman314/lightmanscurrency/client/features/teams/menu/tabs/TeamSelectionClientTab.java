@@ -6,8 +6,8 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.button.Text
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.text.TextBoxWrapper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.teams.LCTeam;
 import io.github.lightman314.lightmanscurrency.client.features.teams.menu.TeamManagerClientTab;
 import io.github.lightman314.lightmanscurrency.client.features.teams.menu.TeamManagerScreen;
@@ -28,7 +28,7 @@ public class TeamSelectionClientTab extends TeamManagerClientTab<TeamSelectionTa
     }
 
     @Override
-    public IconData getIcon() { return SpriteIcon.of(LCApi.id("icon/counting")); }
+    public IconData getIcon() { return CommonIcons.COUNTING; }
 
     @Override
     public Component getName() { return TeamSelectionTab.TOOLTIP.get(); }

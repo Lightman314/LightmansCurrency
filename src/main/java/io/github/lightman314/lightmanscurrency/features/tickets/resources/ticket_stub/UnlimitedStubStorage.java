@@ -23,6 +23,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -40,6 +41,7 @@ public class UnlimitedStubStorage extends SnapshotJournal<Void> implements Ticke
     public UnlimitedStubStorage withListener(FancyPacketMap.Listener listener) { this.listener = listener; return this; }
 
     private final Map<Item,Long> storage = new HashMap<>();
+    public final Map<Item,Long> getStorage() { return Collections.unmodifiableMap(this.storage); }
     private final Map<Item,Snapshot> snapshots = new HashMap<>();
 
     public UnlimitedStubStorage() { }

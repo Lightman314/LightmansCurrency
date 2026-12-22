@@ -13,6 +13,8 @@ import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.bank_account.notifications.BankInterestNotification;
 import io.github.lightman314.lightmanscurrency.api.bank_account.notifications.LowBalanceNotification;
 import io.github.lightman314.lightmanscurrency.api.bank_account.reference.BankReference;
+import io.github.lightman314.lightmanscurrency.api.bank_account.resources.BankNotificationGenerator;
+import io.github.lightman314.lightmanscurrency.api.bank_account.resources.InteractionNotificationWrapper;
 import io.github.lightman314.lightmanscurrency.api.bank_account.salary.SalaryData;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.IRegistryAccess;
 import io.github.lightman314.lightmanscurrency.api.helpers.interfaces.ISidedContext;
@@ -204,6 +206,8 @@ public class BankAccount extends IRegistryAccess.WithHolder implements SortableM
 
     @Override
     public MoneyResourceHandler getMoneyResourceHandler() { return this.storage; }
+
+    public SortableMoneyResourceHandler notifyingHandler(BankNotificationGenerator generator) { return new InteractionNotificationWrapper(generator,this); }
 
     private final Map<DualKey,MoneyValue> notificationLevels = new HashMap<>();
 

@@ -121,6 +121,7 @@ public final class LCCreativeGroups {
                         ezPop(p,LCBlocks.CARD_DISPLAY);
                         ezPop(p,LCBlocks.VENDING_MACHINE);
                         ezPop(p,LCBlocks.LARGE_VENDING_MACHINE);
+                        ezPop(p,LCBlocks.FREEZER);
                         ezPop(p,LCBlocks.ITEM_NETWORK_TRADER);
                         p.accept(LCBlocks.ARMOR_DISPLAY);
                         p.accept(LCBlocks.TICKET_KIOSK);
@@ -158,6 +159,7 @@ public final class LCCreativeGroups {
             ezPop(event,LCBlocks.DISPLAY_CASE);
             ezPop(event,LCBlocks.VENDING_MACHINE);
             ezPop(event,LCBlocks.LARGE_VENDING_MACHINE);
+            ezPop(event,LCBlocks.FREEZER);
         }
         if(event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
             //Add the paygate as a redstone block

@@ -27,8 +27,13 @@ public final class LCModelTemplates {
         withPrefix(new ModelTemplate(Optional.of(LCApi.id("block/vending_machine/base" + type)),Optional.of(type),LCTextureSlots.INTERIOR,LCTextureSlots.EXTERIOR),"vending_machine/").withCustomBlockKey(LCModelTemplates::getColoredKey)
     );
     public static final TallWideModelTemplate LARGE_VENDING_MACHINE = TallWideModelTemplate.create(type ->
-        withPrefix(new ModelTemplate(Optional.of(LCApi.id("block/large_vending_machine/base" + type)),Optional.of(type),LCTextureSlots.INTERIOR,LCTextureSlots.EXTERIOR),"large_vending_machine/").withCustomBlockKey(LCModelTemplates::getColoredKey)
+            withPrefix(new ModelTemplate(Optional.of(LCApi.id("block/large_vending_machine/base" + type)),Optional.of(type),LCTextureSlots.INTERIOR,LCTextureSlots.EXTERIOR),"large_vending_machine/").withCustomBlockKey(LCModelTemplates::getColoredKey)
     );
+
+    public static final TallModelTemplate FREEZER = TallModelTemplate.create(type ->
+            withPrefix(new ModelTemplate(Optional.of(LCApi.id("block/freezer/base" + type)),Optional.of(type),LCTextureSlots.CONCRETE),"freezer/").withCustomBlockKey(LCModelTemplates::getColoredKey)
+    );
+    public static final ModelTemplate FREEZER_DOOR = withPrefix(new ModelTemplate(Optional.of(LCApi.id("block/freezer/doors/base")),Optional.empty(),LCTextureSlots.CONCRETE),"freezer/doors/").withCustomBlockKey(LCModelTemplates::getColoredKey);
 
     public static final ModelTemplate WALLET_HIP = withPrefix(new ModelTemplate(Optional.of(LCApi.id("item/wallet_hip/wallet_base")),Optional.empty(),LCTextureSlots.MAIN),"wallet_hip/");
 

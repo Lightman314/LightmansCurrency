@@ -18,6 +18,17 @@ public enum DirectionalSettingsState {
     public boolean allowsInputs() { return this == INPUT || this == INPUT_AND_OUTPUT; }
     public boolean allowsOutputs() { return this == OUTPUT || this == INPUT_AND_OUTPUT; }
 
+    public static DirectionalSettingsState get(boolean allowInput,boolean allowOutput) {
+        if(allowInput) {
+            if(allowOutput)
+                return INPUT_AND_OUTPUT;
+            return INPUT;
+        }
+        else if(allowOutput)
+            return OUTPUT;
+        return NONE;
+    }
+
     public DirectionalSettingsState getNext(IDirectionalSettingsHolder object) {
         switch (this) {
             case NONE -> {

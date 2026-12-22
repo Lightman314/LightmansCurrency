@@ -13,6 +13,7 @@
     "lightmanscurrency:card_display_crimson_light_gray",
     "lightmanscurrency:card_display_warped_light_gray",
     "lightmanscurrency:vending_machine_light_gray",
-    "lightmanscurrency:large_vending_machine_light_gray"
+    "lightmanscurrency:large_vending_machine_light_gray",
+    "lightmanscurrency:freezer_light_gray"
   ]
 }

@@ -5,6 +5,7 @@ import io.github.lightman314.lightmanscurrency.api.bank_account.BankAccount;
 import io.github.lightman314.lightmanscurrency.api.bank_account.notifications.BankInteractionNotification;
 import io.github.lightman314.lightmanscurrency.api.bank_account.reference.BankReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
+import io.github.lightman314.lightmanscurrency.api.money.MoneyResourceUtil;
 import io.github.lightman314.lightmanscurrency.api.money.resource.MoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.money.resource.SortableMoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.money.resource.builtin.UnlimitedMoneyStorage;
@@ -30,7 +31,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class MoneyStorageNode extends SimpleSyncedNode implements IPermissionUser, ITradeResourceProvider, IStorageMenuTabProvider, ITraderDestructionListener {
+public class MoneyStorageNode extends SimpleSyncedNode implements IPermissionUser, ITradeResourceProvider, IStorageMenuTabProvider, ITraderDestructionListener, IBankListener {
 
     private static final MapCodec<MoneyStorageNode> MAP_CODEC = MoneyValue.NON_EMPTY_OR_FREE_CODEC.listOf().fieldOf("storage")
             .xmap(MoneyStorageNode::new,n -> n.getStorage().getAllResources());
@@ -67,6 +68,9 @@ public class MoneyStorageNode extends SimpleSyncedNode implements IPermissionUse
 
     @Override
     public void attachResource(ResourceCollector collector) {
+        //Don't attach internal storage if we're linked to the owners bank account
+        if(BankLinkingNode.hasLinkedBankAccount(this))
+            return;
         collector.addResource(BuiltInResourceTypes.MONEY,SortableMoneyResourceHandler.wrapHandler(this.storage,Component.literal("Internal Storage (WIP)")));
     }
 
@@ -76,7 +80,7 @@ public class MoneyStorageNode extends SimpleSyncedNode implements IPermissionUse
     }
 
     @Override
-    public void onTraderDestroyed(IOwnerHolder owner, Consumer<ItemStack> itemSpawner, Optional<MoneyResourceHandler> playerMoney) {
+    public void onTraderDestroyed(IOwnerHolder owner,Consumer<ItemStack> itemSpawner,Optional<MoneyResourceHandler> playerMoney) {
         MoneyResourceHandler playerMoneyConsumer = null;
         BankAccount bank = null;
         Component traderName = IDisplayNode.getTraderName(this.getTrader());
@@ -107,4 +111,15 @@ public class MoneyStorageNode extends SimpleSyncedNode implements IPermissionUse
         }
 
     }
+
+    @Override
+    public void afterBankLink(BankAccount account) {
+        try(Transaction transaction = Transaction.openRoot()) {
+            //Move money from the local storage into the bank account
+            for(MoneyValue money : this.storage.getAllResources())
+                MoneyResourceUtil.move(this.storage,account,money,transaction);
+            transaction.commit();
+        }
+    }
+
 }

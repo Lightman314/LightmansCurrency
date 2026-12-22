@@ -15,6 +15,7 @@ public record FancyMenuProvider(MenuConstructor constructor,Component name,boole
 
     public FancyMenuProvider(MenuConstructor constructor,Component name,Consumer<RegistryFriendlyByteBuf> packet) { this(constructor,name,true,packet); }
     public FancyMenuProvider(MenuConstructor constructor) { this(constructor,Component.empty(),true,p -> {}); }
+    public FancyMenuProvider(MenuConstructor constructor,Component name) { this(constructor,name,true,p -> {}); }
     public FancyMenuProvider(MenuConstructor constructor,Consumer<RegistryFriendlyByteBuf> packet) { this(constructor,Component.empty(),true,packet); }
     public FancyMenuProvider(MenuConstructor constructor,boolean closeClientMenu,Consumer<RegistryFriendlyByteBuf> packet) { this(constructor,Component.empty(),closeClientMenu,packet); }
 

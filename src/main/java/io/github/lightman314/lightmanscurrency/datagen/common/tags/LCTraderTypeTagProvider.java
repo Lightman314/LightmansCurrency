@@ -24,6 +24,8 @@ public class LCTraderTypeTagProvider extends IntrinsicHolderTagsProvider<TraderT
                 .add(LCTraderTypes.ITEM_TRADER.get())
                 .add(LCTraderTypes.ARMOR_DISPLAY.get())
                 .add(LCTraderTypes.TICKET_KIOSK.get());
+        //TODO add auction house here
+        this.tag(LCTags.TraderTypes.NOT_IN_WORLD);
     }
 
 }

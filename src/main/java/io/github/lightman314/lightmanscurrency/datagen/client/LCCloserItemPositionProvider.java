@@ -77,6 +77,21 @@ public class LCCloserItemPositionProvider extends ItemPositionProvider {
                 .withSimpleEntry(18.5f/16f,13f/16f,6f/16f)
                 .withSimpleEntry(25.5f/16f,13f/16f,6f/16f));
 
+        //Freezer
+        this.addData("freezer",ItemPositionBuilder.builder()
+                .withGlobalScale(0.4f)
+                .withGlobalRotationType(FacingRotation.INSTANCE)
+                .withGlobalExtraCount(5)
+                .withGlobalExtraOffset(MO,MO,0.1f)
+                .withSimpleEntry(5f/16f,28f/16f,6f/16f)
+                .withSimpleEntry(11f/16f,28f/16f,6f/16f)
+                .withSimpleEntry(5f/16f,21f/16f,6f/16f)
+                .withSimpleEntry(11f/16f,21f/16f,6f/16f)
+                .withSimpleEntry(5f/16f,14f/16f,6f/16f)
+                .withSimpleEntry(11f/16f,14f/16f,6f/16f)
+                .withSimpleEntry(5f/16f,7f/16f,6f/16f)
+                .withSimpleEntry(11f/16f,7f/16f,6f/16f));
+
 
     }
 

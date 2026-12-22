@@ -18,6 +18,8 @@ import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.stor
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.terminal.TradingTerminalScreen;
 import io.github.lightman314.lightmanscurrency.client.features.atm.ATMScreen;
 import io.github.lightman314.lightmanscurrency.client.features.coin_mint.CoinMintScreen;
+import io.github.lightman314.lightmanscurrency.client.features.ejection.ClientEjectionData;
+import io.github.lightman314.lightmanscurrency.client.features.ejection.EjectionManagerScreen;
 import io.github.lightman314.lightmanscurrency.client.features.player_data.PlayerDataScreen;
 import io.github.lightman314.lightmanscurrency.client.features.rendering.BlockStateRenderState;
 import io.github.lightman314.lightmanscurrency.client.features.rendering.BlockStateRenderer;
@@ -30,9 +32,11 @@ import io.github.lightman314.lightmanscurrency.client.features.wallet.WalletScre
 import io.github.lightman314.lightmanscurrency.core.LCMenuTypes;
 import io.github.lightman314.lightmanscurrency.features.api_impl.MoneyAPIImpl;
 import io.github.lightman314.lightmanscurrency.client.features.colors.InvertedDyeColor;
+import io.github.lightman314.lightmanscurrency.features.ejection.EjectionManagerMenu;
 import io.github.lightman314.lightmanscurrency.features.player_data.PlayerDataMenu;
 import io.github.lightman314.lightmanscurrency.features.teams.menu.TeamManagerMenu;
 import io.github.lightman314.lightmanscurrency.mixin.client.CreativeModeInventoryScreenAccessor;
+import io.github.lightman314.lightmanscurrency.network.message.menus.CPacketOpenEjectionManagement;
 import io.github.lightman314.lightmanscurrency.network.message.menus.CPacketOpenTeamManagement;
 import io.github.lightman314.lightmanscurrency.network.message.menus.CPacketViewPlayerData;
 import net.minecraft.client.Minecraft;
@@ -61,6 +65,7 @@ public class ClientEventListeners {
 
     private static final SizedSprite.Template<BooleanSupplier> NOTIFICATION_SPRITE = DeferredSizedSprite.toggleAndHoverToggleSprite(LCApi.id("widget/notifications_unseen"),LCApi.id("widget/notifications"),9,9);
     private static final SizedSprite.Builder TEAM_SPRITE = WidgetContextSprite.hoverToggleSprite(LCApi.id("widget/team_manager"),9,9);
+    private static final SizedSprite.Builder EJECTION_SPRITE = WidgetContextSprite.hoverToggleSprite(LCApi.id("widget/ejection_manager"),10,10);
 
 
     @SubscribeEvent
@@ -90,6 +95,7 @@ public class ClientEventListeners {
         //Misc
         event.register(LCMenuTypes.PLAYER_DATA.get(),simpleFactory(PlayerDataScreen::new));
         event.register(LCMenuTypes.TEAM_MANAGER.get(),simpleFactory(TeamManagerScreen::new));
+        event.register(LCMenuTypes.EJECTION_MANAGER.get(),EjectionManagerScreen::new);
 
     }
 
@@ -111,11 +117,11 @@ public class ClientEventListeners {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    private static void triggerLateRenderWidgets(ContainerScreenEvent.Render.Foreground event) {
+    private static void triggerLateRenderWidgets(ScreenEvent.Render.Foreground event) {
         //Use forground render event to render above slots, but before the tooltip and carried item (hopefully)
-        if(event.getContainerScreen() instanceof InventoryScreen || event.getContainerScreen() instanceof CreativeModeInventoryScreen) {
+        if(event.getScreen() instanceof InventoryScreen || event.getScreen() instanceof CreativeModeInventoryScreen) {
             FancyGuiExtractor gui = new FancyGuiExtractor(event.getGuiGraphics(),event.getMouseX(),event.getMouseY(),0f);
-            for(Renderable r : event.getContainerScreen().renderables) {
+            for(Renderable r : event.getScreen().renderables) {
                 if(r instanceof ILateRenderer lr)
                     lr.extractLateRender(gui);
             }
@@ -134,7 +140,7 @@ public class ClientEventListeners {
             else
                 corner = corner.offset(LCConfig.CLIENT.notificationAndTeamButtonPosition.get());
 
-            //Team Button
+            //Notification Button
             event.addListener(SpriteButton.builder()
                     .atPos(corner.offset(10,0))
                     .withSprite(NOTIFICATION_SPRITE.buildSprite(ClientEventListeners::hasUnseenNotification))
@@ -142,6 +148,7 @@ public class ClientEventListeners {
                     .tooltip(TooltipSource.simple(PlayerDataMenu.TOOLTIP_OPEN))
                     .onPress(CPacketViewPlayerData::sendToServer)
                     .build());
+            //Team Button
             event.addListener(SpriteButton.builder()
                     .atPos(corner.offset(0,0))
                     .withSprite(TEAM_SPRITE)
@@ -149,7 +156,14 @@ public class ClientEventListeners {
                     .tooltip(TooltipSource.simple(TeamManagerMenu.TOOLTIP_OPEN))
                     .onPress(CPacketOpenTeamManagement::sendToServer)
                     .build());
-            //TODO Ejection button
+            //Ejection Button
+            event.addListener(SpriteButton.builder()
+                    .atPos(corner.offset(-10,0))
+                    .withSprite(EJECTION_SPRITE)
+                    .visible(() -> isButtonVisible(isCreative).getAsBoolean() && ClientEjectionData.hasEjectionData())
+                    .tooltip(TooltipSource.simple(EjectionManagerMenu.TOOLTIP_OPEN))
+                    .onPress(CPacketOpenEjectionManagement::sendToServer)
+                    .build());
 
         }
     }

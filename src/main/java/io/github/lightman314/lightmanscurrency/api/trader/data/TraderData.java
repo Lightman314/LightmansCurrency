@@ -16,6 +16,7 @@ import io.github.lightman314.lightmanscurrency.api.ownership.holder.SimpleOwnerH
 import io.github.lightman314.lightmanscurrency.api.ownership.interfaces.IOwnable;
 import io.github.lightman314.lightmanscurrency.api.ownership.interfaces.IOwnerHolder;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.*;
+import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.WorldNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.*;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.templates.TradingNode;
 import io.github.lightman314.lightmanscurrency.api.trader.event.TradeEvent;
@@ -32,6 +33,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.trade.resources.Resour
 import io.github.lightman314.lightmanscurrency.api.trader.trade.resources.ResourceType;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.customer.AbstractTabbedCustomerMenu;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageMenu;
+import io.github.lightman314.lightmanscurrency.api.world.data.WorldPosition;
 import io.github.lightman314.lightmanscurrency.api.world.menu.validation.MenuValidator;
 import io.github.lightman314.lightmanscurrency.features.api_impl.data.TraderDataCache;
 import net.minecraft.IdentifierException;
@@ -286,13 +288,7 @@ public final class TraderData extends IRegistryAccess.WithHolder implements ISid
     public void setID(long id) { this.id = id; }
 
     public TraderState getState() {
-        for(ITraderStateSource node : this.getNodes(ITraderStateSource.class))
-        {
-            Optional<TraderState> state = node.getCurrentState();
-            if(state.isPresent())
-                return state.get();
-        }
-        return TraderState.NORMAL;
+        return this.getNodeValue(WorldNode.TYPE,WorldNode::getState,TraderState.NORMAL);
     }
 
     private final TraderType type;
@@ -383,6 +379,16 @@ public final class TraderData extends IRegistryAccess.WithHolder implements ISid
         if(owner.isPresent())
             return owner.get();
         return new SimpleOwnerHolder(this);
+    }
+
+    public boolean isInQuarantine() {
+        WorldNode node = this.getNode(WorldNode.TYPE);
+        if(node == null)
+            return false;
+        WorldPosition position = node.getPosition();
+        if(position.isVoid())
+            return false;
+        return LCApi.getQuarantineAPI().isQuarantined(position.getDimension());
     }
 
     public boolean isPermissionBlocked(Permission<?> permission)

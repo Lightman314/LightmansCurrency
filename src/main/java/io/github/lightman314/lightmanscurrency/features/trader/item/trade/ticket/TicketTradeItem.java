@@ -38,7 +38,7 @@ public class TicketTradeItem extends TradeItem implements ISidedContext {
             baseFields(builder).and(builder.group(
                 Identifier.CODEC.optionalFieldOf("recipe").forGetter(TicketTradeItem::getRecipeID),
                 Codec.STRING.optionalFieldOf("code","").forGetter(TicketTradeItem::getCode),
-                Codec.INT.optionalFieldOf("durability",0).forGetter(TicketTradeItem::getDurability)
+                Codec.INT.optionalFieldOf("durability",1).forGetter(TicketTradeItem::getDurability)
             )).apply(builder,TicketTradeItem::new));
     public static final Codec<TicketTradeItem> LENIENT_CODEC = lenientCodec(CODEC,TicketTradeItem::new);
     public static final Codec<List<TicketTradeItem>> LENIENT_LIST_CODEC = CodecHelper.lenientListCodec(LENIENT_CODEC);
@@ -78,7 +78,7 @@ public class TicketTradeItem extends TradeItem implements ISidedContext {
             this.setChanged();
         }
     }
-    private int durability = 0;
+    private int durability = 1;
     public int getDurability() { return this.durability; }
     public void setDurability(int durability) {
         if(this.durability != durability) {

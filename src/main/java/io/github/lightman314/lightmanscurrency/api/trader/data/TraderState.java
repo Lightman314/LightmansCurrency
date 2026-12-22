@@ -32,7 +32,7 @@ public enum TraderState {
     MOVED_BY_MACHINE(false,true, true),
     /**
      * Ejected Status<br>
-     * Means that the trader was broken and/or found missing, but can be recovered via the {@link EjectionRecoveryMenu EjectionRecoveryMenu} and/or the <code>/lcadmin traderdata recover</code> command
+     * Means that the trader was broken and/or found missing, but can be recovered via the {@link io.github.lightman314.lightmanscurrency.features.ejection.EjectionManagerMenu EjectionManagerMenu} and/or the <code>/lcadmin traderdata recover</code> command
      */
     EJECTED(false,false, true),
     /**

@@ -8,6 +8,7 @@ import com.mojang.authlib.properties.PropertyMap;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.text.LCText;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
+import io.github.lightman314.lightmanscurrency.core.LCDataComponents;
 import io.github.lightman314.lightmanscurrency.mixin.ItemStackAccessor;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentPatch;
@@ -191,5 +192,12 @@ public final class ItemHelper {
     }
 
     public static ItemStackTemplate asTemplate(ItemStack stack) { return new ItemStackTemplate(stack.getItem(),stack.getCount(),stack.getComponentsPatch()); }
+
+    public static Component getHoverName(ItemStackTemplate template) {
+        Component customName = template.get(DataComponents.CUSTOM_NAME);
+        if(customName != null)
+            return customName;
+        return template.get(DataComponents.ITEM_NAME);
+    }
 
 }

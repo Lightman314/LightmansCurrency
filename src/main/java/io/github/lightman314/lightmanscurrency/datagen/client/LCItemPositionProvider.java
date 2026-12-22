@@ -87,6 +87,22 @@ public class LCItemPositionProvider extends ItemPositionProvider {
                 .withSimpleEntry(25.5f/16f,13f/16f,6f/16f),
                 LCTags.BlocksAndItems.GROUP_LARGE_VENDING_MACHINE);
 
+        //Freezer
+        this.addDataWithBlocks("freezer", ItemPositionBuilder.builder()
+                .withGlobalScale(0.4f)
+                .withGlobalRotationType(FacingRotation.INSTANCE)
+                .withGlobalExtraCount(2)
+                .withGlobalExtraOffset(MO,MO,0.2f)
+                .withSimpleEntry(5f/16f,28f/16f,6f/16f)
+                .withSimpleEntry(11f/16f,28f/16f,6f/16f)
+                .withSimpleEntry(5f/16f,21f/16f,6f/16f)
+                .withSimpleEntry(11f/16f,21f/16f,6f/16f)
+                .withSimpleEntry(5f/16f,14f/16f,6f/16f)
+                .withSimpleEntry(11f/16f,14f/16f,6f/16f)
+                .withSimpleEntry(5f/16f,7f/16f,6f/16f)
+                .withSimpleEntry(11f/16f,7f/16f,6f/16f),
+                LCTags.BlocksAndItems.GROUP_FREEZER);
+
         //Auction Stand
         this.addDataWithBlocks("auction_stand",ItemPositionBuilder.builder()
                 .withEntry(0.5f,0.75f,0.5f)

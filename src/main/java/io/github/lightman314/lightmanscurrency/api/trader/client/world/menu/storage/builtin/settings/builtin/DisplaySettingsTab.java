@@ -74,7 +74,7 @@ public class DisplaySettingsTab extends SettingsSubTab.ForNode<DisplayNode> {
                 .atPos(area.pos.offset(area.halfWidth() - 9,95))
                 .visible(this::iconViewable)
                 .active(this::iconEditable)
-                .withIcon(() -> this.getNodeValue(DisplayNode.TYPE,DisplayNode::getCustomIcon,IconData.empty()))
+                .withIcon(() -> this.getNodeValue(DisplayNode::getCustomIcon))
                 .withHeldItem(this.getMenu())
                 .withHandler(this::changeIcon)
                 .build());

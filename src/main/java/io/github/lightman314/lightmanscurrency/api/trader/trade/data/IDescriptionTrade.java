@@ -14,7 +14,9 @@ public interface IDescriptionTrade {
     DescriptionData getDescriptionData();
 
     default String getDescription() { return this.getDescriptionData().description; }
+    void setDescription(String description);
     default String getTooltip() { return this.getDescriptionData().tooltip; }
+    void setTooltip(String tooltip);
     default List<Component> getDescriptionTooltip() { return this.getDescriptionData().getTooltipLines(); }
 
 }

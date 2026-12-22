@@ -205,7 +205,10 @@ public final class LCAdminCommand {
             }
         }
         else {
-            source.sendSuccess(TRADER_LIST_NONE::get,false);
+            if(searchText.isEmpty())
+                source.sendSuccess(TRADER_LIST_NONE::get,false);
+            else
+                source.sendSuccess(TRADER_LIST_NONE_MATCHING::get,false);
         }
         return results.size();
     }

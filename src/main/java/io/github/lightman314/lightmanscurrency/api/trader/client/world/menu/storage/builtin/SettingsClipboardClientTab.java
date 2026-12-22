@@ -2,7 +2,6 @@ package io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.sto
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.client.gui.helpers.FancyGuiExtractor;
 import io.github.lightman314.lightmanscurrency.api.client.gui.sprites.LCSprites;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.TextDisplayWidget;
@@ -14,8 +13,8 @@ import io.github.lightman314.lightmanscurrency.api.helpers.keys.DualKey;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenArea;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.TraderStorageClientTab;
 import io.github.lightman314.lightmanscurrency.api.trader.client.world.menu.storage.TraderStorageScreen;
 import io.github.lightman314.lightmanscurrency.api.trader.settings_storage.ISettingsStorageIO;
@@ -38,7 +37,7 @@ public class SettingsClipboardClientTab extends TraderStorageClientTab<SettingsC
     private WidgetScrollingArea area = null;
 
     @Override
-    public IconData getIcon() { return SpriteIcon.of(LCApi.id("icon/counting")); }
+    public IconData getIcon() { return CommonIcons.COUNTING; }
 
     public List<ISettingsStorageIO> getSettings() { return this.getCommonTab().getSettings(); }
 

@@ -7,6 +7,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.world.menu.terminal.Tr
 import io.github.lightman314.lightmanscurrency.api.world.menu.validation.MenuValidator;
 import io.github.lightman314.lightmanscurrency.features.atm.ATMMenu;
 import io.github.lightman314.lightmanscurrency.features.coin_mint.CoinMintMenu;
+import io.github.lightman314.lightmanscurrency.features.ejection.EjectionManagerMenu;
 import io.github.lightman314.lightmanscurrency.features.player_data.PlayerDataMenu;
 import io.github.lightman314.lightmanscurrency.features.teams.menu.TeamManagerMenu;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketStationMenu;
@@ -56,6 +57,7 @@ public final class LCMenuTypes {
 
     public static final DeferredHolder<MenuType<?>,MenuType<PlayerDataMenu>> PLAYER_DATA = register("player_data",() -> (id,inv,data) -> new PlayerDataMenu(id,inv.player));
     public static final DeferredHolder<MenuType<?>,MenuType<TeamManagerMenu>> TEAM_MANAGER = register("team_manager",() -> (id, inv, data) -> new TeamManagerMenu(id,inv.player));
+    public static final DeferredHolder<MenuType<?>,MenuType<EjectionManagerMenu>> EJECTION_MANAGER = register("ejection_manager",() -> (id, inv, data) -> new EjectionManagerMenu(id,inv.player));
 
     private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>,MenuType<T>> register(String name,Supplier<IContainerFactory<T>> factory)
     {

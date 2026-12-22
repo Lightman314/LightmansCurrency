@@ -25,6 +25,7 @@ public final class LCPermissions {
     public static final Permission<Boolean> TRANSFER_OWNERSHIP = registerBoolean("transfer_ownership",false);
     public static final Permission<TriStatePermission> VIEW_LOGS = registerTriState("view_logs",TriStatePermission.NONE);
     public static final Permission<Boolean> EXTERNAL_ACCESS_SETTINGS = registerBoolean("external_access_settings",true);
+    public static final Permission<TriStatePermission> MACHINE_ACCESS_SETTINGS = registerTriState("machine_access_settings",TriStatePermission.NONE);
 
     public static Permission<Boolean> registerBoolean(String name,boolean defaultValue) { return register(name, BooleanPermissionType.of(defaultValue)); }
     public static Permission<TriStatePermission> registerTriState(String name,TriStatePermission defaultValue) { return register(name, EnumPermissionType.TRI_STATE.create(defaultValue)); }

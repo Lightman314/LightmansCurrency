@@ -8,6 +8,8 @@ import java.util.Objects;
 
 public abstract class NotificationFilter {
 
+    public static final NotificationFilter NONE = new NoFilter();
+
     public abstract boolean filter(Notification notification);
     public final boolean filter(NotificationStack stack) { return this.filter(stack.getNotification()); }
 
@@ -24,6 +26,18 @@ public abstract class NotificationFilter {
     public NotificationFilter inverted() { return new InvertedFilter(this); }
 
     public static NotificationFilter ofCategory(NotificationCategory category) { return new CategoryFilter(category); }
+
+    private static class NoFilter extends NotificationFilter {
+
+        @Override
+        public boolean filter(Notification notification) { return true; }
+
+        @Override
+        public int hashCode() { return 0; }
+
+        @Override
+        protected boolean equals(NotificationFilter other) { return false; }
+    }
 
     private static class CategoryFilter extends NotificationFilter {
         private final NotificationCategory category;

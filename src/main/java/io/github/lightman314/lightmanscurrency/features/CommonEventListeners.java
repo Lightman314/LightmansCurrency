@@ -87,6 +87,7 @@ public final class CommonEventListeners {
         event.register(LCRegistries.Upgrades.NUMBER_SOURCE);
         event.register(LCRegistries.Misc.MENU_VALIDATOR);
         event.register(LCRegistries.Misc.ICON_TYPE);
+        event.register(LCRegistries.Misc.EJECTION_VALIDATOR);
         event.register(LCRegistries.Data.FANCY_DATA);
         event.register(LCRegistries.Data.STAT_TYPE);
         event.register(LCRegistries.Network.PACKET_TYPE);
@@ -194,6 +195,7 @@ public final class CommonEventListeners {
 
         //Item Storage Capabilities
         TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.ITEM_TRADER,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
+        TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.FREEZER_TRADER,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
         TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.ARMOR_TRADER,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
         TraderBlock.registerCapability(event,Capabilities.Item.BLOCK,LCBlockEntities.TICKET_KIOSK,(t,s) -> t.getNodeArgValue(ItemStorageNode.TYPE,s,ItemStorageNode::getCapabilityForSide));
         //TODO same for gacha machine/slot machine

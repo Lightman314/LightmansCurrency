@@ -1,6 +1,5 @@
 package io.github.lightman314.lightmanscurrency.api.trader.trade.data.price;
 
-import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.LCRegistries;

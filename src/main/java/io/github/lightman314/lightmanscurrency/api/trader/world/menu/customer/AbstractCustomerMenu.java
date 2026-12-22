@@ -9,6 +9,7 @@ import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValue;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderSource;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.MoneyStorageNode;
+import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IMenuTrackingNode;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.managers.MenuTrackingManager;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.TrackingLevel;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeCustomer;
@@ -45,6 +46,7 @@ public abstract class AbstractCustomerMenu extends MessageMenu.Validated impleme
         this.traderSource = source;
         this.addCheck(this::isSourceValid);
         this.trackingManager = new MenuTrackingManager(this.traderSource,player,TrackingLevel.CUSTOMER);
+        IMenuTrackingNode.onPlayerOpenMenu(this.traderSource,player,validator);
     }
 
     public void quickCollectMoney() {
@@ -148,6 +150,7 @@ public abstract class AbstractCustomerMenu extends MessageMenu.Validated impleme
     public void removed(Player player) {
         super.removed(player);
         this.trackingManager.onClose();
+        IMenuTrackingNode.onPlayerCloseMenu(this.traderSource,player);
     }
 
     @Override

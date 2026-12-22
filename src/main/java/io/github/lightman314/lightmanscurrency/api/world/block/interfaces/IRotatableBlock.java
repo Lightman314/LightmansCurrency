@@ -72,7 +72,7 @@ public interface IRotatableBlock {
     static Vector3fc getFrontVect(Direction facing) { return facing.getOpposite().getUnitVec3f(); }
     static Vector3fc getBackVect(Direction facing) { return facing.getUnitVec3f(); }
 
-    static Vector3f getOffsetVect(Direction facing) {
+    static Vector3fc getOffsetVect(Direction facing) {
         return switch (facing) {
             case SOUTH -> new Vector3f(0f,0f,1f);
             case NORTH -> new Vector3f(1f,0f,0f);

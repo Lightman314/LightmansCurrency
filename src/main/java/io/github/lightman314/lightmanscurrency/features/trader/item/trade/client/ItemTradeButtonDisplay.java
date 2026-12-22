@@ -7,6 +7,7 @@ import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.trad
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.trade_displays.StackedDisplay;
 import io.github.lightman314.lightmanscurrency.api.client.gui.widget.trader.TradeDisplayEntry;
 import io.github.lightman314.lightmanscurrency.api.helpers.NumberHelper;
+import io.github.lightman314.lightmanscurrency.api.helpers.TooltipHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.screen.ScreenPosition;
 import io.github.lightman314.lightmanscurrency.api.trader.client.trade.TradeButtonDisplay;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IAdminSettingProvider;
@@ -94,11 +95,16 @@ public class ItemTradeButtonDisplay extends TradeButtonDisplay {
                 list.add(1,TradeItem.TOOLTIP_TRADE_ITEM_EDIT_SHIFT.getWithStyle(ChatFormatting.YELLOW));
             }
             if(!item.isStrict()) {
+                List<Component> warnings;
                 //Add Data Enforcement Tooltip
                 if(section.isInput())
-                    list.add(1,TradeItem.TOOLTIP_TRADE_ITEM_DATA_WARNING_INPUT.getWithStyle(ChatFormatting.DARK_PURPLE,ChatFormatting.BOLD));
-                if(section.isOutput())
-                    list.add(1,TradeItem.TOOLTIP_TRADE_ITEM_DATA_WARNING_OUTPUT.getWithStyle(ChatFormatting.DARK_PURPLE,ChatFormatting.BOLD));
+                    warnings = TooltipHelper.splitTooltips(TradeItem.TOOLTIP_TRADE_ITEM_DATA_WARNING_INPUT,ChatFormatting.DARK_PURPLE,ChatFormatting.BOLD);
+                else if(section.isOutput())
+                    warnings = TooltipHelper.splitTooltips(TradeItem.TOOLTIP_TRADE_ITEM_DATA_WARNING_OUTPUT,ChatFormatting.DARK_PURPLE,ChatFormatting.BOLD);
+                else
+                    warnings = List.of();
+                for(int i = warnings.size() - 1; i >= 0; --i)
+                    list.add(1,warnings.get(i));
             }
             if(originalName != null)
                 infoBuilder.accept(TradeItem.TOOLTIP_TRADE_INFO_ORIGINAL_NAME.get(originalName).withStyle(ChatFormatting.YELLOW));

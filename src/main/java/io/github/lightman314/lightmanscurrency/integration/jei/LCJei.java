@@ -46,6 +46,7 @@ public class LCJei implements IModPlugin {
         registerInfo(registration,LCBlocks.CARD_DISPLAY,ItemTraderBlock.TOOLTIP,4);
         registerInfo(registration,LCBlocks.VENDING_MACHINE,ItemTraderBlock.TOOLTIP,6);
         registerInfo(registration,LCBlocks.LARGE_VENDING_MACHINE,ItemTraderBlock.TOOLTIP,12);
+        registerInfo(registration,LCBlocks.FREEZER,ItemTraderBlock.TOOLTIP,8);
         for(int tier = 1; tier <= 4; ++tier)
             registration.addIngredientInfo(LCBlocks.ITEM_NETWORK_TRADER.get(tier),ItemTraderBlock.TOOLTIP.getArray(tier * 4));
         registration.addIngredientInfo(LCBlocks.ARMOR_DISPLAY,ItemTraderBlock.ARMOR_TOOLTIP.getArray(4));

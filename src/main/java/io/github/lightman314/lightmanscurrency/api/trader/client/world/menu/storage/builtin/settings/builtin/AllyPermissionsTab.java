@@ -13,6 +13,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.AlliesNo
 import io.github.lightman314.lightmanscurrency.api.trader.permissions.Permission;
 import io.github.lightman314.lightmanscurrency.api.trader.permissions.PermissionValue;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCFancyPacketTypes;
+import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -32,6 +33,9 @@ public class AllyPermissionsTab extends SettingsSubTab.ForNode<AlliesNode> {
     public IconData getIcon() { return ItemIcon.of(Items.BOOKSHELF); }
     @Override
     public Component getName() { return AlliesNode.VALUE_ALLY_PERMS.get(); }
+
+    @Override
+    public boolean isVisible() { return this.getPermission(LCPermissions.EDIT_ALLY_PERMS); }
 
     @Override
     protected void initialize(ScreenArea area) {

@@ -5,8 +5,10 @@ import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMa
 import io.github.lightman314.lightmanscurrency.api.money.MoneyResourceUtil;
 import io.github.lightman314.lightmanscurrency.api.money.resource.MoneyResourceHandler;
 import io.github.lightman314.lightmanscurrency.api.money.resource.builtin.MoneyItemStorage;
+import io.github.lightman314.lightmanscurrency.api.money.resource.builtin.UnlimitedMoneyStorage;
 import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValue;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
+import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.BankLinkingNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.MoneyStorageNode;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageMenu;
 import io.github.lightman314.lightmanscurrency.api.trader.world.menu.storage.TraderStorageTab;
@@ -64,11 +66,11 @@ public class MoneyStorageTab extends TraderStorageTab {
     public void onMenuClosed() { this.getMenu().clearContainer(this.moneyStorage); }
 
     public boolean canStoreMoney() {
-        return this.getPermission(LCPermissions.STORE_MONEY);
+        return this.getPermission(LCPermissions.STORE_MONEY) && !BankLinkingNode.hasLinkedBankAccount(this);
     }
 
     public boolean canCollectMoney() {
-        return this.getPermission(LCPermissions.COLLECT_MONEY);
+        return this.getPermission(LCPermissions.COLLECT_MONEY) && (!BankLinkingNode.hasLinkedBankAccount(this) || !this.getNodeValue(MoneyStorageNode.TYPE,MoneyStorageNode::getStorage,new UnlimitedMoneyStorage()).isEmpty());
     }
 
     public void storeMoney(MoneyValue amount) {

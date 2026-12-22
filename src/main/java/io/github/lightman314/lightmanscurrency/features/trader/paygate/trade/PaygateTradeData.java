@@ -79,15 +79,17 @@ public class PaygateTradeData extends TradeDataWithRules implements IDirectional
     private final DescriptionData description;
     @Override
     public DescriptionData getDescriptionData() { return this.description; }
+    @Override
     public void setDescription(String description) {
         if(!this.description.description.equals(description)) {
-            this.description.description = description;
+            this.description.setDescription(description);
             this.setChanged(builder -> builder.setString("description",description));
         }
     }
+    @Override
     public void setTooltip(String tooltip) {
         if(!this.description.tooltip.equals(tooltip)) {
-            this.description.tooltip = tooltip;
+            this.description.setTooltip(tooltip);
             this.setChanged(builder -> builder.setString("tooltip",tooltip));
         }
     }
@@ -142,7 +144,9 @@ public class PaygateTradeData extends TradeDataWithRules implements IDirectional
     public long getStock(TradeContext context) { return Long.MAX_VALUE; }
 
     @Override
-    public boolean showOutOfSpaceWarning(TradeContext context) { return false; }
+    public boolean showOtherOutOfSpaceWarning(TradeContext context) { return false; }
+    @Override
+    public boolean showOtherCannotAffordWarning(TradeContext context) { return false; }
 
     @Override
     public boolean processTradeClick(Player player,TradeSlot slot,int button,ItemStack heldItem,TradeEditContext context) {

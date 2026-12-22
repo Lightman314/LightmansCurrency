@@ -132,7 +132,23 @@ public abstract class TradeData implements ISidedContext, IRegistryAccess {
 
     public final boolean outOfStock(TradeContext context) { return !this.hasStock(context); }
 
-    public abstract boolean showOutOfSpaceWarning(TradeContext context);
+    public boolean showOutOfStockWarning(TradePrice price,TradeContext context) {
+        if(this.isPurchase())
+            return price.getAvailableStock(context) <= 0;
+        return this.outOfStock(context);
+    }
+    public boolean showOutOfSpaceWarning(TradePrice price,TradeContext context) {
+        if(this.isSale() && context.getAdminSettings().shouldStorePrice())
+            return price.showOutOfSpaceWarning(context);
+        return this.showOtherOutOfSpaceWarning(context);
+    }
+    protected boolean showOtherOutOfSpaceWarning(TradeContext context) { return false; }
+    public boolean showCannotAffordWarning(TradePrice price,TradeContext context) {
+        if(this.isSale())
+            return price.showCannotAffordWarning(context);
+        return this.showOtherCannotAffordWarning(context);
+    }
+    protected abstract boolean showOtherCannotAffordWarning(TradeContext context);
 
     public final boolean predictHasStock(TraderData trader,@Nullable TransactionContext transaction) { return this.predictStock(trader,transaction) > 0; }
     public long predictStock(TraderData trader,@Nullable TransactionContext transaction) {

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "freezer_crafting",
+  "key": {
+    "c": "#c:chests/wooden",
+    "g": "#c:glass_blocks/colorless",
+    "i": "minecraft:magenta_concrete",
+    "x": "lightmanscurrency:trading_mechanism"
+  },
+  "pattern": [
+    "igi",
+    "igi",
+    "cxc"
+  ],
+  "result": {
+    "id": "lightmanscurrency:freezer_magenta"
+  }
+}

@@ -3,14 +3,13 @@ package io.github.lightman314.lightmanscurrency.api.trader.rules.builtin;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReferenceList;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.ItemIcon;
 import io.github.lightman314.lightmanscurrency.api.icon.builtin.MultiIcon;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.event.TradeEvent;
 import io.github.lightman314.lightmanscurrency.api.trader.persistent.PersistentDataException;
@@ -64,7 +63,7 @@ public class PlayerDiscounts extends PriceModifyingTradeRule implements IPersist
     public TradeRuleType<?> getType() { return TYPE; }
 
     @Override
-    public IconData getIcon() { return MultiIcon.of(SpriteIcon.of(LCApi.id("icon/counting")),ItemIcon.of(LCItems.COIN_GOLD)); }
+    public IconData getIcon() { return MultiIcon.of(CommonIcons.COUNTING,ItemIcon.of(LCItems.COIN_GOLD)); }
 
     @Override
     protected boolean isAdditionalDefaultValues() { return this.playerList.isEmpty() && this.discount == 10; }

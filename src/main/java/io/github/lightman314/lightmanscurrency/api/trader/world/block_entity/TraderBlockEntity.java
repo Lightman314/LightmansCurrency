@@ -1,7 +1,9 @@
 package io.github.lightman314.lightmanscurrency.api.trader.world.block_entity;
 
+import io.github.lightman314.lightmanscurrency.LCConfig;
 import io.github.lightman314.lightmanscurrency.LightmansCurrency;
 import io.github.lightman314.lightmanscurrency.api.LCApi;
+import io.github.lightman314.lightmanscurrency.api.ejection.validation.builtin.TraderValidator;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.CodecInteractionHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.money.resource.MoneyResourceHandler;
@@ -10,8 +12,10 @@ import io.github.lightman314.lightmanscurrency.api.ownership.builtin.PlayerOwner
 import io.github.lightman314.lightmanscurrency.api.ownership.interfaces.IOwnable;
 import io.github.lightman314.lightmanscurrency.api.ownership.interfaces.IOwnerHolder;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
+import io.github.lightman314.lightmanscurrency.api.trader.data.TraderState;
 import io.github.lightman314.lightmanscurrency.api.trader.data.TraderType;
 import io.github.lightman314.lightmanscurrency.api.trader.data_components.CopiedTrader;
+import io.github.lightman314.lightmanscurrency.api.trader.event.TraderEvent;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderArguments;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.OwnerNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.builtin.WorldNode;
@@ -19,11 +23,13 @@ import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IDisp
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.ITraderDestructionListener;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.managers.BlockEntityTrackingManager;
 import io.github.lightman314.lightmanscurrency.api.trader.world.block.TraderBlock;
+import io.github.lightman314.lightmanscurrency.api.world.block.interfaces.IRotatableBlock;
 import io.github.lightman314.lightmanscurrency.api.world.blockentity.EasyBlockEntity;
 import io.github.lightman314.lightmanscurrency.api.world.data.WorldPosition;
 import io.github.lightman314.lightmanscurrency.core.LCDataComponents;
 import io.github.lightman314.lightmanscurrency.core.lightmanscurrency.LCPermissions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -42,11 +48,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.ApiStatus;
 
 import javax.annotation.Nullable;
 import javax.annotation.OverridingMethodsMustInvokeSuper;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implements IOwnable, BlockEntityTrackingManager.ITraderTrackingBE, Nameable {
@@ -85,7 +95,9 @@ public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implement
             IOwnerHolder owner = trader.getOwner();
             Consumer<ItemStack> itemConsumer = player.getInventory()::placeItemBackInInventory;
             //Place the traders block back into their inventory
-            itemConsumer.accept(new ItemStack(this.getBlockState().getBlock()));
+            ItemStack drop = new ItemStack(this.getBlockState().getBlock());
+            NeoForge.EVENT_BUS.post(new TraderEvent.CreateTraderDrop.TraderDeleted(trader,this.level,this.worldPosition,this.getBlockState(),drop));
+            itemConsumer.accept(drop);
             //Now handle trader drops
             for(ITraderDestructionListener listener : trader.getNodes(ITraderDestructionListener.class))
                 listener.onTraderDestroyed(owner,itemConsumer,Optional.of(playerMoney));
@@ -325,6 +337,43 @@ public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implement
 
     @Override
     @OverridingMethodsMustInvokeSuper
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if(this.level == null)
+            return;
+        //End the tracking regardless of whether the break is legal
+        this.tracking.clearAll();
+        //Do nothing else if the break is legal
+        if(this.isLegalBreak())
+            return;
+        //Eject the trader if the break wasn't legal
+        TraderData trader = this.getTrader();
+        if(trader != null)
+        {
+            Block block = this.getBlockState().getBlock();
+            ItemStack drop;
+            if(block instanceof TraderBlock tb)
+                drop = tb.createTraderDrop(this.level,pos,state,trader,false);
+            else
+                drop = new ItemStack(block);
+            TraderState newState;
+            if(LCConfig.SERVER.safelyEjectMachineContents.get()) {
+                //Eject the trader
+                LCApi.getEjectionAPI().ejectData(trader.getOwner(),drop,new TraderValidator(trader));
+                newState = TraderState.EJECTED;
+            }
+            else {
+                Block.popResource(this.level,pos,drop);
+                newState = TraderState.HELD_AS_ITEM;
+            }
+            //Update the world state
+            WorldNode node = trader.getNode(WorldNode.TYPE);
+            if(node != null)
+                node.setState(newState);
+        }
+    }
+
+    @Override
+    @OverridingMethodsMustInvokeSuper
     public void writeInitialPacket(FancyPacketMap.Mutable packet,Player player) {
         packet.setLong("traderID",this.traderID);
     }
@@ -334,6 +383,24 @@ public abstract class TraderBlockEntity extends EasyBlockEntity.Synced implement
     public void handleSyncPacket(FancyPacketMap packet) {
         if(packet.contains("traderID"))
             this.traderID = packet.getLong("traderID",-1);
+    }
+
+    public static <X,C> void registerBlockEntityCapability(RegisterCapabilitiesEvent event, BlockCapability<X,C> capability,BlockEntityType<? extends TraderBlockEntity> type,BiFunction<TraderBlockEntity,C,X> getter) {
+        event.registerBlock(capability,(level,pos,state,be,context) -> {
+            TraderBlockEntity tbe = null;
+            if(be instanceof TraderBlockEntity t)
+                tbe = t;
+            else if(state.getBlock() instanceof TraderBlock b)
+                tbe = b.getBlockEntity(level,state,pos);
+            if(tbe != null) {
+                if(context instanceof Direction trueSide) {
+                    if(state.getBlock() instanceof IRotatableBlock rb)
+                        context = (C)IRotatableBlock.getRelativeSide(rb.getFacing(state),trueSide);
+                }
+                return getter.apply(tbe,context);
+            }
+            return null;
+        },type.getValidBlocks().toArray(Block[]::new));
     }
 
     public static abstract class SingleType extends TraderBlockEntity

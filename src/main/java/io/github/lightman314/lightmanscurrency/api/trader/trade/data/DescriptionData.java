@@ -17,6 +17,9 @@ public final class DescriptionData implements FancyPacketMap.FancyPacketWriter {
 
     public static DescriptionData create() { return new DescriptionData("",""); }
 
+    public static int MAX_DESCRIPTION_LENGTH = 32;
+    public static int MAX_TOOLTIP_LENGTH = 256;
+
     public static final MapCodec<DescriptionData> MAP_CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
             Codec.STRING.optionalFieldOf("description","").forGetter(d -> d.description),
             Codec.STRING.optionalFieldOf("tooltip","").forGetter(d -> d.tooltip)
@@ -36,14 +39,30 @@ public final class DescriptionData implements FancyPacketMap.FancyPacketWriter {
         this.tooltip = tooltip;
     }
 
+    public void setDescription(String description) {
+        if(description.length() > MAX_DESCRIPTION_LENGTH)
+            description = description.substring(0,MAX_DESCRIPTION_LENGTH);
+        this.description = description;
+    }
+
+    public void setTooltip(String tooltip) {
+        if(tooltip.length() > MAX_TOOLTIP_LENGTH)
+            tooltip = tooltip.substring(0,MAX_TOOLTIP_LENGTH);
+        this.tooltip = tooltip;
+    }
+
     public List<Component> getTooltipLines() {
         if(!this.tooltip.isBlank()) {
             List<Component> lines = new ArrayList<>();
-            for(String line : this.tooltip.split("\\\\n"))
+            for(String line : splitTooltipText(this.tooltip))
                 lines.add(Component.literal(line));
             return lines;
         }
         return List.of(Component.literal(this.description));
+    }
+
+    public static List<String> splitTooltipText(String tooltip) {
+        return List.of(tooltip.split("\\\\n"));
     }
 
     public void copyFrom(DescriptionData other) {

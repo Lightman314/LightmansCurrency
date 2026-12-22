@@ -10,6 +10,7 @@ import io.github.lightman314.lightmanscurrency.api.trader.event.TraderEvent;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.INodeAccess;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.TraderNodeType;
+import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IMenuTrackingNode;
 import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IStorageMenuTabProvider;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.TrackingLevel;
 import io.github.lightman314.lightmanscurrency.api.trader.tracking.managers.MenuTrackingManager;
@@ -63,6 +64,7 @@ public class TraderStorageMenu extends TabbedMenu.Validated<TraderStorageMenu,Tr
         super(LCMenuTypes.TRADER_STORAGE.get(),containerId,player,validator);
         this.addCheck(this::traderValid,this::openCustomerMenu);
         this.trackingManager = new MenuTrackingManager(TraderSource.deferred(this::getTrader),player,TrackingLevel.STORAGE);
+        IMenuTrackingNode.onPlayerOpenMenu(this.source,player,validator);
     }
 
     @Override
@@ -182,6 +184,7 @@ public class TraderStorageMenu extends TabbedMenu.Validated<TraderStorageMenu,Tr
     public void removed(Player player) {
         super.removed(player);
         this.trackingManager.onClose();
+        IMenuTrackingNode.onPlayerCloseMenu(this.source,player);
     }
 
     private static class MenuTabBuilder implements StorageTabBuilder

@@ -59,9 +59,13 @@ public class ExternalInteractionsNode extends SimpleSyncedNode implements IDirec
                 .withListener(m -> this.setChanged(m));
     }
 
-    public final void setSidedState(@Nullable PlayerReference admin, Direction side, DirectionalSettingsState state) {
-        if(this.settings.setState(side,state) && admin != null)
-            this.postInternalNotification(ChangeSettingNotification.simple(admin, Component.empty().append(VALUE_SETTINGS.get()).append(DirectionalSettings.GUI_INPUT_SIDES.getComponent(side)),state.getText()));
+    public final boolean setSidedState(@Nullable PlayerReference admin, Direction side, DirectionalSettingsState state) {
+        if(this.settings.setState(side,state)) {
+            if(admin != null)
+                this.postInternalNotification(ChangeSettingNotification.simple(admin, Component.empty().append(VALUE_SETTINGS.get()).append(DirectionalSettings.GUI_INPUT_SIDES.getComponent(side)),state.getText()));
+            return true;
+        }
+        return false;
     }
 
     public static Supplier<DirectionalSettingsState> getSidedState(INodeAccess trader,Direction relativeSide) { return () -> trader.getNodeValue(ExternalInteractionsNode.TYPE, n -> n.getSidedState(relativeSide),DirectionalSettingsState.NONE); }

@@ -13,15 +13,14 @@ import io.github.lightman314.lightmanscurrency.api.trader.data.TraderData;
 import io.github.lightman314.lightmanscurrency.api.trader.filtering.FilterHelper;
 import io.github.lightman314.lightmanscurrency.api.trader.filtering.PendingSearch;
 import io.github.lightman314.lightmanscurrency.api.trader.filtering.interfaces.ISearchFilterPrice;
-import io.github.lightman314.lightmanscurrency.api.trader.nodes.interfaces.IAdminSettingProvider;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeContext;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeFailedException;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.TradeResult;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeData;
-import io.github.lightman314.lightmanscurrency.api.trader.trade.data.TradeDirection;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.ITradeInteractionHandler;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.TradeEditContext;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.edit.TradeSlot;
+import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.SaleOnlyTradePrice;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.TradePrice;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.data.price.TradePriceType;
 import io.github.lightman314.lightmanscurrency.api.trader.trade.resources.BuiltInResourceTypes;
@@ -41,9 +40,8 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
-public class ItemPrice extends TradePrice implements IItemStorageFilter, ISearchFilterPrice {
+public class ItemPrice extends SaleOnlyTradePrice implements IItemStorageFilter, ISearchFilterPrice {
 
     public static final MapCodec<ItemPrice> MAP_CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
             TradeItem.CODEC.listOf().fieldOf("items").forGetter(p -> p.items)
@@ -73,9 +71,6 @@ public class ItemPrice extends TradePrice implements IItemStorageFilter, ISearch
 
     @Override
     public TradePrice copy() { return new ItemPrice(ListHelper.copyList(this.items,TradeItem::copy)); }
-
-    @Override
-    public Set<TradeDirection> supportedTradeTypes() { return SALE_ONLY_SET; }
 
     @Override
     public boolean maySupportTrade(TraderData trader, TradeData trade) { return trader.providesResources(BuiltInResourceTypes.ITEM) && !trader.hasNode(LCTags.TraderNodes.DENY_ITEM_BARTERING); }
@@ -120,33 +115,6 @@ public class ItemPrice extends TradePrice implements IItemStorageFilter, ISearch
                 throw new TradeFailedException(TradeResult.FAIL_CANNOT_AFFORD);
         }
         return TransferResult.success(new ItemReceipt(product));
-    }
-
-    @Override
-    protected TransferResult transferFromTraderToCustomer(TradeContext context) {
-        //We do not support Item Price transfers from trader to customer
-        return TransferResult.FAILED_TO_TAKE;
-    }
-
-    @Override
-    public long getAvailableStock(TradeContext context) {
-        if(IAdminSettingProvider.hasInfiniteStock(context.getTrader()))
-            return Long.MAX_VALUE;
-        List<ItemRequirement> combinedItems = TradeItem.asRequirements(this.items);
-        if(combinedItems.isEmpty())
-            return 0;
-        long minStock = Long.MAX_VALUE;
-        ResourceHandler<ItemResource> itemHandler = context.getTraderResource(BuiltInResourceTypes.ITEM);
-        try(Transaction tx = Transaction.open(context.getTransaction()))
-        {
-            for(ItemRequirement requirement : combinedItems)
-            {
-                ExtractionResults<ItemResource> results = ResourceHelper.extractFirstToTarget(itemHandler,requirement,Integer.MAX_VALUE,tx);
-                long rStock = results.totalCount() / requirement.getCount();
-                minStock = Math.min(rStock,minStock);
-            }
-        }
-        return minStock;
     }
 
     @Override

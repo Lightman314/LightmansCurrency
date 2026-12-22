@@ -78,6 +78,7 @@ public final class LCTags {
         public static final BlockItemTagKey GROUP_DISPLAY_CASE = key("groups/display_case");
         public static final BlockItemTagKey GROUP_VENDING_MACHINE = key("groups/vending_machine");
         public static final BlockItemTagKey GROUP_LARGE_VENDING_MACHINE = key("groups/large_vending_machine");
+        public static final BlockItemTagKey GROUP_FREEZER = key("groups/freezer");
         public static final BlockItemTagKey GROUP_ITEM_NETWORK_TRADERS = key("groups/item_network_trader");
         public static final BlockItemTagKey GROUP_AUCTION_STAND = key("groups/auction_stand");
 
@@ -111,6 +112,7 @@ public final class LCTags {
     public static final class TraderTypes {
         private TraderTypes() {}
 
+        public static final TagKey<TraderType> NOT_IN_WORLD = key("not_in_world");
         public static final TagKey<TraderType> ITEM_TRADER = key("item_trader");
 
         public static TagKey<TraderType> key(String name) { return TagKey.create(LCRegistries.Trader.TRADER_TYPE_KEY,LCApi.id(name)); }

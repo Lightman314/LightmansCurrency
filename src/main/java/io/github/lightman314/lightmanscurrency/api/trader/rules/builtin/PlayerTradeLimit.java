@@ -3,13 +3,13 @@ package io.github.lightman314.lightmanscurrency.api.trader.rules.builtin;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.codecs.CodecHelper;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
 import io.github.lightman314.lightmanscurrency.api.helpers.time.TimeData;
 import io.github.lightman314.lightmanscurrency.api.helpers.time.TimeHelper;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
+import io.github.lightman314.lightmanscurrency.api.icon.builtin.MultiIcon;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.event.TradeEvent;
 import io.github.lightman314.lightmanscurrency.api.trader.persistent.PersistentDataException;
@@ -28,7 +28,7 @@ public class PlayerTradeLimit extends TradeRule implements IPersistentRule {
 
     public static final int MAX_LIMIT = 1000000;
 
-    public static final IconData ICON = SpriteIcon.ofMulti(LCApi.id("icon/counting"),LCApi.id("icon/player_head"));
+    public static final IconData ICON = MultiIcon.of(CommonIcons.COUNTING,CommonIcons.PLAYER_HEAD_2D);
 
     private static final MapCodec<PlayerTradeLimit> MAP_CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
             activeField(),

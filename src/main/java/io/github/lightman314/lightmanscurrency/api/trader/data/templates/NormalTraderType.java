@@ -17,6 +17,7 @@ public abstract class NormalTraderType extends TraderType {
         collector.addNode(AlliesNode.TYPE);
         collector.addNode(NotificationNode.TYPE);
         collector.addNode(MoneyStorageNode.TYPE);
+        collector.addNode(BankLinkingNode.TYPE);
         collector.addNode(UpgradeNode.TYPE,5);
         collector.addNode(TradeRulesNode.TYPE);
         collector.addNode(SettingsNode.TYPE);

@@ -5,6 +5,7 @@ import io.github.lightman314.lightmanscurrency.api.coins.atm.commands.ATMCommand
 import io.github.lightman314.lightmanscurrency.api.coins.atm.icons.ATMIconType;
 import io.github.lightman314.lightmanscurrency.api.coins.display.ValueDisplaySerializer;
 import io.github.lightman314.lightmanscurrency.api.data.FancyDataType;
+import io.github.lightman314.lightmanscurrency.api.ejection.validation.EjectionDataValidatorType;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketType;
 import io.github.lightman314.lightmanscurrency.api.icon.IconType;
 import io.github.lightman314.lightmanscurrency.api.money.values.MoneyValueHelper;
@@ -144,7 +145,6 @@ public final class LCRegistries {
 
         public static final ResourceKey<Registry<StatType<?,?>>> STAT_TYPE_KEY = ResourceKey.createRegistryKey(LCApi.id("stat_type"));
         public static final Registry<StatType<?,?>> STAT_TYPE = new RegistryBuilder<>(STAT_TYPE_KEY).sync(true).create();
-
     }
 
     public static final class Misc {
@@ -156,6 +156,8 @@ public final class LCRegistries {
         public static final ResourceKey<Registry<IconType<?>>> ICON_TYPE_KEY = ResourceKey.createRegistryKey(LCApi.id("icon_type"));
         public static final Registry<IconType<?>> ICON_TYPE = new RegistryBuilder<>(ICON_TYPE_KEY).sync(true).create();
 
+        public static final ResourceKey<Registry<EjectionDataValidatorType<?>>> EJECTION_VALIDATOR_KEY = ResourceKey.createRegistryKey(LCApi.id("ejection_validator"));
+        public static final Registry<EjectionDataValidatorType<?>> EJECTION_VALIDATOR = new RegistryBuilder<>(EJECTION_VALIDATOR_KEY).sync(true).create();
     }
 
     public static final class Network {

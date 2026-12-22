@@ -6,6 +6,7 @@
     "#lightmanscurrency:groups/card_display",
     "#lightmanscurrency:groups/vending_machine",
     "#lightmanscurrency:groups/large_vending_machine",
+    "#lightmanscurrency:groups/freezer",
     "#lightmanscurrency:groups/item_network_trader",
     "lightmanscurrency:armor_display",
     "lightmanscurrency:ticket_kiosk"

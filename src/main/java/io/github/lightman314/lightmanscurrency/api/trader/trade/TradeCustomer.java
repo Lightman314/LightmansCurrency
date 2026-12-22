@@ -51,6 +51,7 @@ public final class TradeCustomer implements StatListener {
 
     public UUID getID() { return this.customer.id; }
     public PlayerReference asReference() { return this.customer; }
+    public CustomerType getType() { return this.type; }
 
     public boolean isPlayer() { return this.type == CustomerType.PLAYER; }
     public boolean isNPC() { return this.type == CustomerType.NPC; }

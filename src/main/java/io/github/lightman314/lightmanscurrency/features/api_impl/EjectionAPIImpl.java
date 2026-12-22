@@ -11,15 +11,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EjectionAPIImpl implements EjectionAPI {
+
     public static final EjectionAPIImpl INSTANCE = new EjectionAPIImpl();
     private EjectionAPIImpl() {}
 
     @Override
-    public List<EjectionEntry> getDataForPlayer(Player player) { return new ArrayList<>(EjectionDataCache.TYPE.get(ISidedContext.wrap(player)).getAllEntries().stream().filter(e -> e.isMember(player)).toList()); }
+    public List<EjectionEntry> getDataForPlayer(Player player) {
+        if(player.level().isClientSide())
+            return new ArrayList<>();
+        return new ArrayList<>(EjectionDataCache.TYPE.get(ISidedContext.LOGICAL_SERVER).getAllEntries().stream().filter(e -> e.isMember(player)).toList());
+    }
 
     @Nullable
     @Override
-    public EjectionEntry getEntry(ISidedContext context,long id) { return EjectionDataCache.TYPE.get(context).getEntry(id); }
+    public EjectionEntry getEntry(ISidedContext context,long id) {
+        if(context.isClient())
+            return null;
+        return EjectionDataCache.TYPE.get(ISidedContext.LOGICAL_SERVER).getEntry(id);
+    }
 
     @Override
     public void ejectData(EjectionEntry entry) {

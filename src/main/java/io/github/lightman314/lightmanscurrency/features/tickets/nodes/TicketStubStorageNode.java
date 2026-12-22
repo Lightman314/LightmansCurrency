@@ -18,8 +18,10 @@ import io.github.lightman314.lightmanscurrency.features.tickets.TicketTradeResou
 import io.github.lightman314.lightmanscurrency.features.tickets.resources.ticket_stub.UnlimitedStubStorage;
 import io.github.lightman314.lightmanscurrency.features.tickets.trader.TicketPrice;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -50,6 +52,8 @@ public class TicketStubStorageNode extends SimpleSyncedNode implements ITradeRes
         return false;
     }
     public long getStubCount() { return this.storage.getStubCount(); }
+
+    public Map<Item,Long> getStubStorage() { return this.storage.getStorage(); }
 
     @Override
     public TraderNodeType<?> getType() {

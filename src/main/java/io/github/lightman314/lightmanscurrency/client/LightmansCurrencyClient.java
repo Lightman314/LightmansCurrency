@@ -115,7 +115,8 @@ public class LightmansCurrencyClient {
 
         //Register Block Entity Renderers
         BlockEntityRenderers.register(LCBlockEntities.ITEM_TRADER.get(),ItemTraderBlockEntityRenderer.PROVIDER);
-        BlockEntityRenderers.register(LCBlockEntities.ARMOR_TRADER.get(), ArmorDisplayBlockEntityRenderer.PROVIDER);
+        BlockEntityRenderers.register(LCBlockEntities.FREEZER_TRADER.get(),FreezerBlockEntityRenderer.PROVIDER);
+        BlockEntityRenderers.register(LCBlockEntities.ARMOR_TRADER.get(),ArmorDisplayBlockEntityRenderer.PROVIDER);
 
         //Register Icon Renderers
         IconRenderer.REGISTRY.register(ItemIcon.TYPE,ItemIconRenderer.INSTANCE);
@@ -173,6 +174,8 @@ public class LightmansCurrencyClient {
         ClientTraderNode.REGISTRY.register(PersistentDataNode.TYPE,ClientPersistentDataNode.INSTANCE);
         ClientTraderNode.REGISTRY.register(PaygateTradesNode.TYPE,ClientPaygateTradesNode.INSTANCE);
         ClientTraderNode.REGISTRY.register(TicketStubStorageNode.TYPE,ClientTicketStubStorageNode.INSTANCE);
+        ClientTraderNode.REGISTRY.register(BankLinkingNode.TYPE,ClientBankLinkNode.INSTANCE);
+        ClientTraderNode.REGISTRY.register(MachineAccessNode.TYPE,ClientMachineAccessNode.INSTANCE);
 
         //Register Money Price Displays
         ClientMoneyValueType.REGISTRY.register(CoinValue.TYPE,ClientCoinType.INSTANCE);

@@ -19,6 +19,7 @@ import io.github.lightman314.lightmanscurrency.features.colors.ColorDisplay;
 import io.github.lightman314.lightmanscurrency.features.network_terminal.TradingTerminalBlock;
 import io.github.lightman314.lightmanscurrency.features.tickets.TicketStationBlock;
 import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.special.ArmorTraderBlock;
+import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.special.FreezerBlock;
 import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.special.TicketKioskBlock;
 import io.github.lightman314.lightmanscurrency.features.trader.item.blocks.specific.*;
 import io.github.lightman314.lightmanscurrency.features.trader.paygate.blocks.PaygateBlock;
@@ -219,6 +220,12 @@ public final class LCBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion());
 
+    public static final DeferredHolderBundle<VanillaColor,Block,FreezerBlock> FREEZER = registerColored2("freezer",(p,c) -> new FreezerBlock(p,FreezerBlock.generateDoorModel(c)),(p,color) ->
+            p.mapColor(color.color)
+                    .strength(5f,Float.POSITIVE_INFINITY)
+                    .sound(SoundType.METAL)
+    );
+
     public static final DeferredHolderBundle<Integer,Block,ItemNetworkTraderBlock> ITEM_NETWORK_TRADER = registerTieredBlock("item_network_trader", ItemNetworkTraderBlock::new,(p,t) ->
             p.mapColor(MapColor.METAL)
                     .strength(5f,Float.POSITIVE_INFINITY)
@@ -251,6 +258,18 @@ public final class LCBlocks {
         for(VanillaColor color : VanillaColor.values())
         {
             DeferredBlock<T> holder = register(name + "_" + color.getResourceSafeName(),factory,p -> properties.apply(p,color),(b,p) -> itemFactory.apply(b,p,color),p -> itemProperties.apply(p,color));
+            bundle.put(color,holder);
+        }
+        return bundle.lock();
+    }
+    public static <T extends Block> DeferredHolderBundle<VanillaColor,Block,T> registerColored2(String name,BiFunction<BlockBehaviour.Properties,VanillaColor,T> factory,BiFunction<BlockBehaviour.Properties,VanillaColor,BlockBehaviour.Properties> properties) {
+        return registerColored2(name,factory,properties,(b,p,c) -> new BlockItem(b,p),(p,c) -> p);
+    }
+    public static <T extends Block> DeferredHolderBundle<VanillaColor,Block,T> registerColored2(String name,BiFunction<BlockBehaviour.Properties,VanillaColor,T> factory,BiFunction<BlockBehaviour.Properties,VanillaColor,BlockBehaviour.Properties> properties,Function3<Block,Item.Properties,VanillaColor,Item> itemFactory,BiFunction<Item.Properties,VanillaColor,Item.Properties> itemProperties) {
+        DeferredHolderBundle<VanillaColor,Block,T> bundle = new DeferredHolderBundle<>(ColorHelper.COLOR_SORTER);
+        for(VanillaColor color : VanillaColor.values())
+        {
+            DeferredBlock<T> holder = register(name + "_" + color.getResourceSafeName(),p -> factory.apply(p,color),p -> properties.apply(p,color),(b,p) -> itemFactory.apply(b,p,color),p -> itemProperties.apply(p,color));
             bundle.put(color,holder);
         }
         return bundle.lock();

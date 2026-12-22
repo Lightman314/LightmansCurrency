@@ -36,6 +36,12 @@ public abstract class FancyData implements ISidedContext, IRegistryAccess {
             return List.of();
         return this.server.getPlayerList().getPlayers();
     }
+    @Nullable
+    public ServerPlayer getPlayer(UUID player) {
+        if(this.server == null)
+            return null;
+        return this.server.getPlayerList().getPlayer(player);
+    }
 
     public final void initClient(HolderLookup.Provider registryAccess) {
         this.initialize(true,() -> {},registryAccess);

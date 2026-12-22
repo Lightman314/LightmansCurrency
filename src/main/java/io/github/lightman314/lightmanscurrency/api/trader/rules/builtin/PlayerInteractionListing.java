@@ -3,12 +3,12 @@ package io.github.lightman314.lightmanscurrency.api.trader.rules.builtin;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.lightman314.lightmanscurrency.api.LCApi;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReference;
 import io.github.lightman314.lightmanscurrency.api.helpers.data.PlayerReferenceList;
 import io.github.lightman314.lightmanscurrency.api.helpers.network.FancyPacketMap;
+import io.github.lightman314.lightmanscurrency.api.icon.CommonIcons;
 import io.github.lightman314.lightmanscurrency.api.icon.IconData;
-import io.github.lightman314.lightmanscurrency.api.icon.builtin.SpriteIcon;
+import io.github.lightman314.lightmanscurrency.api.icon.builtin.MultiIcon;
 import io.github.lightman314.lightmanscurrency.api.text.TextEntry;
 import io.github.lightman314.lightmanscurrency.api.trader.event.TradeEvent;
 import io.github.lightman314.lightmanscurrency.api.trader.rules.TradeRule;
@@ -31,8 +31,8 @@ public class PlayerInteractionListing extends TradeRule {
 
     public static final TradeRuleType<PlayerInteractionListing> TYPE = new TradeRuleType<>(MAP_CODEC,PlayerInteractionListing::new);
 
-    private static final IconData ICON_WHITELIST = SpriteIcon.ofMulti(LCApi.id("icon/counting"),LCApi.id("icon/checkmark"));
-    private static final IconData ICON_BLACKLIST = SpriteIcon.ofMulti(LCApi.id("icon/counting"),LCApi.id("icon/sign_x"));
+    private static final IconData ICON_WHITELIST = MultiIcon.of(CommonIcons.COUNTING,CommonIcons.CHECKMARK);
+    private static final IconData ICON_BLACKLIST = MultiIcon.of(CommonIcons.COUNTING,CommonIcons.X);
 
     public static final TextEntry DENIAL_BLACKLIST = TextEntry.tradeRuleMessage(TYPE,"denial.blacklist");
     public static final TextEntry DENIAL_WHITELIST = TextEntry.tradeRuleMessage(TYPE,"denial.whitelist");

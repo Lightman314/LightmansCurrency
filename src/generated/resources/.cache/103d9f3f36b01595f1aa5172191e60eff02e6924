@@ -1,4 +1,8 @@
-// 26.1.2	2026-10-27T15:29:13.4156799	Registries
+// 26.1.2	2026-12-15T19:40:51.3441236	Registries
+a1703a94db366976ad20c0d909294565149535f6 data/lightmanscurrency/computercraft/pocket_upgrade/atm_block.json
+2f44a5cd90fd90a0b6a4fa22410de27fc04f9c49 data/lightmanscurrency/computercraft/pocket_upgrade/atm_portable.json
+fd0d7751516122f6dae626bc6412fb50abd4d87e data/lightmanscurrency/computercraft/pocket_upgrade/terminal_block.json
+266d1ef996e25ca23093a3c08d7e510c34a2d92e data/lightmanscurrency/computercraft/pocket_upgrade/terminal_portable.json
 53929cda57129049a5b6a222d94a74618448191e data/lightmanscurrency/enchantment/coin_magnet.json
 49d26d4c8a5dafa111102702919aa1c2eb039708 data/lightmanscurrency/enchantment/money_mending.json
 6c2034376af2cda8ddab734d3440bf18ddeb358a data/lightmanscurrency/trade_set/banker/level_1.json

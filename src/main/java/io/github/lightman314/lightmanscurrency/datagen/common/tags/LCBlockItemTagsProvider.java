@@ -29,6 +29,8 @@ public class LCBlockItemTagsProvider {
                 .addBundle(LCBlocks.VENDING_MACHINE);
         this.tag(LCTags.BlocksAndItems.GROUP_LARGE_VENDING_MACHINE)
                 .addBundle(LCBlocks.LARGE_VENDING_MACHINE);
+        this.tag(LCTags.BlocksAndItems.GROUP_FREEZER)
+                .addBundle(LCBlocks.FREEZER);
         this.tag(LCTags.BlocksAndItems.GROUP_ITEM_NETWORK_TRADERS)
                 .addBundle(LCBlocks.ITEM_NETWORK_TRADER);
     }

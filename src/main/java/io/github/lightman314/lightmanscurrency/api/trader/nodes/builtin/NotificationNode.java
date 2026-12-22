@@ -100,7 +100,7 @@ public class NotificationNode extends SimpleSyncedNode implements INotificationC
     @Override
     public MemberLevel getNotificationMemberLevel() { return this.memberLevel; }
     public boolean setNotificationMemberLevel(@Nullable PlayerReference admin,MemberLevel level) {
-        if(this.memberLevel != level) {
+        if(this.memberLevel != level && !level.isNone()) {
             this.memberLevel = level;
             this.setChanged(m -> m.setEnum("memberLevel",this.memberLevel));
             if(admin != null)
